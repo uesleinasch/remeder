@@ -1,4 +1,4 @@
-# Fluxo de telas (rascunho para aprovação)
+# Fluxo de telas
 
 Fonte da verdade da UI. Tela fora desta lista não se implementa.
 
@@ -44,4 +44,6 @@ flowchart LR
 
 ## Mockup
 
-Artefato Claude "Remeder — Mockup": https://claude.ai/artifact/JXz5xka8ejKDdWjuw9YwVv (um quadro por tela, T1 a T14). Conferência por tela: skill `.claude/skills/conferir-mockup`.
+Artefato Claude "Remeder — Mockup": https://claude.ai/artifact/JXz5xka8ejKDdWjuw9YwVv, com cópia local em `docs/mockup/` (um quadro por tela). Conferência por tela: skill `.claude/skills/conferir-mockup`.
+
+Telas sem quadro ainda: T8 (Compras) e T9 (Ler código da caixa). Não se implementa nem se altera tela sem quadro.

@@ -1,17 +1,22 @@
-# remeder
+# Remeder
 
-A new Flutter project.
+App Android (Flutter) de lembrete de remédios, estoque e recompra, pensado para idosos.
 
-## Getting Started
+## Documentos
 
-This project is a starting point for a Flutter application.
+- `docs/fluxo-telas.md`: telas T1 a T14 e fluxos. Tela fora da lista não existe.
+- `docs/mockup/`: quadros do mockup, um por tela. É a fonte da verdade da aparência.
+- `docs/medidas-mockup.md`: tokens e medidas tirados do CSS dos quadros.
+- `docs/design-system.md`: que widget M3 usar e regras de tela.
+- `docs/pesquisa/ux-medicacao.md`: pesquisa de UX.
 
-A few resources to get you started if this is your first Flutter project:
+O plano de trabalho fica na Pamis, no projeto "Remeder" (épicos 1 a 9).
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Rodar
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```sh
+flutter pub get
+flutter analyze
+flutter test
+flutter run
+```

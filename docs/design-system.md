@@ -1,15 +1,17 @@
 # Design system do Remeder
 
-Regra mestra: **Material Design 3 puro**. Nada de componente custom quando existe widget M3 equivalente no Flutter. Só se muda o que está listado em "Ajustes permitidos".
+Regra mestra: **widgets Material 3 do Flutter, com a aparência do mockup**. Nada de componente custom quando existe widget M3 equivalente. Quando o mockup e o padrão M3 divergem, vale o mockup.
 
-## Fundamentos (M3 padrão)
+Ordem das fontes da verdade: CSS do quadro (`docs/mockup/T<n>-*.dc.html`) > `docs/medidas-mockup.md` > este documento.
 
-- Cor: `ColorScheme.fromSeed(seedColor: 0xFF0B6E4F)`, claro e escuro, contraste alto (`contrastLevel: 1.0`). Sem cores fora do esquema.
-- Tipografia: escala M3 padrão. Tamanhos já grandes no tema (ver `docs/medidas-mockup.md`); respeita a escala do sistema de 1,0x a 2,0x.
-- Forma e elevação: padrão M3, sem raios ou sombras próprios.
+## Fundamentos
+
+- Cor: tokens fixos do mockup em `lib/core/tema.dart` (lista em `docs/medidas-mockup.md`). **Nunca** `ColorScheme.fromSeed`. Só tema claro por enquanto. Sem cores fora do esquema.
+- Tipografia: Roboto, tamanhos do mockup no tema (`docs/medidas-mockup.md`), altura de linha normal; respeita a escala do sistema de 1,0x a 2,0x.
+- Forma: raios do mockup (card 16, FAB 20, campo 8, miniatura 12, selo 8, botões em pílula). Sem sombra.
 - Espaçamento: grade de 4dp; margens de tela 16dp; 8dp ou mais entre alvos de toque.
 - Alvo de toque: mínimo 48dp; ações principais 64dp.
-- Ícones: Material Symbols/`Icons.*`, sempre com rótulo de texto.
+- Ícones: Material Symbols/`Icons.*` em 28dp (18 nos selos), sempre com rótulo de texto.
 
 ## Componentes
 
@@ -27,9 +29,9 @@ Regra mestra: **Material Design 3 puro**. Nada de componente custom quando exist
 | Aviso e erro | `SnackBar` com ação Desfazer; `AlertDialog` só para apagar |
 | Estado vazio | ícone + frase curta + um botão |
 
-## Ajustes permitidos (acessibilidade)
+## Acessibilidade
 
-1. Contraste alto.
+1. Contraste: texto pelo menos 4,5:1 (AA); indicador da aba ativa não depende só da cor (ícone cheio + rótulo em negrito).
 2. Texto grande no próprio tema (medidas do mockup).
 3. Botões principais de 64dp.
 4. Rótulos de texto sempre visíveis na `NavigationBar` (`alwaysShow`).
@@ -41,7 +43,7 @@ Regra mestra: **Material Design 3 puro**. Nada de componente custom quando exist
 
 ## Regras de tela
 
-1. Uma tarefa por tela. Máximo de 1 ação primária visível.
+1. Uma tarefa por tela. Máximo de 1 ação primária visível, com uma exceção: na lista de doses (T1), cada dose pendente ou atrasada tem o próprio "Tomei" preenchido.
 2. Sem menus aninhados e sem gestos escondidos.
 3. Toda ação destrutiva é desfazível ou pede confirmação com o nome do item.
 4. Nunca cor como único sinal.
