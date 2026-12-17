@@ -1,0 +1,139 @@
+import 'package:drift/drift.dart' show BooleanExpressionOperators;
+import 'package:flutter/material.dart';
+
+import '../../core/banco_scope.dart';
+import '../../core/doses.dart';
+import '../../core/formato.dart';
+import '../../core/widgets.dart';
+
+class ChipEstado extends StatelessWidget {
+  const ChipEstado(this.estado, {super.key});
+  final EstadoDose estado;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    final (icone, texto, fundo, frente) = switch (estado) {
+      EstadoDose.atrasada => (Icons.warning, 'Atrasada', c.error, c.onError),
+      EstadoDose.pendente => (
+        Icons.schedule,
+        'Pendente',
+        c.secondaryContainer,
+        c.onSecondaryContainer,
+      ),
+      EstadoDose.tomada => (
+        Icons.check_circle,
+        'Tomada',
+        c.primaryContainer,
+        c.onPrimaryContainer,
+      ),
+      EstadoDose.pulada => (
+        Icons.skip_next,
+        'Pulada',
+        c.surfaceContainerHighest,
+        c.onSurface,
+      ),
+    };
+    return Selo(icone: icone, texto: texto, fundo: fundo, frente: frente);
+  }
+}
+
+Future<void> tomarComDesfazer(BuildContext context, DoseDoDia d) async {
+  final banco = BancoScope.of(context);
+  final msg = ScaffoldMessenger.of(context);
+  await banco.registrarDose(d.horario.id, d.previstaPara);
+  msg.hideCurrentSnackBar();
+  msg.showSnackBar(
+    SnackBar(
+      content: Text('${d.remedio.nome} registrado como tomado'),
+      action: SnackBarAction(
+        label: 'Desfazer',
+        onPressed: () async {
+          final dose =
+              await (banco.select(banco.doses)..where(
+                    (x) =>
+                        x.horarioId.equals(d.horario.id) &
+                        x.previstaPara.equals(d.previstaPara),
+                  ))
+                  .getSingleOrNull();
+          if (dose != null) await banco.desfazerDose(dose.id);
+        },
+      ),
+    ),
+  );
+}
+
+class DoseCard extends StatelessWidget {
+  const DoseCard({
+    super.key,
+    required this.dose,
+    required this.agora,
+    required this.onAbrir,
+  });
+  final DoseDoDia dose;
+  final DateTime agora;
+  final VoidCallback onAbrir;
+
+  @override
+  Widget build(BuildContext context) {
+    final estado = dose.estado(agora);
+    final r = dose.remedio;
+    final detalhe = [
+      r.dosagem,
+      '${dose.horario.unidadesPorDose} un.',
+    ].whereType<String>().join(' · ');
+    final tema = Theme.of(context);
+    return Card(
+      color: estado == EstadoDose.atrasada
+          ? tema.colorScheme.errorContainer
+          : null,
+      child: InkWell(
+        onTap: onAbrir,
+        borderRadius: BorderRadius.circular(16),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 12,
+            children: [
+              Row(
+                spacing: 12,
+                children: [
+                  const FotoRemedio(),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(r.nome, style: tema.textTheme.titleMedium),
+                        Text(
+                          detalhe,
+                          style: tema.textTheme.bodyMedium?.copyWith(
+                            color: tema.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Text(
+                    horaTexto(dose.horario.minutoDoDia),
+                    style: tema.textTheme.titleMedium,
+                  ),
+                ],
+              ),
+              ChipEstado(estado),
+              if (!dose.registrada)
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    icon: const Icon(Icons.check),
+                    label: const Text('Tomei'),
+                    onPressed: () => tomarComDesfazer(context, dose),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

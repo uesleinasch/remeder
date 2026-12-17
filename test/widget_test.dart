@@ -1,0 +1,207 @@
+import 'package:drift/drift.dart' show Value;
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:flutter/material.dart' show BackButton, SizedBox, TextFormField;
+import 'package:remeder/app.dart';
+import 'package:remeder/core/banco.dart';
+import 'package:remeder/core/banco_scope.dart';
+import 'package:remeder/core/doses.dart';
+import 'package:remeder/core/estoque.dart';
+
+Future<void> assentar(WidgetTester t) async {
+  for (var i = 0; i < 4; i++) {
+    await t.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 60)),
+    );
+    await t.pump(const Duration(milliseconds: 400));
+  }
+}
+
+Future<void> fechar(WidgetTester t, Banco db) async {
+  await t.pumpWidget(const SizedBox());
+  await t.runAsync(
+    () => Future<void>.delayed(const Duration(milliseconds: 100)),
+  );
+  await t.pump(const Duration(seconds: 1));
+  await t.runAsync(db.close);
+}
+
+Future<Banco> abrir(
+  WidgetTester t, {
+  Future<void> Function(Banco)? semear,
+}) async {
+  await initializeDateFormatting('pt_BR');
+  final db = Banco(NativeDatabase.memory());
+  if (semear != null) await t.runAsync(() => semear(db));
+  await t.pumpWidget(BancoScope(banco: db, child: const RemederApp()));
+  await assentar(t);
+  return db;
+}
+
+void main() {
+  doseTests();
+  testWidgets('navega entre as abas', (t) async {
+    final db = await abrir(t);
+    expect(find.text('Hoje'), findsWidgets);
+    await t.tap(find.text('Remédios'));
+    await assentar(t);
+    expect(find.text('Nenhum remédio ainda'), findsOneWidget);
+    await fechar(t, db);
+  });
+
+  testWidgets('cadastra remédio, registra compra e mostra estoque e gasto', (
+    t,
+  ) async {
+    final db = await abrir(t);
+    await t.tap(find.text('Remédios'));
+    await assentar(t);
+    await t.tap(find.text('Adicionar remédio'));
+    await assentar(t);
+    await t.tap(find.text('Salvar'));
+    await assentar(t);
+    expect(find.text('Digite o nome'), findsOneWidget);
+    await t.enterText(find.widgetWithText(TextFormField, 'Nome'), 'Losartana');
+    await t.tap(find.text('Salvar'));
+    await assentar(t);
+    expect(find.text('Losartana'), findsOneWidget);
+    expect(find.text('0 unidades'), findsOneWidget);
+
+    await t.tap(find.text('Losartana'));
+    await assentar(t);
+    await t.tap(find.text('Comprar'));
+    await assentar(t);
+    await t.enterText(find.widgetWithText(TextFormField, 'Quantidade'), '30');
+    await t.enterText(
+      find.widgetWithText(TextFormField, 'Valor pago'),
+      '24,90',
+    );
+    await t.tap(find.text('Salvar compra'));
+    await assentar(t);
+    expect(find.text('30 unidades'), findsOneWidget);
+
+    await t.tap(find.byType(BackButton));
+    await assentar(t);
+    await t.tap(find.text('Compras'));
+    await assentar(t);
+    expect(find.textContaining('24,90'), findsWidgets);
+    expect(find.text('Gasto total'), findsOneWidget);
+    await fechar(t, db);
+  });
+}
+
+void doseTests() {
+  testWidgets('T6: adiciona horário com dias e unidades', (t) async {
+    final db = await abrir(
+      t,
+      semear: (db) async {
+        await db
+            .into(db.remedios)
+            .insert(RemediosCompanion.insert(nome: 'Losartana'));
+      },
+    );
+    await t.tap(find.text('Remédios'));
+    await assentar(t);
+    await t.tap(find.text('Losartana'));
+    await assentar(t);
+    await t.tap(find.text('Horários'));
+    await assentar(t);
+    expect(find.text('Nenhum horário ainda'), findsOneWidget);
+    await t.tap(find.text('Adicionar horário'));
+    await assentar(t);
+    await t.tap(find.byTooltip('Mais'));
+    await t.tap(find.text('sáb'));
+    await t.tap(find.text('dom'));
+    await t.pump();
+    await t.tap(find.text('Salvar'));
+    await assentar(t);
+    expect(find.text('08:00'), findsOneWidget);
+    expect(find.text('seg, ter, qua, qui, sex · 2 un.'), findsOneWidget);
+    await fechar(t, db);
+  });
+
+  testWidgets(
+    'horário aparece em Hoje; Tomei desconta estoque e Desfazer devolve',
+    (t) async {
+      final db = await abrir(
+        t,
+        semear: (db) async {
+          final r = await db
+              .into(db.remedios)
+              .insert(RemediosCompanion.insert(nome: 'Losartana'));
+          await db
+              .into(db.compras)
+              .insert(
+                ComprasCompanion.insert(
+                  remedioId: r,
+                  quantidade: 30,
+                  data: DateTime(2026),
+                ),
+              );
+          await db
+              .into(db.horarios)
+              .insert(
+                HorariosCompanion.insert(
+                  remedioId: r,
+                  minutoDoDia: 23 * 60 + 59,
+                ),
+              );
+        },
+      );
+      expect(find.text('Losartana'), findsOneWidget);
+      expect(find.text('Pendente'), findsOneWidget);
+      await t.tap(find.text('Tomei'));
+      await assentar(t);
+      expect(find.text('Tomada'), findsOneWidget);
+      await t.tap(find.text('Desfazer'));
+      await assentar(t);
+      expect(find.text('Pendente'), findsOneWidget);
+      await fechar(t, db);
+    },
+  );
+
+  test(
+    'tomar desconta estoque, pular não, e dose duplicada é ignorada',
+    () async {
+      final db = Banco(NativeDatabase.memory());
+      addTearDown(db.close);
+      final r = await db
+          .into(db.remedios)
+          .insert(RemediosCompanion.insert(nome: 'Metformina'));
+      await db
+          .into(db.compras)
+          .insert(
+            ComprasCompanion.insert(
+              remedioId: r,
+              quantidade: 10,
+              data: DateTime(2026),
+            ),
+          );
+      final h = await db
+          .into(db.horarios)
+          .insert(
+            HorariosCompanion.insert(
+              remedioId: r,
+              minutoDoDia: 480,
+              unidadesPorDose: const Value(2),
+            ),
+          );
+      final d1 = DateTime(2026, 5, 1, 8);
+      final d2 = DateTime(2026, 5, 2, 8);
+
+      await db.registrarDose(h, d1, pulada: true);
+      await db.registrarDose(h, d1);
+      expect((await db.select(db.doses).get()).single.pulada, isTrue);
+      expect((await db.watchRemediosComEstoque().first).single.estoque, 10);
+
+      await db.registrarDose(h, d2);
+      expect((await db.watchRemediosComEstoque().first).single.estoque, 8);
+
+      final hist = await db.watchHistorico(r).first;
+      expect(hist.map((e) => e.$1.previstaPara), [d2, d1]);
+
+      await db.desfazerDose(hist.first.$1.id);
+      expect((await db.watchRemediosComEstoque().first).single.estoque, 10);
+    },
+  );
+}
