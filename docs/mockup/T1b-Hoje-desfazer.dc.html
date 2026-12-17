@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html><body>
+<x-dc>
+<helmet>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200');
+body{margin:0;font-family:Roboto,system-ui,sans-serif;color:#171D19}
+.ph{position:relative;width:360px;height:720px;background:#F6FBF5;display:flex;flex-direction:column;overflow:hidden;font-size:19px}
+.i{font-family:'Material Symbols Outlined';font-size:28px;font-style:normal;line-height:1;font-weight:400}
+.sbar{height:28px;display:flex;justify-content:space-between;align-items:center;padding:0 20px;font-size:14px;font-weight:500;flex:none}
+.sbar .i{font-size:16px}
+.appbar{height:64px;flex:none;display:flex;align-items:center;gap:8px;padding:0 4px 0 4px;background:#B2F0CF;color:#00210F}
+.appbar .t{flex:1;font-size:24px;font-weight:500;padding-left:12px}
+.appbar .bk{width:48px;height:48px;display:flex;align-items:center;justify-content:center}
+.sbar{background:#B2F0CF;color:#00210F}
+.sub{padding:0 16px 8px;color:#404943;font-size:17px}
+.body{flex:1;overflow:hidden;padding:8px 16px;display:flex;flex-direction:column;gap:12px}
+.card{background:#EAF0EA;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.card.err{background:#F9DEDC}
+.row{display:flex;align-items:center;gap:12px}
+.grow{flex:1}
+.b{font-weight:500}
+.sm{font-size:16px;color:#404943}
+.btn{height:64px;border-radius:32px;background:#0B6E4F;color:#fff;font-size:21px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn.o{background:transparent;color:#0B6E4F;border:2px solid #6F7971;height:56px;border-radius:28px;font-size:19px}
+.btn.t{background:transparent;color:#0B6E4F;height:56px}
+.fab{align-self:flex-end;height:64px;padding:0 24px;border-radius:20px;background:#B2F0CF;color:#00210F;font-weight:500;display:flex;align-items:center;gap:12px}
+.nav{height:80px;background:#EAF0EA;display:flex;justify-content:space-around;align-items:center;font-size:14px;font-weight:500}
+.nav div{display:flex;flex-direction:column;align-items:center;gap:4px;width:80px}
+.pill{width:64px;height:32px;border-radius:16px;display:flex;align-items:center;justify-content:center}
+.on .pill{background:#B2F0CF}
+.chip{padding:6px 12px;border-radius:8px;font-size:15px;font-weight:500;display:inline-flex;align-items:center;gap:4px}
+.late{background:#B3261E;color:#fff}.pend{background:#D0E8D8}.done{background:#B2F0CF}
+.tf{border:2px solid #6F7971;border-radius:8px;padding:14px 12px;position:relative;font-size:19px;margin-top:8px}
+.tf small{position:absolute;top:-11px;left:8px;background:#F6FBF5;padding:0 4px;font-size:14px;color:#404943}
+.ab{height:72px;display:flex;align-items:center;gap:12px;padding:0 8px}
+.photo{width:64px;height:64px;border-radius:12px;background:#D0E8D8;display:flex;align-items:center;justify-content:center}
+.sb{background:#2D322E;color:#fff;border-radius:8px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;font-size:17px}
+.sb b{color:#9BD5B4}
+.nav .on{font-weight:700}
+.nav .on .i,.fill{font-variation-settings:'FILL' 1}
+.sec{font-size:19px;font-weight:500;color:#404943}
+.tap{width:48px;height:48px;display:flex;align-items:center;justify-content:center;flex:none}
+.sw{width:52px;height:32px;box-sizing:border-box;border-radius:16px;background:#0B6E4F;display:flex;align-items:center;justify-content:flex-end;padding:0 4px;flex:none}
+.sw::after{content:'';width:24px;height:24px;border-radius:12px;background:#fff}
+.sw.off{background:#F6FBF5;border:2px solid #6F7971;justify-content:flex-start;padding:0 6px}
+.sw.off::after{width:16px;height:16px;border-radius:8px;background:#6F7971}
+.ck{min-height:48px}
+.empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.32);display:flex;align-items:center;padding:0 24px}
+.dlg{background:#EAF0EA;border-radius:28px;padding:24px;display:flex;flex-direction:column;gap:16px;width:100%;box-sizing:border-box}
+.dlg .dt{font-size:24px;font-weight:500}
+.dlg .a{display:flex;justify-content:flex-end;gap:8px}
+.dlg .a .btn{height:48px;padding:0 12px}
+</style>
+</helmet>
+<div class="ph"><div class="sbar"><span>08:05</span><span class="i">signal_cellular_alt</span></div><div class="appbar tab"><div class="t">Remeder</div></div><div style="padding:16px 16px 4px;font-size:30px;font-weight:500">Hoje</div><div class="sub">Quinta, 17 de dezembro</div><div class="body"><div class="card" style="background:#D0E8D8;flex-direction:row;align-items:center"><span class="i">luggage</span><div class="grow b">Viajando?</div><div class="b" style="color:#0B6E4F">Planejar</div></div><div class="card" style="background:#FFDDB3"><div class="row"><span class="i">shopping_cart</span><div class="grow b">Losartana acaba em 5 dias</div></div><div class="btn o" style="height:48px">Comprar</div></div><div class="sec">Agora</div><div class="card"><div class="row"><div class="photo"><span class="i">medication</span></div><div class="grow"><div class="b">Losartana</div><div class="sm">50 mg · 1 comprimido</div></div><div class="b">08:00</div></div><div><span class="chip done"><span class="i" style="font-size:18px">check</span>Tomada</span></div></div><div class="sec">Depois</div><div class="card"><div class="row"><div class="photo"><span class="i">medication</span></div><div class="grow"><div class="b">Metformina</div><div class="sm">850 mg · 1 comprimido</div></div><div class="b">12:00</div></div><div><span class="chip pend"><span class="i" style="font-size:18px">schedule</span>Pendente</span></div><div class="btn"><span class="i">check</span>Tomei</div></div><div class="card"><div class="row"><div class="photo"><span class="i">medication</span></div><div class="grow"><div class="b">Losartana</div><div class="sm">50 mg · 1 comprimido</div></div><div class="b">20:00</div></div><div><span class="chip pend"><span class="i" style="font-size:18px">schedule</span>Pendente</span></div><div class="btn"><span class="i">check</span>Tomei</div></div></div><div class="sb" style="margin:0 16px 12px"><span>Losartana tomada</span><b>Desfazer</b></div><div class="nav"><div class="on"><div class="pill"><span class="i">today</span></div>Hoje</div><div class=""><div class="pill"><span class="i">medication</span></div>Remédios</div><div class=""><div class="pill"><span class="i">shopping_cart</span></div>Compras</div><div class=""><div class="pill"><span class="i">settings</span></div>Ajustes</div></div></div>
+</x-dc>
+</body></html>

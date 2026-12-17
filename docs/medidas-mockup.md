@@ -15,20 +15,32 @@ primary 0B6E4F, onPrimary FFFFFF, primaryContainer B2F0CF, onPrimaryContainer 00
 - Corpo: 19 — `bodyLarge`; detalhe secundário: 16, cor `onSurfaceVariant` — `bodyMedium`
 - Chip/selo: 15, peso 500 — `labelMedium`
 - Botão: 21 (preenchido e de texto) e 19 (contorno), peso 500 — `labelLarge`
-- Rótulo da barra de navegação: 14, peso 500 — `labelSmall`
+- Rótulo da barra de navegação: 14, peso 500 nas inativas e 700 na aba ativa — `labelSmall`
+- Rótulo de seção (T1 "Atrasadas", "Agora", "Depois"): 19, peso 500, cor `onSurfaceVariant` — `titleMedium`
+- Título do diálogo: 24, peso 500 — `headlineSmall`; texto do diálogo: 19, cor `onSurfaceVariant`
 - Destaques internos: nome em T2 26/500; estoque em T4 34/500; horário em T6 30/500; valor do stepper em T6 26/500 — estilos do tema (`headlineSmall`/`displaySmall`), nunca `fontSize` solto.
 - Snackbar: 17, ação em `inversePrimary`.
 
 ## Layout (dp)
-- AppBar: 64, padding 0 4, botão de voltar/menu 48x48. Barra de navegação: 80, pílula 64x32 raio 16, item com 4 entre ícone e rótulo.
+- AppBar: 64, padding 0 4, botão de voltar 48x48. Nas abas, só o título "Remeder" (sem menu). Barra de navegação: 80, pílula 64x32 raio 16, item com 4 entre ícone e rótulo; aba ativa com pílula `primaryContainer`, ícone preenchido (Material Symbols `FILL` 1) e rótulo 700; inativas com ícone vazado e rótulo 500.
 - Margem lateral das telas: 16. Topo da lista, abaixo do título: 8. Espaço entre cards: 12.
 - Título da aba: padding 16 16 4, alinhado à esquerda (com ou sem subtítulo); subtítulo com padding 0 16 8.
 - Card: raio 16, padding 16, espaço interno 12, sem sombra, sem margem própria, cor `surfaceContainer`. Linha dentro do card: ícone/foto + texto com espaço 12, centro vertical.
 - Ícone: 28 em toda a UI (inclusive dentro de botões e FAB); 18 nos selos.
 - Miniatura do remédio: 64x64, raio 12, cor `secondaryContainer`, ícone 28. Foto em T2: 96x96, ícone 48.
 - Selo: raio 8, padding 12x6, ícone 18, espaço 4, alinhado ao início.
-- Botão preenchido: altura 64, forma pílula, largura total, espaço 8 entre ícone e texto. Botão contorno: 56, borda 2 `outline`, pílula. Botão de texto: 56. Botão dentro de card (T1 "Comprar", T13): 48. "Ler código da caixa" (T5): contorno de 64.
+- Botão preenchido: altura 64, forma pílula, largura total, espaço 8 entre ícone e texto. Botão contorno: 56, borda 2 `outline`, pílula. Botão de texto: 56 (texto 21); ação destrutiva ("Apagar remédio") em cor `error`. Botão dentro de card (T1 "Comprar", T1d "Ativar permissões", T4 "Mudar horários", T13, T15 "Ativar"): contorno de 48. "Ler código da caixa" (T5): contorno de 64.
 - FAB estendido: altura 64, raio 20, padding horizontal 24, espaço 12, cor `primaryContainer`, alinhado à direita.
 - Campo de texto: borda 2 `outline`, raio 8, padding 14x12, texto 19, rótulo 14 `onSurfaceVariant`.
 - Área dos botões no rodapé: padding 16, espaço 12, botões com largura total.
-- Snackbar: fundo `inverseSurface`, raio 8, padding 14x16.
+- Snackbar: fundo `inverseSurface`, raio 8, padding 14x16, margem 0 16 12, acima da barra de navegação.
+- Alvo de ícone tocável (stepper de T6): caixa 48x48 em volta do ícone de 28.
+- Switch (T10): trilho 52x32 raio 16; ligado: trilho `primary`, polegar 24 `onPrimary`, a 4 da borda; desligado: trilho `surface` com borda 2 `outline`, polegar 16 `outline`. Linha inteira é o alvo.
+- Caixa de seleção (T13, T14): ícone 28 `check_box` preenchido em `primary` (marcada) ou `check_box_outline_blank` em `onSurfaceVariant` (desmarcada); linha inteira é o alvo, altura mínima 48.
+- Status com ícone (T15): ícone 18 + texto 16 `onSurfaceVariant`, espaço 4; "Ativada" com `check_circle` `primary`, "Desativada" com `warning` `error`.
+- Histórico (T4): linha com ícone 28 + texto 19 + data/hora 16 `onSurfaceVariant`; Tomada `check_circle` `primary`, Pulada `skip_next` `onSurfaceVariant`, Esquecida `cancel` `error`.
+- Diálogo (AlertDialog): fundo `surfaceContainer`, raio 28, padding 24, espaço 16, margem lateral 24; véu preto 32%; ações = botões de texto de 48 alinhados à direita, espaço 8.
+- Estado vazio: ícone 72 `primary`, frase 19/500, detalhe 16 `onSurfaceVariant`, espaço 12, centralizado; um botão preenchido de largura total.
+- FAB em T8: flutuante, 16 da direita e 16 acima da barra de navegação.
+- Câmera (T9): área escura `onSurface`, moldura 280x160 com borda 4 branca e raio 16, texto de ajuda 19 branco, espaço 24.
+- Quadros altos (rolagem): T1 1180 e T4 860 de altura mostram a lista inteira; no app a lista rola.
