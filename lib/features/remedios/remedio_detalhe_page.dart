@@ -39,8 +39,7 @@ class RemedioDetalhePage extends StatelessWidget {
                       const Text('Estoque'),
                       Text(
                         '${item.estoque} unidades',
-                        style: Theme.of(context).textTheme.headlineMedium
-                            ?.copyWith(fontSize: 34),
+                        style: Theme.of(context).textTheme.displaySmall,
                       ),
                       if (detalhe.isNotEmpty) Text(detalhe),
                     ],
@@ -89,6 +88,7 @@ class RemedioDetalhePage extends StatelessWidget {
               padding: const EdgeInsets.all(16),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 12,
                 children: [
                   FilledButton.icon(

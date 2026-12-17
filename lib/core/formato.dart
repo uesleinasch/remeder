@@ -9,7 +9,11 @@ String dataBr(DateTime d) => _data.format(d);
 int? centavosDe(String texto) {
   final t = texto.trim().replaceAll(RegExp(r'[^\d,.]'), '');
   if (t.isEmpty) return null;
-  final n = double.tryParse(t.replaceAll('.', '').replaceAll(',', '.'));
+  final pontoDecimal = !t.contains(',') && RegExp(r'\.\d{1,2}$').hasMatch(t);
+  final normal = pontoDecimal
+      ? t.replaceAll(RegExp(r'\.(?=.*\.)'), '')
+      : t.replaceAll('.', '').replaceAll(',', '.');
+  final n = double.tryParse(normal);
   return n == null ? null : (n * 100).round();
 }
 

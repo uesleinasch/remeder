@@ -59,10 +59,7 @@ class _RemedioFormPageState extends State<RemedioFormPage> {
         children: [
           TextFormField(
             controller: _nome,
-            decoration: const InputDecoration(
-              labelText: 'Nome',
-              border: OutlineInputBorder(),
-            ),
+            decoration: const InputDecoration(labelText: 'Nome'),
             textCapitalization: TextCapitalization.sentences,
             validator: (v) =>
                 (v == null || v.trim().isEmpty) ? 'Digite o nome' : null,
@@ -73,7 +70,6 @@ class _RemedioFormPageState extends State<RemedioFormPage> {
             decoration: const InputDecoration(
               labelText: 'Dosagem',
               helperText: 'Ex.: 50 mg',
-              border: OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 16),
@@ -82,7 +78,6 @@ class _RemedioFormPageState extends State<RemedioFormPage> {
             decoration: const InputDecoration(
               labelText: 'Forma',
               helperText: 'Ex.: Comprimido',
-              border: OutlineInputBorder(),
             ),
           ),
         ],

@@ -67,10 +67,7 @@ class _CompraFormPageState extends State<CompraFormPage> {
               stream: banco.select(banco.remedios).watch(),
               builder: (context, snap) => DropdownButtonFormField<int>(
                 initialValue: _remedioId,
-                decoration: const InputDecoration(
-                  labelText: 'Remédio',
-                  border: OutlineInputBorder(),
-                ),
+                decoration: const InputDecoration(labelText: 'Remédio'),
                 items: [
                   for (final r in snap.data ?? const <Remedio>[])
                     DropdownMenuItem(value: r.id, child: Text(r.nome)),
@@ -88,7 +85,6 @@ class _CompraFormPageState extends State<CompraFormPage> {
               decoration: const InputDecoration(
                 labelText: 'Quantidade',
                 helperText: 'Unidades na caixa',
-                border: OutlineInputBorder(),
               ),
               validator: (v) => (int.tryParse(v?.trim() ?? '') ?? 0) > 0
                   ? null
@@ -104,7 +100,6 @@ class _CompraFormPageState extends State<CompraFormPage> {
                 labelText: 'Valor pago',
                 helperText: 'Opcional. Ex.: 24,90',
                 prefixText: r'R$ ',
-                border: OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 16),

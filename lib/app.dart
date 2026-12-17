@@ -45,28 +45,32 @@ class _NavegacaoState extends State<Navegacao> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: const Text('Remeder'),
-      actions: [
-        IconButton(
-          icon: const Icon(Icons.more_vert),
-          tooltip: 'Mais',
-          onPressed: () {},
-        ),
-      ],
-    ),
+    appBar: AppBar(title: const Text('Remeder')),
     body: _paginas[_i],
     bottomNavigationBar: NavigationBar(
       selectedIndex: _i,
       onDestinationSelected: (i) => setState(() => _i = i),
       destinations: const [
-        NavigationDestination(icon: Icon(Icons.today), label: 'Hoje'),
-        NavigationDestination(icon: Icon(Icons.medication), label: 'Remédios'),
         NavigationDestination(
-          icon: Icon(Icons.shopping_cart),
+          icon: Icon(Icons.today_outlined),
+          selectedIcon: Icon(Icons.today),
+          label: 'Hoje',
+        ),
+        NavigationDestination(
+          icon: Icon(Icons.medication_outlined),
+          selectedIcon: Icon(Icons.medication),
+          label: 'Remédios',
+        ),
+        NavigationDestination(
+          icon: Icon(Icons.shopping_cart_outlined),
+          selectedIcon: Icon(Icons.shopping_cart),
           label: 'Compras',
         ),
-        NavigationDestination(icon: Icon(Icons.settings), label: 'Ajustes'),
+        NavigationDestination(
+          icon: Icon(Icons.settings_outlined),
+          selectedIcon: Icon(Icons.settings),
+          label: 'Ajustes',
+        ),
       ],
     ),
   );

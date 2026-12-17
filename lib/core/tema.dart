@@ -11,6 +11,8 @@ ThemeData temaRemeder() {
     onSecondary: Color(0xFFFFFFFF),
     secondaryContainer: Color(0xFFD0E8D8),
     onSecondaryContainer: Color(0xFF0B1F14),
+    tertiaryContainer: Color(0xFFFFDDB3),
+    onTertiaryContainer: Color(0xFF171D19),
     error: Color(0xFFB3261E),
     onError: Color(0xFFFFFFFF),
     errorContainer: Color(0xFFF9DEDC),
@@ -23,82 +25,137 @@ ThemeData temaRemeder() {
     surfaceContainerLow: Color(0xFFEAF0EA),
     surfaceContainer: Color(0xFFEAF0EA),
     surfaceContainerHighest: Color(0xFFDDE5DD),
+    inverseSurface: Color(0xFF2D322E),
+    onInverseSurface: Color(0xFFFFFFFF),
+    inversePrimary: Color(0xFF9BD5B4),
   );
   final base = ThemeData(useMaterial3: true, colorScheme: scheme);
-  TextStyle? t(TextStyle? s, double size, [FontWeight w = FontWeight.w400]) =>
-      s?.copyWith(fontSize: size, fontWeight: w, height: 1.3);
-  final tt = base.textTheme;
-  const verde = Color(0xFF0B6E4F);
-  const contorno = Color(0xFF6F7971);
+  // Sem height nem letterSpacing: o CSS do mockup usa line-height e letter-spacing "normal".
+  TextStyle t(TextStyle? s, double size, [FontWeight w = FontWeight.w400]) =>
+      TextStyle(
+        color: s?.color,
+        fontFamily: s?.fontFamily,
+        fontFamilyFallback: s?.fontFamilyFallback,
+        textBaseline: s?.textBaseline,
+        decoration: s?.decoration,
+        fontSize: size,
+        fontWeight: w,
+      );
+  final tt = base.textTheme.copyWith(
+    displaySmall: t(base.textTheme.displaySmall, 34, FontWeight.w500),
+    headlineMedium: t(base.textTheme.headlineMedium, 30, FontWeight.w500),
+    headlineSmall: t(base.textTheme.headlineSmall, 26, FontWeight.w500),
+    titleLarge: t(base.textTheme.titleLarge, 24, FontWeight.w500),
+    titleMedium: t(base.textTheme.titleMedium, 19, FontWeight.w500),
+    titleSmall: t(base.textTheme.titleSmall, 17),
+    bodyLarge: t(base.textTheme.bodyLarge, 19),
+    bodyMedium: t(base.textTheme.bodyMedium, 16),
+    labelLarge: t(base.textTheme.labelLarge, 21, FontWeight.w500),
+    labelMedium: t(base.textTheme.labelMedium, 15, FontWeight.w500),
+    labelSmall: t(base.textTheme.labelSmall, 14, FontWeight.w500),
+  );
+  const icone = 28.0;
+  final borda = OutlineInputBorder(
+    borderRadius: BorderRadius.circular(8),
+    borderSide: const BorderSide(color: Color(0xFF6F7971), width: 2),
+  );
   return base.copyWith(
-    textTheme: tt.copyWith(
-      headlineMedium: t(tt.headlineMedium, 30, FontWeight.w500),
-      headlineSmall: t(tt.headlineSmall, 26, FontWeight.w500),
-      titleLarge: t(tt.titleLarge, 24, FontWeight.w500),
-      titleMedium: t(tt.titleMedium, 19, FontWeight.w500),
-      bodyLarge: t(tt.bodyLarge, 19),
-      bodyMedium: t(tt.bodyMedium, 16),
-      labelLarge: t(tt.labelLarge, 21, FontWeight.w500),
-      labelMedium: t(tt.labelMedium, 15, FontWeight.w500),
-      labelSmall: t(tt.labelSmall, 14, FontWeight.w500),
-    ),
+    textTheme: tt,
+    iconTheme: const IconThemeData(size: icone),
     filledButtonTheme: FilledButtonThemeData(
-      style: FilledButton.styleFrom(minimumSize: const Size(64, 64)),
+      style: FilledButton.styleFrom(
+        minimumSize: const Size(64, 64),
+        iconSize: icone,
+        textStyle: tt.labelLarge,
+      ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         minimumSize: const Size(64, 56),
-        foregroundColor: verde,
-        side: const BorderSide(color: contorno, width: 2),
-        textStyle: const TextStyle(fontSize: 19, fontWeight: FontWeight.w500),
+        foregroundColor: scheme.primary,
+        side: BorderSide(color: scheme.outline, width: 2),
+        iconSize: icone,
+        textStyle: tt.labelLarge?.copyWith(fontSize: 19),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
         minimumSize: const Size(64, 56),
-        textStyle: const TextStyle(fontSize: 19, fontWeight: FontWeight.w500),
+        iconSize: icone,
+        textStyle: tt.labelLarge,
       ),
     ),
     floatingActionButtonTheme: FloatingActionButtonThemeData(
+      backgroundColor: scheme.primaryContainer,
+      foregroundColor: scheme.onPrimaryContainer,
       extendedSizeConstraints: const BoxConstraints.tightFor(height: 64),
       extendedPadding: const EdgeInsets.symmetric(horizontal: 24),
-      extendedTextStyle: const TextStyle(
-        fontSize: 19,
-        fontWeight: FontWeight.w500,
-      ),
+      extendedIconLabelSpacing: 12,
+      extendedTextStyle: tt.titleMedium,
+      iconSize: icone,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       elevation: 0,
+      focusElevation: 0,
+      hoverElevation: 0,
+      highlightElevation: 0,
     ),
-    appBarTheme: const AppBarTheme(
-      backgroundColor: Color(0xFFB2F0CF),
-      foregroundColor: Color(0xFF00210F),
+    appBarTheme: AppBarTheme(
+      backgroundColor: scheme.primaryContainer,
+      foregroundColor: scheme.onPrimaryContainer,
       scrolledUnderElevation: 0,
       toolbarHeight: 64,
       centerTitle: false,
-      titleTextStyle: TextStyle(
-        fontSize: 24,
-        fontWeight: FontWeight.w500,
-        color: Color(0xFF00210F),
-      ),
+      iconTheme: const IconThemeData(size: icone),
+      actionsIconTheme: const IconThemeData(size: icone),
+      actionsPadding: const EdgeInsets.only(right: 4),
+      titleTextStyle: tt.titleLarge?.copyWith(color: scheme.onPrimaryContainer),
     ),
     cardTheme: CardThemeData(
       elevation: 0,
       margin: EdgeInsets.zero,
-      color: const Color(0xFFEAF0EA),
+      color: scheme.surfaceContainer,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      border: borda,
+      enabledBorder: borda,
+      focusedBorder: borda.copyWith(
+        borderSide: BorderSide(color: scheme.primary, width: 2),
+      ),
+      errorBorder: borda.copyWith(
+        borderSide: BorderSide(color: scheme.error, width: 2),
+      ),
+      focusedErrorBorder: borda.copyWith(
+        borderSide: BorderSide(color: scheme.error, width: 2),
+      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+      labelStyle: tt.labelSmall?.copyWith(
+        fontWeight: FontWeight.w400,
+        color: scheme.onSurfaceVariant,
+      ),
+      floatingLabelBehavior: FloatingLabelBehavior.always,
+    ),
+    snackBarTheme: SnackBarThemeData(
+      backgroundColor: scheme.inverseSurface,
+      contentTextStyle: tt.titleSmall?.copyWith(color: scheme.onInverseSurface),
+      actionTextColor: scheme.inversePrimary,
+      behavior: SnackBarBehavior.floating,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
     ),
     navigationBarTheme: NavigationBarThemeData(
       height: 80,
-      backgroundColor: const Color(0xFFEAF0EA),
-      indicatorColor: const Color(0xFFB2F0CF),
-      labelTextStyle: WidgetStatePropertyAll(
-        const TextStyle(
-          fontSize: 14,
-          fontWeight: FontWeight.w500,
-          color: Color(0xFF171D19),
+      backgroundColor: scheme.surfaceContainer,
+      indicatorColor: scheme.primaryContainer,
+      labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+      labelTextStyle: WidgetStateProperty.resolveWith(
+        (s) => tt.labelSmall?.copyWith(
+          color: scheme.onSurface,
+          fontWeight: s.contains(WidgetState.selected)
+              ? FontWeight.w700
+              : FontWeight.w500,
         ),
       ),
-      iconTheme: const WidgetStatePropertyAll(IconThemeData(size: 28)),
+      iconTheme: const WidgetStatePropertyAll(IconThemeData(size: icone)),
     ),
     materialTapTargetSize: MaterialTapTargetSize.padded,
   );
