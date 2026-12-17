@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/banco_scope.dart';
 import '../../core/estoque.dart';
+import '../../core/formato.dart';
 import '../../core/titulo_tela.dart';
 import '../../core/widgets.dart';
 import 'remedio_detalhe_page.dart';
@@ -13,52 +14,58 @@ class RemediosPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final banco = BancoScope.of(context);
-    return Scaffold(
-      body: Column(
-        children: [
-          const TituloTela('Remédios'),
-          Expanded(
-            child: StreamBuilder<List<RemedioEstoque>>(
-              stream: banco.watchRemediosComEstoque(),
-              builder: (context, snap) {
-                final lista = snap.data ?? const [];
-                if (snap.hasData && lista.isEmpty) {
-                  return const Center(
-                    child: Padding(
-                      padding: EdgeInsets.all(24),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.medication, size: 64),
-                          SizedBox(height: 12),
-                          Text(
-                            'Nenhum remédio ainda',
-                            style: TextStyle(fontSize: 22),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                }
-                return ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
-                  itemCount: lista.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 12),
-                  itemBuilder: (context, i) => _CardRemedio(item: lista[i]),
+    void adicionar() => Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => const RemedioFormPage()));
+    return Column(
+      children: [
+        const TituloTela('Remédios'),
+        Expanded(
+          child: StreamBuilder<List<RemedioEstoque>>(
+            stream: banco.watchRemediosComEstoque(),
+            builder: (context, snap) {
+              final lista = snap.data ?? const [];
+              if (snap.hasData && lista.isEmpty) {
+                return EstadoVazio(
+                  icone: Icons.medication,
+                  frase: 'Nenhum remédio ainda',
+                  botao: 'Adicionar remédio',
+                  onPressed: adicionar,
                 );
-              },
-            ),
+              }
+              return ListView.separated(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                itemCount: lista.length + 1,
+                separatorBuilder: (_, _) => const SizedBox(height: 12),
+                itemBuilder: (context, i) => i < lista.length
+                    ? _CardRemedio(item: lista[i])
+                    : Align(
+                        alignment: Alignment.centerRight,
+                        child: BotaoCriar(
+                          heroTag: 'fab-remedios',
+                          texto: 'Adicionar remédio',
+                          onPressed: adicionar,
+                        ),
+                      ),
+              );
+            },
           ),
-        ],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        heroTag: 'fab-remedios',
-        icon: const Icon(Icons.add),
-        label: const Text('Adicionar remédio'),
-        onPressed: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(builder: (_) => const RemedioFormPage()),
         ),
-      ),
+      ],
+    );
+  }
+}
+
+class SeloAcabou extends StatelessWidget {
+  const SeloAcabou({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    return Selo(
+      icone: Icons.error_outline,
+      texto: 'Acabou',
+      fundo: c.error,
+      frente: c.onError,
     );
   }
 }
@@ -71,10 +78,16 @@ class _CardRemedio extends StatelessWidget {
   Widget build(BuildContext context) {
     final r = item.remedio;
     final tema = Theme.of(context);
-    final detalhe = [r.dosagem, r.forma].whereType<String>().join(' · ');
+    final sm = tema.textTheme.bodyMedium?.copyWith(
+      color: tema.colorScheme.onSurfaceVariant,
+    );
+    final detalhe = [
+      r.dosagem,
+      r.forma?.toLowerCase(),
+    ].whereType<String>().join(' · ');
     return Card(
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
+        customBorder: Theme.of(context).cardTheme.shape,
         onTap: () => Navigator.of(context).push(
           MaterialPageRoute<void>(
             builder: (_) => RemedioDetalhePage(remedioId: r.id),
@@ -95,23 +108,26 @@ class _CardRemedio extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(r.nome, style: tema.textTheme.titleMedium),
-                        if (detalhe.isNotEmpty)
-                          Text(
-                            detalhe,
-                            style: tema.textTheme.bodyMedium?.copyWith(
-                              color: tema.colorScheme.onSurfaceVariant,
-                            ),
-                          ),
+                        if (detalhe.isNotEmpty) Text(detalhe, style: sm),
                       ],
                     ),
                   ),
                 ],
               ),
-              Selo(
-                icone: Icons.inventory_2,
-                texto: '${item.estoque} unidades',
-                fundo: tema.colorScheme.primaryContainer,
-                frente: tema.colorScheme.onPrimaryContainer,
+              Wrap(
+                spacing: 12,
+                runSpacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  if (item.estoque <= 0) const SeloAcabou(),
+                  Text(
+                    quantidadeTexto(
+                      item.estoque < 0 ? 0 : item.estoque,
+                      r.forma,
+                    ),
+                    style: sm,
+                  ),
+                ],
               ),
             ],
           ),

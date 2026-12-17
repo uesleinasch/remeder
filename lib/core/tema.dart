@@ -1,5 +1,14 @@
 import 'package:flutter/material.dart';
 
+final botaoDeCard = OutlinedButton.styleFrom(minimumSize: const Size(64, 48));
+final botaoContornoAlto = OutlinedButton.styleFrom(
+  minimumSize: const Size(64, 64),
+);
+final botaoDeDialogo = TextButton.styleFrom(
+  minimumSize: const Size(48, 48),
+  padding: const EdgeInsets.symmetric(horizontal: 12),
+);
+
 ThemeData temaRemeder() {
   const scheme = ColorScheme(
     brightness: Brightness.light,
@@ -29,19 +38,32 @@ ThemeData temaRemeder() {
     onInverseSurface: Color(0xFFFFFFFF),
     inversePrimary: Color(0xFF9BD5B4),
   );
-  final base = ThemeData(useMaterial3: true, colorScheme: scheme);
-  // Sem height nem letterSpacing: o CSS do mockup usa line-height e letter-spacing "normal".
+  // Geometria vazia: a do M3 (Typography.englishLike2021) injeta height e letterSpacing
+  // em todo estilo no Theme.of; o CSS do mockup usa line-height e letter-spacing "normal".
+  final base = ThemeData(
+    useMaterial3: true,
+    colorScheme: scheme,
+    typography: Typography.material2021(
+      englishLike: const TextTheme(),
+      dense: const TextTheme(),
+      tall: const TextTheme(),
+    ),
+  );
   TextStyle t(TextStyle? s, double size, [FontWeight w = FontWeight.w400]) =>
       TextStyle(
         color: s?.color,
         fontFamily: s?.fontFamily,
         fontFamilyFallback: s?.fontFamilyFallback,
-        textBaseline: s?.textBaseline,
+        textBaseline: TextBaseline.alphabetic,
         decoration: s?.decoration,
         fontSize: size,
         fontWeight: w,
       );
   final tt = base.textTheme.copyWith(
+    displayLarge: t(base.textTheme.displayLarge, 57),
+    displayMedium: t(base.textTheme.displayMedium, 45),
+    headlineLarge: t(base.textTheme.headlineLarge, 32),
+    bodySmall: t(base.textTheme.bodySmall, 16),
     displaySmall: t(base.textTheme.displaySmall, 34, FontWeight.w500),
     headlineMedium: t(base.textTheme.headlineMedium, 30, FontWeight.w500),
     headlineSmall: t(base.textTheme.headlineSmall, 26, FontWeight.w500),
@@ -55,6 +77,12 @@ ThemeData temaRemeder() {
     labelSmall: t(base.textTheme.labelSmall, 14, FontWeight.w500),
   );
   const icone = 28.0;
+  // O InputDecorator reduz o rótulo flutuante a 0,75 do estilo; 14 / 0,75 dá o rótulo 14 do mockup.
+  final rotulo = tt.labelSmall?.copyWith(
+    fontSize: 14 / 0.75,
+    fontWeight: FontWeight.w400,
+    color: scheme.onSurfaceVariant,
+  );
   final borda = OutlineInputBorder(
     borderRadius: BorderRadius.circular(8),
     borderSide: const BorderSide(color: Color(0xFF6F7971), width: 2),
@@ -88,7 +116,7 @@ ThemeData temaRemeder() {
     floatingActionButtonTheme: FloatingActionButtonThemeData(
       backgroundColor: scheme.primaryContainer,
       foregroundColor: scheme.onPrimaryContainer,
-      extendedSizeConstraints: const BoxConstraints.tightFor(height: 64),
+      extendedSizeConstraints: const BoxConstraints(minHeight: 64),
       extendedPadding: const EdgeInsets.symmetric(horizontal: 24),
       extendedIconLabelSpacing: 12,
       extendedTextStyle: tt.titleMedium,
@@ -129,10 +157,8 @@ ThemeData temaRemeder() {
         borderSide: BorderSide(color: scheme.error, width: 2),
       ),
       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-      labelStyle: tt.labelSmall?.copyWith(
-        fontWeight: FontWeight.w400,
-        color: scheme.onSurfaceVariant,
-      ),
+      labelStyle: rotulo,
+      floatingLabelStyle: rotulo,
       floatingLabelBehavior: FloatingLabelBehavior.always,
     ),
     snackBarTheme: SnackBarThemeData(
@@ -140,7 +166,16 @@ ThemeData temaRemeder() {
       contentTextStyle: tt.titleSmall?.copyWith(color: scheme.onInverseSurface),
       actionTextColor: scheme.inversePrimary,
       behavior: SnackBarBehavior.floating,
+      insetPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      actionOverflowThreshold: 1,
+      elevation: 0,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+    ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: scheme.surfaceContainer,
+      titleTextStyle: tt.titleLarge?.copyWith(color: scheme.onSurface),
+      contentTextStyle: tt.bodyLarge?.copyWith(color: scheme.onSurfaceVariant),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 24),
     ),
     navigationBarTheme: NavigationBarThemeData(
       height: 80,

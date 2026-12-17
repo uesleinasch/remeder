@@ -2,6 +2,7 @@ import 'package:intl/intl.dart';
 
 final _moeda = NumberFormat.currency(locale: 'pt_BR', symbol: r'R$');
 final _data = DateFormat('dd/MM/yyyy');
+final _diaMes = DateFormat('dd/MM');
 
 String moeda(int centavos) => _moeda.format(centavos / 100);
 String dataBr(DateTime d) => _data.format(d);
@@ -34,3 +35,41 @@ String diaExtenso(DateTime d) {
   final t = DateFormat("EEEE, d 'de' MMMM", 'pt_BR').format(d);
   return t[0].toUpperCase() + t.substring(1);
 }
+
+String horaDe(DateTime d) => horaTexto(d.hour * 60 + d.minute);
+
+String quandoTexto(DateTime previsto, DateTime agora) {
+  final dias =
+      (DateTime(agora.year, agora.month, agora.day)
+                  .difference(
+                    DateTime(previsto.year, previsto.month, previsto.day),
+                  )
+                  .inHours /
+              24)
+          .round();
+  final dia = switch (dias) {
+    0 => 'Hoje',
+    1 => 'Ontem',
+    _ => dataBr(previsto),
+  };
+  return '$dia, ${horaDe(previsto)}';
+}
+
+String diaHoraCurto(DateTime d) => '${_diaMes.format(d)} · ${horaDe(d)}';
+
+String mesExtenso(DateTime d) => DateFormat('MMMM', 'pt_BR').format(d);
+
+String formaSingular(String? forma) {
+  final f = forma?.trim().toLowerCase() ?? '';
+  return f.isEmpty ? 'unidade' : f;
+}
+
+String formaPlural(String? forma) {
+  final f = formaSingular(forma);
+  if (RegExp(r'[aeiouáéó]$').hasMatch(f)) return '${f}s';
+  if (RegExp(r'[rz]$').hasMatch(f)) return '${f}es';
+  return f;
+}
+
+String quantidadeTexto(int n, String? forma) =>
+    '$n ${n == 1 ? formaSingular(forma) : formaPlural(forma)}';

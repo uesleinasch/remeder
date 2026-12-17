@@ -14,18 +14,23 @@ class ChipEstado extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
     final (icone, texto, fundo, frente) = switch (estado) {
-      EstadoDose.atrasada => (Icons.warning, 'Atrasada', c.error, c.onError),
+      EstadoDose.atrasada => (
+        Icons.warning_amber,
+        'Atrasada',
+        c.error,
+        c.onError,
+      ),
       EstadoDose.pendente => (
         Icons.schedule,
         'Pendente',
         c.secondaryContainer,
-        c.onSecondaryContainer,
+        c.onSurface,
       ),
       EstadoDose.tomada => (
-        Icons.check_circle,
+        Icons.check,
         'Tomada',
         c.primaryContainer,
-        c.onPrimaryContainer,
+        c.onSurface,
       ),
       EstadoDose.pulada => (
         Icons.skip_next,
@@ -45,7 +50,7 @@ Future<void> tomarComDesfazer(BuildContext context, DoseDoDia d) async {
   msg.hideCurrentSnackBar();
   msg.showSnackBar(
     SnackBar(
-      content: Text('${d.remedio.nome} registrado como tomado'),
+      content: Text('${d.remedio.nome} tomada'),
       action: SnackBarAction(
         label: 'Desfazer',
         onPressed: () async {
@@ -63,6 +68,11 @@ Future<void> tomarComDesfazer(BuildContext context, DoseDoDia d) async {
   );
 }
 
+String detalheDose(DoseDoDia d) => [
+  d.remedio.dosagem,
+  quantidadeTexto(d.horario.unidadesPorDose, d.remedio.forma),
+].whereType<String>().join(' · ');
+
 class DoseCard extends StatelessWidget {
   const DoseCard({
     super.key,
@@ -78,10 +88,7 @@ class DoseCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final estado = dose.estado(agora);
     final r = dose.remedio;
-    final detalhe = [
-      r.dosagem,
-      '${dose.horario.unidadesPorDose} un.',
-    ].whereType<String>().join(' · ');
+    final detalhe = detalheDose(dose);
     final tema = Theme.of(context);
     return Card(
       color: estado == EstadoDose.atrasada
@@ -89,7 +96,7 @@ class DoseCard extends StatelessWidget {
           : null,
       child: InkWell(
         onTap: onAbrir,
-        borderRadius: BorderRadius.circular(16),
+        customBorder: Theme.of(context).cardTheme.shape,
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(

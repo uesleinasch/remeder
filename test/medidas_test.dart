@@ -1,46 +1,604 @@
+import 'dart:io';
+
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:remeder/core/banco.dart';
-import 'package:remeder/core/titulo_tela.dart';
+import 'package:remeder/core/doses.dart';
 import 'package:remeder/core/widgets.dart';
 
 import 'widget_test.dart' show abrir, assentar, fechar;
 
+final _agora = DateTime(2026, 12, 17, 12, 5);
+const _cor = (
+  primary: Color(0xFF0B6E4F),
+  onSurfaceVariant: Color(0xFF404943),
+  error: Color(0xFFB3261E),
+  inversePrimary: Color(0xFF9BD5B4),
+);
+
+Future<void> _carregarFontes() async {
+  final dir =
+      '${File(Platform.resolvedExecutable).parent.parent.parent.path}/material_fonts';
+  Future<ByteData> ler(String f) async =>
+      ByteData.sublistView(await File('$dir/$f').readAsBytes());
+  await (FontLoader('Roboto')
+        ..addFont(ler('Roboto-Regular.ttf'))
+        ..addFont(ler('Roboto-Medium.ttf'))
+        ..addFont(ler('Roboto-Bold.ttf')))
+      .load();
+  await (FontLoader(
+    'MaterialIcons',
+  )..addFont(ler('MaterialIcons-Regular.otf'))).load();
+}
+
+Future<void> _semear(Banco db) async {
+  RemediosCompanion remedio(String nome, String dose) =>
+      RemediosCompanion.insert(
+        nome: nome,
+        dosagem: Value(dose),
+        forma: const Value('Comprimido'),
+      );
+  final los = await db.into(db.remedios).insert(remedio('Losartana', '50 mg'));
+  final met = await db
+      .into(db.remedios)
+      .insert(remedio('Metformina', '850 mg'));
+  Future<int> horario(int r, int minuto) => db
+      .into(db.horarios)
+      .insert(HorariosCompanion.insert(remedioId: r, minutoDoDia: minuto));
+  final h8 = await horario(los, 8 * 60);
+  final h20 = await horario(los, 20 * 60);
+  final h12 = await horario(met, 12 * 60);
+  Future<void> compra(int qtd, int valor, DateTime data) => db
+      .into(db.compras)
+      .insert(
+        ComprasCompanion.insert(
+          remedioId: met,
+          quantidade: qtd,
+          valorCentavos: Value(valor),
+          data: data,
+        ),
+      );
+  await compra(42, 1850, DateTime(2026, 12, 2));
+  await compra(30, 4980, DateTime(2026, 11, 5));
+  await db.registrarDose(h12, DateTime(2026, 12, 17, 12));
+  await db.registrarDose(h8, DateTime(2026, 12, 16, 8));
+  await db.registrarDose(h20, DateTime(2026, 12, 16, 20), pulada: true);
+}
+
+Future<Banco> _tela(
+  WidgetTester t, {
+  double escala = 1,
+  bool vazio = false,
+}) async {
+  t.view.physicalSize = const Size(360, 720);
+  t.view.devicePixelRatio = 1;
+  t.platformDispatcher.textScaleFactorTestValue = escala;
+  addTearDown(t.view.reset);
+  addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+  return abrir(t, semear: vazio ? null : _semear);
+}
+
+Future<void> _ir(WidgetTester t, String texto) async {
+  if (find.text(texto).hitTestable().evaluate().isEmpty) {
+    await t.scrollUntilVisible(
+      find.text(texto),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await t.pump();
+  }
+  await t.tap(find.text(texto).first);
+  await assentar(t);
+}
+
+Finder _txt(String s) => find.text(s).last;
+
+typedef _Caminho = Future<void> Function(WidgetTester t);
+
+Future<void> _t3(WidgetTester t) => _ir(t, 'Remédios');
+Future<void> _t4(WidgetTester t) async {
+  await _t3(t);
+  await _ir(t, 'Losartana');
+}
+
+final Map<String, (_Caminho, bool)> _telas = {
+  'T1': ((_) async {}, false),
+  'T1b': ((t) => _ir(t, 'Tomei'), false),
+  'T1c': ((_) async {}, true),
+  'T2': ((t) => _ir(t, 'Losartana'), false),
+  'T3': (_t3, false),
+  'T4': (_t4, false),
+  'T5': (
+    (t) async {
+      await _t3(t);
+      await _ir(t, 'Adicionar remédio');
+    },
+    false,
+  ),
+  'T5b': (
+    (t) async {
+      await _t4(t);
+      await _ir(t, 'Editar remédio');
+    },
+    false,
+  ),
+  'T5c': (
+    (t) async {
+      await _t4(t);
+      await _ir(t, 'Editar remédio');
+      await _ir(t, 'Apagar remédio');
+    },
+    false,
+  ),
+  'T6': (
+    (t) async {
+      await _t4(t);
+      await _ir(t, 'Mudar horários');
+    },
+    false,
+  ),
+  'T7': (
+    (t) async {
+      await _t4(t);
+      await _ir(t, 'Comprar');
+    },
+    false,
+  ),
+  'T8': ((t) => _ir(t, 'Compras'), false),
+  'T8b': ((t) => _ir(t, 'Compras'), true),
+};
+
 void main() {
-  testWidgets('Hoje segue as medidas do mockup (docs/medidas-mockup.md)', (t) async {
-    t.view.physicalSize = const Size(360, 720);
-    t.view.devicePixelRatio = 1;
-    addTearDown(t.view.reset);
-    final db = await abrir(t, semear: (db) async {
-      final r = await db.into(db.remedios).insert(RemediosCompanion.insert(nome: 'Losartana', dosagem: const Value('50 mg')));
-      await db.into(db.horarios).insert(HorariosCompanion.insert(remedioId: r, minutoDoDia: 23 * 60 + 58));
-      await db.into(db.horarios).insert(HorariosCompanion.insert(remedioId: r, minutoDoDia: 23 * 60 + 59));
+  setUpAll(_carregarFontes);
+  setUp(() => relogio = () => _agora);
+  tearDown(() => relogio = DateTime.now);
+
+  Future<Banco> ir(WidgetTester t, String tela, {double escala = 1}) async {
+    final (caminho, vazio) = _telas[tela]!;
+    final db = await _tela(t, escala: escala, vazio: vazio);
+    await caminho(t);
+    return db;
+  }
+
+  Rect r(WidgetTester t, Finder f) => t.getRect(f);
+  TextStyle estilo(WidgetTester t, Finder f) =>
+      t.renderObject<RenderParagraph>(f).text.style!;
+  Finder icone(Finder de) =>
+      find.descendant(of: de, matching: find.byType(Icon)).first;
+  void rodape(WidgetTester t, Finder f, double altura) {
+    final b = r(t, f);
+    expect(b.left, 16, reason: 'rodapé x');
+    expect(b.width, 328, reason: 'rodapé largura total');
+    expect(b.height, altura);
+  }
+
+  group('T1 Hoje', () {
+    testWidgets('medidas', (t) async {
+      final db = await ir(t, 'T1');
+      expect(t.getSize(find.byType(AppBar)).height, 64);
+      expect(r(t, find.text('Remeder')).left, 16);
+      expect(t.getSize(find.byType(NavigationBar)).height, 80);
+      expect(t.getSize(icone(find.byType(NavigationBar))), const Size(28, 28));
+
+      final titulo = r(t, find.text('Hoje').first);
+      expect(titulo.topLeft, const Offset(16, 80));
+      expect(estilo(t, find.text('Hoje').first).fontSize, 30);
+      final sub = r(t, find.text('Quinta-feira, 17 de dezembro'));
+      expect(sub.left, 16);
+      expect(sub.top, titulo.bottom + 4);
+
+      final atrasadas = r(t, find.text('Atrasadas'));
+      expect(atrasadas.left, 16);
+      expect(atrasadas.top, sub.bottom + 8 + 8, reason: 'topo da lista 8');
+      expect(estilo(t, find.text('Atrasadas')).fontSize, 19);
+      expect(estilo(t, find.text('Atrasadas')).color, _cor.onSurfaceVariant);
+
+      final cards = find.byType(Card);
+      expect(find.byType(Card, skipOffstage: false), findsNWidgets(3));
+      final c1 = r(t, cards.at(0));
+      expect(c1.left, 16);
+      expect(c1.width, 328);
+      expect(c1.top, atrasadas.bottom + 12);
+
+      final foto = r(t, find.byType(FotoRemedio).first);
+      expect(foto, Rect.fromLTWH(32, c1.top + 16, 64, 64));
+      expect(
+        t.getSize(icone(find.byType(FotoRemedio).first)),
+        const Size(28, 28),
+      );
+      expect(r(t, find.text('Losartana').first).left, foto.right + 12);
+      expect(r(t, find.text('08:00')).right, c1.right - 16);
+      expect(find.text('50 mg · 1 comprimido'), findsNWidgets(2));
+
+      final selo = r(t, find.byType(Selo).first);
+      expect(selo.left, 32);
+      expect(selo.top, foto.bottom + 12);
+      expect(t.getSize(icone(find.byType(Selo).first)), const Size(18, 18));
+
+      final tomei = find.widgetWithText(FilledButton, 'Tomei');
+      expect(tomei, findsNWidgets(2), reason: 'atrasada e pendente');
+      final b = r(t, tomei.first);
+      expect(b, Rect.fromLTWH(32, selo.bottom + 12, 296, 64));
+      expect(t.getSize(icone(tomei.first)), const Size(28, 28));
+      expect(c1.bottom, b.bottom + 16);
+
+      expect(r(t, find.text('Agora')).top, c1.bottom + 12);
+      final tomada = cards.at(1);
+      expect(
+        find.descendant(of: tomada, matching: find.text('Tomada')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: tomada, matching: find.byType(FilledButton)),
+        findsNothing,
+      );
+      expect(find.text('Depois'), findsOneWidget);
+      await fechar(t, db);
     });
-    await assentar(t);
 
-    expect(t.getSize(find.byType(AppBar)).height, 64);
-    expect(t.getSize(find.byType(NavigationBar)).height, 80);
+    testWidgets('T1b snackbar com Desfazer', (t) async {
+      final db = await ir(t, 'T1b');
+      expect(find.text('Losartana tomada'), findsOneWidget);
+      final sb = find.descendant(
+        of: find.byType(SnackBar),
+        matching: find.byType(Material),
+      );
+      final m = r(t, sb.first);
+      expect(m.left, 16);
+      expect(m.width, 328);
+      expect(m.bottom, 720 - 80 - 12);
+      expect(estilo(t, find.text('Losartana tomada')).fontSize, 17);
+      expect(estilo(t, find.text('Desfazer')).color, _cor.inversePrimary);
+      expect(
+        r(t, find.text('Desfazer')).center.dy,
+        closeTo(r(t, find.text('Losartana tomada')).center.dy, 1),
+        reason: 'ação na mesma linha',
+      );
+      await fechar(t, db);
+    });
 
-    final titulo = t.widget<Text>(find.descendant(of: find.byType(TituloTela), matching: find.text('Hoje')));
-    expect(titulo.style!.fontSize ?? Theme.of(t.element(find.byType(TituloTela))).textTheme.headlineMedium!.fontSize, 30);
-
-    final cards = find.byType(Card);
-    expect(cards, findsNWidgets(2));
-    final c1 = t.getRect(cards.at(0));
-    final c2 = t.getRect(cards.at(1));
-    expect(c1.left, 16, reason: 'margem lateral');
-    expect(c1.width, 360 - 32);
-    expect(c2.top - c1.bottom, 12, reason: 'espaço entre cards');
-
-    final botao = t.getRect(find.widgetWithText(FilledButton, 'Tomei').first);
-    expect(botao.height, 64);
-    expect(botao.left, c1.left + 16, reason: 'padding do card');
-    expect(botao.width, c1.width - 32);
-
-    final foto = find.byType(FotoRemedio).first;
-    expect(t.getSize(foto), const Size(64, 64));
-    expect(t.getSize(find.descendant(of: foto, matching: find.byType(Icon))), const Size(28, 28));
-    await fechar(t, db);
+    testWidgets('T1c vazio', (t) async {
+      final db = await ir(t, 'T1c');
+      expect(find.text('Nenhum remédio ainda'), findsOneWidget);
+      expect(
+        find.text('Adicione um remédio para ver as doses do dia aqui.'),
+        findsOneWidget,
+      );
+      expect(t.getSize(find.byIcon(Icons.medication)), const Size(72, 72));
+      rodapeVazio(t, 'Adicionar remédio');
+      await fechar(t, db);
+    });
   });
+
+  group('T2 Detalhe da dose', () {
+    testWidgets('medidas', (t) async {
+      final db = await ir(t, 'T2');
+      expect(r(t, find.byType(BackButton)), const Rect.fromLTWH(4, 8, 48, 48));
+      expect(t.getSize(icone(find.byType(BackButton))), const Size(28, 28));
+      expect(r(t, find.text('Dose')).left, 72);
+      final card = r(t, find.byType(Card));
+      expect(card.topLeft, const Offset(16, 72));
+      expect(card.width, 328);
+      final foto = r(t, find.byType(FotoRemedio));
+      expect(foto, const Rect.fromLTWH(32, 88, 96, 96));
+      expect(t.getSize(icone(find.byType(FotoRemedio))), const Size(48, 48));
+      expect(r(t, _txt('Losartana')).left, foto.right + 12);
+      expect(estilo(t, _txt('Losartana')).fontSize, 26);
+      expect(
+        estilo(t, find.text('50 mg · 1 comprimido')).color,
+        _cor.onSurfaceVariant,
+      );
+      final relogioIcone = r(t, find.byIcon(Icons.schedule));
+      expect(relogioIcone, Rect.fromLTWH(32, foto.bottom + 12, 28, 28));
+      final hora = find.text('Hoje, 08:00');
+      expect(r(t, hora).left, relogioIcone.right + 12);
+      expect(estilo(t, hora).fontSize, 19);
+      expect(r(t, find.byType(Selo)).left, 32);
+      expect(find.text('Atrasada'), findsOneWidget);
+
+      rodape(t, find.widgetWithText(FilledButton, 'Tomei'), 64);
+      rodape(t, find.widgetWithText(OutlinedButton, 'Adiar 15 min'), 56);
+      final pular = find.widgetWithText(TextButton, 'Pular dose');
+      rodape(t, pular, 56);
+      expect(r(t, pular).bottom, 720 - 16);
+      expect(
+        r(t, pular).top,
+        r(t, find.widgetWithText(OutlinedButton, 'Adiar 15 min')).bottom + 12,
+      );
+      expect(estilo(t, find.text('Pular dose')).fontSize, 21);
+      await fechar(t, db);
+    });
+  });
+
+  group('T3 Remédios', () {
+    testWidgets('medidas', (t) async {
+      final db = await ir(t, 'T3');
+      final titulo = r(t, find.text('Remédios').first);
+      expect(titulo.topLeft, const Offset(16, 80));
+      final cards = find.byType(Card);
+      final c1 = r(t, cards.at(0));
+      expect(c1.top, titulo.bottom + 4 + 8);
+      expect(c1.left, 16);
+      expect(c1.width, 328);
+      expect(find.text('50 mg · comprimido'), findsOneWidget);
+      final selo = r(t, find.byType(Selo));
+      expect(find.text('Acabou'), findsOneWidget);
+      expect(selo.left, 32);
+      expect(selo.top, c1.top + 16 + 64 + 12);
+      final qtd = r(t, find.text('0 comprimidos'));
+      expect(qtd.left, selo.right + 12);
+      expect(qtd.center.dy, closeTo(selo.center.dy, 1));
+      expect(find.text('71 comprimidos'), findsOneWidget);
+
+      final fab = find.byType(FloatingActionButton);
+      final f = r(t, fab);
+      expect(f.right, 344, reason: 'FAB à direita');
+      expect(f.height, 64);
+      expect(f.top, r(t, cards.at(1)).bottom + 12, reason: 'FAB no fluxo');
+      expect(t.getSize(icone(fab)), const Size(28, 28));
+      expect(
+        r(t, find.text('Adicionar remédio')).left - r(t, icone(fab)).right,
+        12,
+      );
+      await fechar(t, db);
+    });
+  });
+
+  group('T4 Detalhe do remédio', () {
+    testWidgets('medidas', (t) async {
+      final db = await ir(t, 'T4');
+      expect(r(t, find.text('Losartana')).left, 72);
+      final cards = find.byType(Card);
+      final c1 = r(t, cards.at(0));
+      expect(c1.topLeft, const Offset(16, 72));
+      final foto = r(t, find.byType(FotoRemedio));
+      expect(foto.left, 32);
+      expect(foto.size, const Size(64, 64));
+      expect(r(t, find.text('Estoque')).left, foto.right + 12);
+      expect(estilo(t, find.text('Estoque')).fontSize, 16);
+      expect(estilo(t, find.text('0 comprimidos')).fontSize, 34);
+
+      final c2 = r(t, cards.at(1));
+      expect(c2.top, c1.bottom + 12);
+      expect(estilo(t, find.text('Horários')).fontSize, 19);
+      expect(find.text('08:00 · todos os dias'), findsOneWidget);
+      expect(t.getSize(find.byIcon(Icons.schedule).first), const Size(28, 28));
+      expect(r(t, find.text('1 un.').first).right, c2.right - 16);
+      final mudar = r(t, find.widgetWithText(OutlinedButton, 'Mudar horários'));
+      expect(mudar, Rect.fromLTWH(32, mudar.top, 296, 48));
+      expect(c2.bottom, mudar.bottom + 16);
+
+      expect(r(t, cards.at(2)).top, c2.bottom + 12);
+      expect(find.text('Histórico'), findsOneWidget);
+      final ok = find.byIcon(Icons.check_circle);
+      expect(t.getSize(ok), const Size(28, 28));
+      expect(t.widget<Icon>(ok).color, _cor.primary);
+      expect(find.text('16/12 · 08:00'), findsOneWidget);
+      expect(find.text('Pulada'), findsOneWidget);
+
+      final comprar = find.widgetWithText(FilledButton, 'Comprar');
+      final editar = find.widgetWithText(OutlinedButton, 'Editar remédio');
+      rodape(t, comprar, 64);
+      rodape(t, editar, 56);
+      expect(r(t, editar).top, r(t, comprar).bottom + 12);
+      expect(r(t, editar).bottom, 720 - 16);
+      expect(t.getSize(icone(comprar)), const Size(28, 28));
+      expect(find.text('Apagar remédio'), findsNothing);
+      await fechar(t, db);
+    });
+  });
+
+  group('T5 Novo/editar remédio', () {
+    testWidgets('T5 medidas', (t) async {
+      final db = await ir(t, 'T5');
+      expect(r(t, find.text('Novo remédio')).left, 72);
+      final ler = find.widgetWithText(OutlinedButton, 'Ler código da caixa');
+      expect(r(t, ler), const Rect.fromLTWH(16, 72, 328, 64));
+      expect(t.getSize(icone(ler)), const Size(28, 28));
+      final campos = find.byType(TextFormField);
+      expect(campos, findsNWidgets(3));
+      final nome = r(t, campos.at(0));
+      expect(nome.left, 16);
+      expect(nome.width, 328);
+      expect(nome.top, r(t, ler).bottom + 12);
+      for (final (i, rotulo) in ['Nome', 'Dosagem', 'Forma'].indexed) {
+        final f = find.descendant(
+          of: campos.at(i),
+          matching: find.text(rotulo),
+        );
+        expect(f, findsOneWidget);
+        expect(
+          estilo(t, f).fontSize! * 0.75,
+          closeTo(14, 0.01),
+          reason: 'rótulo flutuante de 14',
+        );
+      }
+      expect(r(t, campos.at(1)).top, r(t, campos.at(0)).bottom + 12);
+      final foto = r(t, find.byType(FotoRemedio));
+      expect(foto.left, 16);
+      expect(foto.size, const Size(64, 64));
+      expect(foto.top, r(t, campos.at(2)).bottom + 12);
+      expect(r(t, find.text('Foto da caixa (opcional)')).left, foto.right + 12);
+      rodape(t, find.widgetWithText(FilledButton, 'Salvar'), 64);
+      await fechar(t, db);
+    });
+
+    testWidgets('T5b editar', (t) async {
+      final db = await ir(t, 'T5b');
+      expect(find.text('Editar remédio'), findsOneWidget);
+      expect(find.text('Ler código da caixa'), findsNothing);
+      expect(r(t, find.byType(TextFormField).first).top, 72);
+      final apagar = find.widgetWithText(TextButton, 'Apagar remédio');
+      expect(r(t, apagar).left, 16);
+      expect(r(t, apagar).width, 328);
+      expect(r(t, apagar).height, 56);
+      expect(estilo(t, find.text('Apagar remédio')).color, _cor.error);
+      await fechar(t, db);
+    });
+
+    testWidgets('T5c confirmação', (t) async {
+      final db = await ir(t, 'T5c');
+      expect(find.text('Apagar Losartana?'), findsOneWidget);
+      expect(estilo(t, find.text('Apagar Losartana?')).fontSize, 24);
+      final dlg = find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byType(Material),
+      );
+      expect(r(t, dlg.first).left, 24);
+      expect(r(t, dlg.first).width, 312);
+      expect(r(t, find.widgetWithText(TextButton, 'Cancelar')).height, 48);
+      expect(estilo(t, find.text('Apagar')).color, _cor.error);
+      await fechar(t, db);
+    });
+  });
+
+  group('T6 Horários', () {
+    testWidgets('medidas', (t) async {
+      final db = await ir(t, 'T6');
+      final sub = r(t, find.text('Losartana'));
+      expect(sub.topLeft, const Offset(16, 64));
+      expect(estilo(t, find.text('Losartana')).fontSize, 17);
+      final c1 = r(t, find.byType(Card).first);
+      expect(c1.top, sub.bottom + 8 + 8);
+      expect(c1.left, 16);
+      expect(c1.width, 328);
+      final hora = find.text('08:00');
+      expect(r(t, hora).left, 32);
+      expect(estilo(t, hora).fontSize, 30);
+      expect(find.text('todos os dias'), findsNWidgets(2));
+      final menos = find
+          .widgetWithIcon(IconButton, Icons.remove_circle_outline)
+          .first;
+      final mais = find
+          .widgetWithIcon(IconButton, Icons.add_circle_outline)
+          .first;
+      expect(t.getSize(menos), const Size(48, 48));
+      expect(t.getSize(icone(menos)), const Size(28, 28));
+      final valor = find.text('1').first;
+      expect(estilo(t, valor).fontSize, 26);
+      expect(r(t, valor).left - r(t, menos).right, 12);
+      expect(r(t, mais).left - r(t, valor).right, 12);
+      expect(r(t, mais).right, c1.right - 16);
+      rodape(t, find.widgetWithText(FilledButton, 'Salvar'), 64);
+      await t.scrollUntilVisible(
+        find.text('Ao salvar, a data de recompra é recalculada.'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      final add = r(
+        t,
+        find.widgetWithText(OutlinedButton, 'Adicionar horário'),
+      );
+      expect(add.left, 16);
+      expect(add.width, 328);
+      expect(add.height, 56);
+      await fechar(t, db);
+    });
+  });
+
+  group('T7 Registrar compra', () {
+    testWidgets('medidas', (t) async {
+      final db = await ir(t, 'T7');
+      final campos = find.byType(TextFormField);
+      expect(r(t, find.byType(DropdownButtonFormField<int>)).top, 72);
+      for (final (i, rotulo) in [
+        'Quantidade (comprimidos)',
+        'Valor pago',
+        'Data',
+      ].indexed) {
+        final c = campos.at(i);
+        expect(
+          find.descendant(of: c, matching: find.text(rotulo)),
+          findsOneWidget,
+        );
+        expect(r(t, c).left, 16);
+        expect(r(t, c).width, 328);
+      }
+      expect(find.text('17/12/2026'), findsOneWidget);
+      expect(
+        r(t, campos.at(0)).top,
+        r(t, find.byType(DropdownButtonFormField<int>)).bottom + 12,
+      );
+      rodape(t, find.widgetWithText(FilledButton, 'Salvar compra'), 64);
+      await fechar(t, db);
+    });
+  });
+
+  group('T8 Compras', () {
+    testWidgets('medidas', (t) async {
+      final db = await ir(t, 'T8');
+      final titulo = r(t, find.text('Compras').first);
+      expect(titulo.topLeft, const Offset(16, 80));
+      final c1 = r(t, find.byType(Card).first);
+      expect(c1.top, titulo.bottom + 4 + 8);
+      expect(estilo(t, find.text('Gasto em dezembro')).fontSize, 16);
+      expect(estilo(t, find.textContaining('18,50').first).fontSize, 34);
+      expect(find.text('1 compra'), findsOneWidget);
+      final c2 = r(t, find.byType(Card).at(1));
+      expect(c2.top, c1.bottom + 12);
+      expect(r(t, find.byType(FotoRemedio).first).size, const Size(64, 64));
+      expect(find.text('42 comprimidos'), findsOneWidget);
+      expect(find.text('02/12/2026'), findsOneWidget);
+      expect(r(t, find.textContaining('18,50').last).right, c2.right - 16);
+      final fab = find.byType(FloatingActionButton);
+      expect(r(t, fab).right, 344);
+      expect(r(t, fab).bottom, 720 - 80 - 16);
+      expect(r(t, fab).height, 64);
+      expect(t.getSize(icone(fab)), const Size(28, 28));
+      await fechar(t, db);
+    });
+
+    testWidgets('T8b vazio', (t) async {
+      final db = await ir(t, 'T8b');
+      expect(find.text('Nenhuma compra registrada'), findsOneWidget);
+      expect(t.getSize(find.byIcon(Icons.receipt_long)), const Size(72, 72));
+      expect(find.byType(FloatingActionButton), findsNothing);
+      rodapeVazio(t, 'Registrar compra');
+      await fechar(t, db);
+    });
+  });
+
+  group('texto 2,0x sem cortar', () {
+    for (final tela in _telas.keys) {
+      testWidgets(tela, (t) async {
+        final db = await ir(t, tela, escala: 2);
+        expect(t.takeException(), isNull);
+        final rolagem = find.byType(Scrollable);
+        if (rolagem.evaluate().isNotEmpty) {
+          await t.drag(rolagem.first, const Offset(0, -5000));
+          await t.pump();
+        }
+        expect(t.takeException(), isNull, reason: 'fim da lista');
+        for (final e in find.byType(FloatingActionButton).evaluate()) {
+          final fab = t.getRect(find.byWidget(e.widget));
+          expect(fab.left, greaterThanOrEqualTo(16), reason: 'FAB cabe');
+          expect(fab.right, 344);
+        }
+        await fechar(t, db);
+      });
+    }
+  });
+
+  group('goldens (aprovar ao lado do quadro)', () {
+    for (final tela in _telas.keys) {
+      testWidgets(tela, (t) async {
+        final db = await ir(t, tela);
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile('goldens/$tela.png'),
+        );
+        await fechar(t, db);
+      });
+    }
+  });
+}
+
+void rodapeVazio(WidgetTester t, String texto) {
+  final b = t.getRect(find.widgetWithText(FilledButton, texto));
+  expect(b.left, 16);
+  expect(b.width, 328);
+  expect(b.height, 64);
 }

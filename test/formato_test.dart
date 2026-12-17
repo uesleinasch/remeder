@@ -11,4 +11,24 @@ void main() {
     expect(centavosDe('1.234.56'), 123456);
     expect(centavosDe(''), null);
   });
+
+  test('quantidade com a forma no plural', () {
+    expect(quantidadeTexto(1, 'Comprimido'), '1 comprimido');
+    expect(quantidadeTexto(12, 'Comprimido'), '12 comprimidos');
+    expect(quantidadeTexto(2, 'Cápsula'), '2 cápsulas');
+    expect(quantidadeTexto(2, 'Xarope'), '2 xaropes');
+    expect(quantidadeTexto(2, 'gotas'), '2 gotas');
+    expect(quantidadeTexto(0, null), '0 unidades');
+    expect(quantidadeTexto(1, ''), '1 unidade');
+  });
+
+  test('quando: hoje, ontem ou data', () {
+    final agora = DateTime(2026, 12, 17, 12, 5);
+    expect(quandoTexto(DateTime(2026, 12, 17, 8), agora), 'Hoje, 08:00');
+    expect(quandoTexto(DateTime(2026, 12, 16, 20), agora), 'Ontem, 20:00');
+    expect(
+      quandoTexto(DateTime(2026, 12, 1, 8, 30), agora),
+      '01/12/2026, 08:30',
+    );
+  });
 }

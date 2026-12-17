@@ -2,12 +2,21 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../core/banco.dart';
 import '../../core/banco_scope.dart';
 import '../../core/doses.dart';
 import '../../core/formato.dart';
 import '../../core/titulo_tela.dart';
+import '../../core/widgets.dart';
+import '../remedios/remedio_form_page.dart';
 import 'dose_card.dart';
 import 'dose_detalhe_page.dart';
+
+const _rotulos = {
+  SecaoDose.atrasadas: 'Atrasadas',
+  SecaoDose.agora: 'Agora',
+  SecaoDose.depois: 'Depois',
+};
 
 class HojePage extends StatefulWidget {
   const HojePage({super.key});
@@ -31,70 +40,80 @@ class _HojePageState extends State<HojePage> {
   @override
   Widget build(BuildContext context) {
     final banco = BancoScope.of(context);
-    final agora = DateTime.now();
-    return StreamBuilder<List<DoseDoDia>>(
-      stream: banco.watchDosesDoDia(agora),
-      builder: (context, snap) {
-        final lista = [...?snap.data]
-          ..sort((a, b) {
-            int peso(DoseDoDia d) => switch (d.estado(agora)) {
-              EstadoDose.atrasada => 0,
-              EstadoDose.pendente => 1,
-              _ => 2,
-            };
-            final p = peso(a).compareTo(peso(b));
-            return p != 0 ? p : a.previstaPara.compareTo(b.previstaPara);
-          });
-        final titulo = TituloTela('Hoje', subtitulo: diaExtenso(agora));
-        if (snap.hasData && lista.isEmpty) {
-          return Column(
-            children: [
-              titulo,
-              const Expanded(
-                child: Center(
-                  child: Padding(
-                    padding: EdgeInsets.all(24),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.event_available, size: 64),
-                        SizedBox(height: 12),
-                        Text(
-                          'Nenhuma dose hoje',
-                          style: TextStyle(fontSize: 22),
-                        ),
-                        Text('Cadastre horários na aba Remédios.'),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          );
-        }
-        return Column(
-          children: [
-            titulo,
-            Expanded(
-              child: ListView.separated(
-                padding: const EdgeInsets.all(16),
-                itemCount: lista.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 12),
-                itemBuilder: (context, i) => DoseCard(
-                  dose: lista[i],
-                  agora: agora,
-                  onAbrir: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => DoseDetalhePage(
-                        horarioId: lista[i].horario.id,
-                        previstaPara: lista[i].previstaPara,
+    final tema = Theme.of(context);
+    final agora = relogio();
+    return Column(
+      children: [
+        TituloTela('Hoje', subtitulo: diaExtenso(agora)),
+        Expanded(
+          child: StreamBuilder<List<DoseDoDia>>(
+            stream: banco.watchDosesDoDia(agora),
+            builder: (context, snap) {
+              final lista = snap.data ?? const <DoseDoDia>[];
+              if (snap.hasData && lista.isEmpty) return const _HojeVazio();
+              final itens = <Widget>[
+                for (final secao in SecaoDose.values)
+                  if (lista.any((d) => d.secao(agora) == secao)) ...[
+                    Text(
+                      _rotulos[secao]!,
+                      style: tema.textTheme.titleMedium?.copyWith(
+                        color: tema.colorScheme.onSurfaceVariant,
                       ),
                     ),
-                  ),
-                ),
-              ),
-            ),
-          ],
+                    for (final d in lista.where((d) => d.secao(agora) == secao))
+                      DoseCard(
+                        dose: d,
+                        agora: agora,
+                        onAbrir: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => DoseDetalhePage(
+                              horarioId: d.horario.id,
+                              previstaPara: d.previstaPara,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+              ];
+              return ListView.separated(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                itemCount: itens.length,
+                separatorBuilder: (_, _) => const SizedBox(height: 12),
+                itemBuilder: (_, i) => itens[i],
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _HojeVazio extends StatelessWidget {
+  const _HojeVazio();
+
+  @override
+  Widget build(BuildContext context) {
+    final banco = BancoScope.of(context);
+    return StreamBuilder<List<Remedio>>(
+      stream: banco.select(banco.remedios).watch(),
+      builder: (context, snap) {
+        if (!snap.hasData) return const SizedBox.shrink();
+        if (snap.data!.isNotEmpty) {
+          return const EstadoVazio(
+            icone: Icons.event_available,
+            frase: 'Nenhuma dose hoje',
+            detalhe: 'Cadastre horários na aba Remédios.',
+          );
+        }
+        return EstadoVazio(
+          icone: Icons.medication,
+          frase: 'Nenhum remédio ainda',
+          detalhe: 'Adicione um remédio para ver as doses do dia aqui.',
+          botao: 'Adicionar remédio',
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const RemedioFormPage()),
+          ),
         );
       },
     );

@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 
 import '../../core/banco.dart';
 import '../../core/banco_scope.dart';
+import '../../core/tema.dart';
+import '../../core/widgets.dart';
+import 'horarios_page.dart';
 
 class RemedioFormPage extends StatefulWidget {
   const RemedioFormPage({super.key, this.remedio});
@@ -38,56 +41,119 @@ class _RemedioFormPageState extends State<RemedioFormPage> {
     );
     final r = widget.remedio;
     if (r == null) {
-      await banco.into(banco.remedios).insert(c);
-    } else {
-      await (banco.update(
-        banco.remedios,
-      )..where((t) => t.id.equals(r.id))).write(c);
+      final novo = await banco.into(banco.remedios).insertReturning(c);
+      if (mounted) {
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute<void>(builder: (_) => HorariosPage(remedio: novo)),
+        );
+      }
+      return;
     }
+    await (banco.update(
+      banco.remedios,
+    )..where((t) => t.id.equals(r.id))).write(c);
     if (mounted) Navigator.of(context).pop();
   }
 
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: Text(widget.remedio == null ? 'Novo remédio' : 'Editar remédio'),
-    ),
-    body: Form(
-      key: _chave,
-      child: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          TextFormField(
-            controller: _nome,
-            decoration: const InputDecoration(labelText: 'Nome'),
-            textCapitalization: TextCapitalization.sentences,
-            validator: (v) =>
-                (v == null || v.trim().isEmpty) ? 'Digite o nome' : null,
+  Future<void> _apagar(Remedio r) async {
+    final banco = BancoScope.of(context);
+    final erro = Theme.of(context).colorScheme.error;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text('Apagar ${r.nome}?'),
+        content: const Text(
+          'Os horários e o histórico deste remédio também serão apagados.',
+        ),
+        actions: [
+          TextButton(
+            style: botaoDeDialogo,
+            onPressed: () => Navigator.pop(c, false),
+            child: const Text('Cancelar'),
           ),
-          const SizedBox(height: 16),
-          TextFormField(
-            controller: _dosagem,
-            decoration: const InputDecoration(
-              labelText: 'Dosagem',
-              helperText: 'Ex.: 50 mg',
+          TextButton(
+            style: botaoDeDialogo.copyWith(
+              foregroundColor: WidgetStatePropertyAll(erro),
             ),
-          ),
-          const SizedBox(height: 16),
-          TextFormField(
-            controller: _forma,
-            decoration: const InputDecoration(
-              labelText: 'Forma',
-              helperText: 'Ex.: Comprimido',
-            ),
+            onPressed: () => Navigator.pop(c, true),
+            child: const Text('Apagar'),
           ),
         ],
       ),
-    ),
-    bottomNavigationBar: SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: FilledButton(onPressed: _salvar, child: const Text('Salvar')),
+    );
+    if (ok != true) return;
+    await (banco.delete(banco.remedios)..where((t) => t.id.equals(r.id))).go();
+    if (mounted) Navigator.of(context).popUntil((rota) => rota.isFirst);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    final r = widget.remedio;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(r == null ? 'Novo remédio' : 'Editar remédio'),
       ),
-    ),
-  );
+      body: Form(
+        key: _chave,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+          children: [
+            if (r == null)
+              OutlinedButton.icon(
+                style: botaoContornoAlto,
+                icon: const Icon(Icons.qr_code_scanner),
+                label: const Text('Ler código da caixa'),
+                onPressed: null,
+              ),
+            TextFormField(
+              controller: _nome,
+              decoration: const InputDecoration(labelText: 'Nome'),
+              textCapitalization: TextCapitalization.sentences,
+              validator: (v) =>
+                  (v == null || v.trim().isEmpty) ? 'Digite o nome' : null,
+            ),
+            TextFormField(
+              controller: _dosagem,
+              decoration: const InputDecoration(labelText: 'Dosagem'),
+            ),
+            TextFormField(
+              controller: _forma,
+              decoration: const InputDecoration(labelText: 'Forma'),
+              textCapitalization: TextCapitalization.sentences,
+            ),
+            Row(
+              spacing: 12,
+              children: [
+                const FotoRemedio(icone: Icons.photo_camera_outlined),
+                Expanded(
+                  child: Text(
+                    'Foto da caixa (opcional)',
+                    style: tema.textTheme.bodyMedium?.copyWith(
+                      color: tema.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            if (r != null)
+              TextButton.icon(
+                style: TextButton.styleFrom(
+                  foregroundColor: tema.colorScheme.error,
+                ),
+                icon: const Icon(Icons.delete_outline),
+                label: const Text('Apagar remédio'),
+                onPressed: () => _apagar(r),
+              ),
+          ].separados(),
+        ),
+      ),
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: FilledButton(onPressed: _salvar, child: const Text('Salvar')),
+        ),
+      ),
+    );
+  }
 }

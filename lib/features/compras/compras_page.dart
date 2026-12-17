@@ -3,15 +3,11 @@ import 'package:flutter/material.dart';
 
 import '../../core/banco.dart';
 import '../../core/banco_scope.dart';
+import '../../core/doses.dart';
 import '../../core/formato.dart';
 import '../../core/titulo_tela.dart';
+import '../../core/widgets.dart';
 import 'compra_form_page.dart';
-
-class CompraComRemedio {
-  CompraComRemedio(this.compra, this.nome);
-  final Compra compra;
-  final String nome;
-}
 
 class ComprasPage extends StatelessWidget {
   const ComprasPage({super.key});
@@ -25,117 +21,110 @@ class ComprasPage extends StatelessWidget {
         banco.remedios.id.equalsExp(banco.compras.remedioId),
       ),
     ])..orderBy([OrderingTerm.desc(banco.compras.data)]);
-    return Scaffold(
-      body: Column(
-        children: [
-          const TituloTela('Compras'),
-          Expanded(
-            child: StreamBuilder<List<CompraComRemedio>>(
-              stream: q.watch().map(
-                (rows) => [
-                  for (final r in rows)
-                    CompraComRemedio(
-                      r.readTable(banco.compras),
-                      r.readTable(banco.remedios).nome,
-                    ),
-                ],
-              ),
-              builder: (context, snap) {
-                final lista = snap.data ?? const <CompraComRemedio>[];
-                final total = lista.fold<int>(
-                  0,
-                  (s, c) => s + (c.compra.valorCentavos ?? 0),
-                );
-                final tema = Theme.of(context);
-                return ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
-                  children: [
-                    Card(
-                      color: tema.colorScheme.primaryContainer,
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          spacing: 12,
-                          children: [
-                            Text(
-                              'Gasto total',
-                              style: tema.textTheme.bodyMedium,
-                            ),
-                            Text(
-                              moeda(total),
-                              style: tema.textTheme.headlineMedium?.copyWith(
-                                fontSize: 34,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    if (snap.hasData && lista.isEmpty)
-                      const Padding(
-                        padding: EdgeInsets.all(24),
-                        child: Center(
-                          child: Text(
-                            'Nenhuma compra ainda',
-                            style: TextStyle(fontSize: 22),
-                          ),
-                        ),
-                      ),
-                    for (final c in lista) ...[
-                      const SizedBox(height: 12),
-                      Card(
-                        child: Padding(
-                          padding: const EdgeInsets.all(16),
-                          child: Row(
-                            spacing: 12,
-                            children: [
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      c.nome,
-                                      style: tema.textTheme.titleMedium,
-                                    ),
-                                    Text(
-                                      '${c.compra.quantidade} unidades · ${dataBr(c.compra.data)}',
-                                      style: tema.textTheme.bodyMedium
-                                          ?.copyWith(
-                                            color: tema
-                                                .colorScheme
-                                                .onSurfaceVariant,
-                                          ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              Text(
-                                c.compra.valorCentavos == null
-                                    ? '—'
-                                    : moeda(c.compra.valorCentavos!),
-                                style: tema.textTheme.titleMedium,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
-                );
-              },
-            ),
-          ),
+    void registrar() => Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => const CompraFormPage()));
+    return StreamBuilder<List<(Compra, Remedio)>>(
+      stream: q.watch().map(
+        (rows) => [
+          for (final r in rows)
+            (r.readTable(banco.compras), r.readTable(banco.remedios)),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        heroTag: 'fab-compras',
-        icon: const Icon(Icons.add),
-        label: const Text('Registrar compra'),
-        onPressed: () => Navigator.of(
-          context,
-        ).push(MaterialPageRoute<void>(builder: (_) => const CompraFormPage())),
-      ),
+      builder: (context, snap) {
+        final lista = snap.data ?? const <(Compra, Remedio)>[];
+        final vazio = snap.hasData && lista.isEmpty;
+        return Scaffold(
+          body: Column(
+            children: [
+              const TituloTela('Compras'),
+              Expanded(
+                child: vazio
+                    ? EstadoVazio(
+                        icone: Icons.receipt_long,
+                        frase: 'Nenhuma compra registrada',
+                        detalhe: 'Registre cada compra para o estoque e a data de recompra ficarem certos.',
+                        botao: 'Registrar compra',
+                        onPressed: registrar,
+                      )
+                    : _Lista(lista),
+              ),
+            ],
+          ),
+          floatingActionButton: vazio
+              ? null
+              : BotaoCriar(
+                  heroTag: 'fab-compras',
+                  texto: 'Registrar compra',
+                  onPressed: registrar,
+                ),
+        );
+      },
+    );
+  }
+}
+
+class _Lista extends StatelessWidget {
+  const _Lista(this.lista);
+  final List<(Compra, Remedio)> lista;
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    final sm = tema.textTheme.bodyMedium?.copyWith(
+      color: tema.colorScheme.onSurfaceVariant,
+    );
+    final agora = relogio();
+    final doMes = lista.where(
+      (e) => e.$1.data.year == agora.year && e.$1.data.month == agora.month,
+    );
+    final total = doMes.fold<int>(0, (s, e) => s + (e.$1.valorCentavos ?? 0));
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+      children: [
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 12,
+              children: [
+                Text('Gasto em ${mesExtenso(agora)}', style: sm),
+                Text(moeda(total), style: tema.textTheme.displaySmall),
+                Text(
+                  doMes.length == 1 ? '1 compra' : '${doMes.length} compras',
+                  style: sm,
+                ),
+              ],
+            ),
+          ),
+        ),
+        for (final (c, r) in lista)
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                spacing: 12,
+                children: [
+                  const FotoRemedio(),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(r.nome, style: tema.textTheme.titleMedium),
+                        Text(quantidadeTexto(c.quantidade, r.forma), style: sm),
+                        Text(dataBr(c.data), style: sm),
+                      ],
+                    ),
+                  ),
+                  Text(
+                    c.valorCentavos == null ? '—' : moeda(c.valorCentavos!),
+                    style: tema.textTheme.titleMedium,
+                  ),
+                ],
+              ),
+            ),
+          ),
+      ].separados(),
     );
   }
 }

@@ -64,6 +64,9 @@ void main() {
     await t.enterText(find.widgetWithText(TextFormField, 'Nome'), 'Losartana');
     await t.tap(find.text('Salvar'));
     await assentar(t);
+    expect(find.text('Horários'), findsOneWidget, reason: 'T5 → T6');
+    await t.tap(find.text('Salvar'));
+    await assentar(t);
     expect(find.text('Losartana'), findsOneWidget);
     expect(find.text('0 unidades'), findsOneWidget);
 
@@ -71,7 +74,10 @@ void main() {
     await assentar(t);
     await t.tap(find.text('Comprar'));
     await assentar(t);
-    await t.enterText(find.widgetWithText(TextFormField, 'Quantidade'), '30');
+    await t.enterText(
+      find.widgetWithText(TextFormField, 'Quantidade (unidades)'),
+      '30',
+    );
     await t.enterText(
       find.widgetWithText(TextFormField, 'Valor pago'),
       '24,90',
@@ -85,12 +91,42 @@ void main() {
     await t.tap(find.text('Compras'));
     await assentar(t);
     expect(find.textContaining('24,90'), findsWidgets);
-    expect(find.text('Gasto total'), findsOneWidget);
+    expect(find.textContaining('Gasto em'), findsOneWidget);
+    expect(find.text('1 compra'), findsOneWidget);
     await fechar(t, db);
   });
 }
 
 void doseTests() {
+  testWidgets('T5b: apagar pede confirmação com o nome e volta ao início', (
+    t,
+  ) async {
+    final db = await abrir(
+      t,
+      semear: (db) async {
+        await db
+            .into(db.remedios)
+            .insert(RemediosCompanion.insert(nome: 'Losartana'));
+      },
+    );
+    await t.tap(find.text('Remédios'));
+    await assentar(t);
+    await t.tap(find.text('Losartana'));
+    await assentar(t);
+    expect(find.text('Apagar remédio'), findsNothing);
+    await t.tap(find.text('Editar remédio'));
+    await assentar(t);
+    expect(find.text('Ler código da caixa'), findsNothing);
+    await t.tap(find.text('Apagar remédio'));
+    await assentar(t);
+    expect(find.text('Apagar Losartana?'), findsOneWidget);
+    await t.tap(find.text('Apagar'));
+    await assentar(t);
+    expect(find.text('Nenhum remédio ainda'), findsOneWidget);
+    expect(await t.runAsync(() => db.select(db.remedios).get()), isEmpty);
+    await fechar(t, db);
+  });
+
   testWidgets('T6: adiciona horário com dias e unidades', (t) async {
     final db = await abrir(
       t,
@@ -104,25 +140,29 @@ void doseTests() {
     await assentar(t);
     await t.tap(find.text('Losartana'));
     await assentar(t);
-    await t.tap(find.text('Horários'));
+    await t.tap(find.text('Mudar horários'));
     await assentar(t);
-    expect(find.text('Nenhum horário ainda'), findsOneWidget);
     await t.tap(find.text('Adicionar horário'));
     await assentar(t);
+    await t.tap(find.text('OK'));
+    await assentar(t);
+    expect(find.text('08:00'), findsOneWidget);
     await t.tap(find.byTooltip('Mais'));
     await t.tap(find.text('sáb'));
     await t.tap(find.text('dom'));
     await t.pump();
     await t.tap(find.text('Salvar'));
     await assentar(t);
-    expect(find.text('08:00'), findsOneWidget);
-    expect(find.text('seg, ter, qua, qui, sex · 2 un.'), findsOneWidget);
+    expect(find.text('08:00 · seg, ter, qua, qui, sex'), findsOneWidget);
+    expect(find.text('2 un.'), findsOneWidget);
     await fechar(t, db);
   });
 
   testWidgets(
     'horário aparece em Hoje; Tomei desconta estoque e Desfazer devolve',
     (t) async {
+      relogio = () => DateTime(2026, 12, 17, 12, 5);
+      addTearDown(() => relogio = DateTime.now);
       final db = await abrir(
         t,
         semear: (db) async {
@@ -141,18 +181,18 @@ void doseTests() {
           await db
               .into(db.horarios)
               .insert(
-                HorariosCompanion.insert(
-                  remedioId: r,
-                  minutoDoDia: 23 * 60 + 59,
-                ),
+                HorariosCompanion.insert(remedioId: r, minutoDoDia: 20 * 60),
               );
         },
       );
       expect(find.text('Losartana'), findsOneWidget);
       expect(find.text('Pendente'), findsOneWidget);
+      expect(find.text('Depois'), findsOneWidget);
       await t.tap(find.text('Tomei'));
       await assentar(t);
       expect(find.text('Tomada'), findsOneWidget);
+      expect(find.text('Losartana tomada'), findsOneWidget);
+      expect(find.text('Tomei'), findsNothing);
       await t.tap(find.text('Desfazer'));
       await assentar(t);
       expect(find.text('Pendente'), findsOneWidget);

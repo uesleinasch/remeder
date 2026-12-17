@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' hide Column;
 import 'package:flutter/material.dart';
 
 import '../../core/banco.dart';
@@ -5,9 +6,12 @@ import '../../core/banco_scope.dart';
 import '../../core/doses.dart';
 import '../../core/estoque.dart';
 import '../../core/formato.dart';
+import '../../core/tema.dart';
+import '../../core/widgets.dart';
 import '../compras/compra_form_page.dart';
 import 'horarios_page.dart';
 import 'remedio_form_page.dart';
+import 'remedios_page.dart';
 
 class RemedioDetalhePage extends StatelessWidget {
   const RemedioDetalhePage({super.key, required this.remedioId});
@@ -24,26 +28,80 @@ class RemedioDetalhePage extends StatelessWidget {
             .firstOrNull;
         if (item == null) return const Scaffold(body: SizedBox.shrink());
         final r = item.remedio;
-        final detalhe = [r.dosagem, r.forma].whereType<String>().join(' · ');
+        final tema = Theme.of(context);
+        final sm = tema.textTheme.bodyMedium?.copyWith(
+          color: tema.colorScheme.onSurfaceVariant,
+        );
+        void abrir(Widget pagina) =>
+            Navigator.of(context)
+                .push(MaterialPageRoute<void>(builder: (_) => pagina));
         return Scaffold(
           appBar: AppBar(title: Text(r.nome)),
           body: ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
             children: [
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+              _Cartao(
+                children: [
+                  Row(
+                    spacing: 12,
                     children: [
-                      const Text('Estoque'),
-                      Text(
-                        '${item.estoque} unidades',
-                        style: Theme.of(context).textTheme.displaySmall,
+                      const FotoRemedio(),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Estoque', style: sm),
+                            Text(
+                              quantidadeTexto(
+                                item.estoque < 0 ? 0 : item.estoque,
+                                r.forma,
+                              ),
+                              style: tema.textTheme.displaySmall,
+                            ),
+                          ],
+                        ),
                       ),
-                      if (detalhe.isNotEmpty) Text(detalhe),
                     ],
                   ),
+                  if (item.estoque <= 0) const SeloAcabou(),
+                ],
+              ),
+              const SizedBox(height: 12),
+              StreamBuilder<List<Horario>>(
+                stream:
+                    (banco.select(banco.horarios)
+                          ..where((h) => h.remedioId.equals(r.id) & h.ativo)
+                          ..orderBy([(h) => OrderingTerm.asc(h.minutoDoDia)]))
+                        .watch(),
+                builder: (context, hs) => _Cartao(
+                  children: [
+                    Text('Horários', style: tema.textTheme.titleMedium),
+                    for (final h in hs.data ?? const <Horario>[])
+                      Row(
+                        spacing: 12,
+                        children: [
+                          const Icon(Icons.schedule),
+                          Expanded(
+                            child: Text(
+                              '${horaTexto(h.minutoDoDia)} · ${diasTexto(h.diasSemanaMascara)}',
+                              style: tema.textTheme.bodyLarge,
+                            ),
+                          ),
+                          Text(
+                            '${h.unidadesPorDose} un.',
+                            style: tema.textTheme.bodyLarge,
+                          ),
+                        ],
+                      ),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton(
+                        style: botaoDeCard,
+                        onPressed: () => abrir(HorariosPage(remedio: r)),
+                        child: const Text('Mudar horários'),
+                      ),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: 12),
@@ -51,33 +109,34 @@ class RemedioDetalhePage extends StatelessWidget {
                 stream: banco.watchHistorico(r.id),
                 builder: (context, hs) {
                   final itens = hs.data ?? const <(Dose, Horario)>[];
-                  return Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text('Últimas doses'),
-                          if (itens.isEmpty)
-                            const Text('Nenhuma dose registrada'),
-                          for (final (d, h) in itens)
-                            ListTile(
-                              contentPadding: EdgeInsets.zero,
-                              leading: Icon(
-                                d.tomadaEm != null
-                                    ? Icons.check_circle
-                                    : Icons.skip_next,
-                              ),
-                              title: Text(
-                                '${dataBr(d.previstaPara)} · ${horaTexto(h.minutoDoDia)}',
-                              ),
-                              trailing: Text(
+                  return _Cartao(
+                    children: [
+                      Text('Histórico', style: tema.textTheme.titleMedium),
+                      if (itens.isEmpty)
+                        Text('Nenhuma dose registrada', style: sm),
+                      for (final (d, _) in itens)
+                        Row(
+                          spacing: 12,
+                          children: [
+                            d.tomadaEm != null
+                                ? Icon(
+                                    Icons.check_circle,
+                                    color: tema.colorScheme.primary,
+                                  )
+                                : Icon(
+                                    Icons.skip_next,
+                                    color: tema.colorScheme.onSurfaceVariant,
+                                  ),
+                            Expanded(
+                              child: Text(
                                 d.tomadaEm != null ? 'Tomada' : 'Pulada',
+                                style: tema.textTheme.bodyLarge,
                               ),
                             ),
-                        ],
-                      ),
-                    ),
+                            Text(diaHoraCurto(d.previstaPara), style: sm),
+                          ],
+                        ),
+                    ],
                   );
                 },
               ),
@@ -94,34 +153,12 @@ class RemedioDetalhePage extends StatelessWidget {
                   FilledButton.icon(
                     icon: const Icon(Icons.shopping_cart),
                     label: const Text('Comprar'),
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => CompraFormPage(remedioId: r.id),
-                      ),
-                    ),
-                  ),
-                  OutlinedButton.icon(
-                    icon: const Icon(Icons.schedule),
-                    label: const Text('Horários'),
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => HorariosPage(remedio: r),
-                      ),
-                    ),
+                    onPressed: () => abrir(CompraFormPage(remedioId: r.id)),
                   ),
                   OutlinedButton.icon(
                     icon: const Icon(Icons.edit),
                     label: const Text('Editar remédio'),
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => RemedioFormPage(remedio: r),
-                      ),
-                    ),
-                  ),
-                  TextButton.icon(
-                    icon: const Icon(Icons.delete_outline),
-                    label: const Text('Apagar remédio'),
-                    onPressed: () => _apagar(context, banco, r),
+                    onPressed: () => abrir(RemedioFormPage(remedio: r)),
                   ),
                 ],
               ),
@@ -131,29 +168,21 @@ class RemedioDetalhePage extends StatelessWidget {
       },
     );
   }
+}
 
-  Future<void> _apagar(BuildContext context, Banco banco, Remedio r) async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: Text('Apagar ${r.nome}?'),
-        content: const Text(
-          'As compras e os horários dele também serão apagados.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(c, false),
-            child: const Text('Cancelar'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(c, true),
-            child: const Text('Apagar'),
-          ),
-        ],
+class _Cartao extends StatelessWidget {
+  const _Cartao({required this.children});
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    child: Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 12,
+        children: children,
       ),
-    );
-    if (ok != true) return;
-    await (banco.delete(banco.remedios)..where((t) => t.id.equals(r.id))).go();
-    if (context.mounted) Navigator.of(context).pop();
-  }
+    ),
+  );
 }

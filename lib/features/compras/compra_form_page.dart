@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 
 import '../../core/banco.dart';
 import '../../core/banco_scope.dart';
+import '../../core/doses.dart';
 import '../../core/formato.dart';
+import '../../core/widgets.dart';
 
 class CompraFormPage extends StatefulWidget {
   const CompraFormPage({super.key, this.remedioId});
@@ -17,13 +19,15 @@ class _CompraFormPageState extends State<CompraFormPage> {
   final _chave = GlobalKey<FormState>();
   final _qtd = TextEditingController();
   final _valor = TextEditingController();
+  late final _dataTexto = TextEditingController(text: dataBr(_data));
   late int? _remedioId = widget.remedioId;
-  DateTime _data = DateTime.now();
+  DateTime _data = relogio();
 
   @override
   void dispose() {
     _qtd.dispose();
     _valor.dispose();
+    _dataTexto.dispose();
     super.dispose();
   }
 
@@ -32,9 +36,11 @@ class _CompraFormPageState extends State<CompraFormPage> {
       context: context,
       initialDate: _data,
       firstDate: DateTime(2000),
-      lastDate: DateTime.now(),
+      lastDate: relogio(),
     );
-    if (d != null) setState(() => _data = d);
+    if (d == null) return;
+    _data = d;
+    _dataTexto.text = dataBr(d);
   }
 
   Future<void> _salvar() async {
@@ -60,57 +66,56 @@ class _CompraFormPageState extends State<CompraFormPage> {
       appBar: AppBar(title: const Text('Registrar compra')),
       body: Form(
         key: _chave,
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            StreamBuilder<List<Remedio>>(
-              stream: banco.select(banco.remedios).watch(),
-              builder: (context, snap) => DropdownButtonFormField<int>(
-                initialValue: _remedioId,
-                decoration: const InputDecoration(labelText: 'Remédio'),
-                items: [
-                  for (final r in snap.data ?? const <Remedio>[])
-                    DropdownMenuItem(value: r.id, child: Text(r.nome)),
-                ],
-                onChanged: widget.remedioId == null
-                    ? (v) => setState(() => _remedioId = v)
-                    : null,
-                validator: (v) => v == null ? 'Escolha o remédio' : null,
-              ),
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _qtd,
-              keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
-                labelText: 'Quantidade',
-                helperText: 'Unidades na caixa',
-              ),
-              validator: (v) => (int.tryParse(v?.trim() ?? '') ?? 0) > 0
-                  ? null
-                  : 'Digite a quantidade',
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _valor,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              decoration: const InputDecoration(
-                labelText: 'Valor pago',
-                helperText: 'Opcional. Ex.: 24,90',
-                prefixText: r'R$ ',
-              ),
-            ),
-            const SizedBox(height: 16),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.event),
-              title: Text(dataBr(_data)),
-              subtitle: const Text('Data da compra'),
-              onTap: _escolherData,
-            ),
-          ],
+        child: StreamBuilder<List<Remedio>>(
+          stream: banco.select(banco.remedios).watch(),
+          builder: (context, snap) {
+            final remedios = snap.data ?? const <Remedio>[];
+            final forma = remedios
+                .where((r) => r.id == _remedioId)
+                .firstOrNull
+                ?.forma;
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+              children: [
+                DropdownButtonFormField<int>(
+                  initialValue: _remedioId,
+                  decoration: const InputDecoration(labelText: 'Remédio'),
+                  items: [
+                    for (final r in remedios)
+                      DropdownMenuItem(value: r.id, child: Text(r.nome)),
+                  ],
+                  onChanged: (v) => setState(() => _remedioId = v),
+                  validator: (v) => v == null ? 'Escolha o remédio' : null,
+                ),
+                TextFormField(
+                  controller: _qtd,
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(
+                    labelText: 'Quantidade (${formaPlural(forma)})',
+                  ),
+                  validator: (v) => (int.tryParse(v?.trim() ?? '') ?? 0) > 0
+                      ? null
+                      : 'Digite a quantidade',
+                ),
+                TextFormField(
+                  controller: _valor,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  decoration: const InputDecoration(
+                    labelText: 'Valor pago',
+                    prefixText: r'R$ ',
+                  ),
+                ),
+                TextFormField(
+                  controller: _dataTexto,
+                  readOnly: true,
+                  decoration: const InputDecoration(labelText: 'Data'),
+                  onTap: _escolherData,
+                ),
+              ].separados(),
+            );
+          },
         ),
       ),
       bottomNavigationBar: SafeArea(

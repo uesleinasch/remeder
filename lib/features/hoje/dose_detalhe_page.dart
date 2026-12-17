@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/banco_scope.dart';
 import '../../core/doses.dart';
 import '../../core/formato.dart';
+import '../../core/widgets.dart';
 import 'dose_card.dart';
 
 class DoseDetalhePage extends StatelessWidget {
@@ -17,22 +18,31 @@ class DoseDetalhePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final banco = BancoScope.of(context);
+    final appBar = AppBar(title: const Text('Dose'));
     return StreamBuilder<List<DoseDoDia>>(
       stream: banco.watchDosesDoDia(previstaPara),
       builder: (context, snap) {
-        final d = snap.data
-            ?.where(
+        if (!snap.hasData) return Scaffold(appBar: appBar);
+        final d = snap.data!
+            .where(
               (x) =>
                   x.horario.id == horarioId && x.previstaPara == previstaPara,
             )
             .firstOrNull;
         if (d == null) {
-          return Scaffold(appBar: AppBar(title: const Text('Dose')));
+          return Scaffold(
+            appBar: appBar,
+            body: const EstadoVazio(
+              icone: Icons.event_busy,
+              frase: 'Esta dose não está mais na lista',
+              detalhe: 'O horário foi mudado ou apagado.',
+            ),
+          );
         }
-        final estado = d.estado(DateTime.now());
-        final r = d.remedio;
+        final agora = relogio();
+        final tema = Theme.of(context);
         return Scaffold(
-          appBar: AppBar(title: const Text('Dose')),
+          appBar: appBar,
           body: ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
             children: [
@@ -43,27 +53,42 @@ class DoseDetalhePage extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     spacing: 12,
                     children: [
-                      Text(
-                        r.nome,
-                        style: Theme.of(context).textTheme.headlineSmall,
-                      ),
-                      Text(
-                        [
-                          r.dosagem,
-                          r.forma,
-                          '${d.horario.unidadesPorDose} un.',
-                        ].whereType<String>().join(' · '),
-                      ),
                       Row(
+                        spacing: 12,
                         children: [
-                          const Icon(Icons.schedule),
-                          const SizedBox(width: 8),
-                          Text(
-                            '${dataBr(d.previstaPara)}, ${horaTexto(d.horario.minutoDoDia)}',
+                          const FotoRemedio(tamanho: 96),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  d.remedio.nome,
+                                  style: tema.textTheme.headlineSmall,
+                                ),
+                                Text(
+                                  detalheDose(d),
+                                  style: tema.textTheme.bodyMedium?.copyWith(
+                                    color: tema.colorScheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ],
                       ),
-                      ChipEstado(estado),
+                      Row(
+                        spacing: 12,
+                        children: [
+                          const Icon(Icons.schedule),
+                          Expanded(
+                            child: Text(
+                              quandoTexto(d.previstaPara, agora),
+                              style: tema.textTheme.titleMedium,
+                            ),
+                          ),
+                        ],
+                      ),
+                      ChipEstado(d.estado(agora)),
                     ],
                   ),
                 ),
@@ -90,6 +115,10 @@ class DoseDetalhePage extends StatelessWidget {
                           icon: const Icon(Icons.check),
                           label: const Text('Tomei'),
                           onPressed: () => tomarComDesfazer(context, d),
+                        ),
+                        const OutlinedButton(
+                          onPressed: null,
+                          child: Text('Adiar 15 min'),
                         ),
                         TextButton(
                           onPressed: () => banco.registrarDose(
