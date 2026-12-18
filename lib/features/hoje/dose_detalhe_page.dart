@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/banco_scope.dart';
 import '../../core/doses.dart';
 import '../../core/formato.dart';
+import '../../core/lembretes.dart';
 import '../../core/widgets.dart';
 import 'dose_card.dart';
 
@@ -130,9 +131,16 @@ class DoseDetalhePage extends StatelessWidget {
                           label: const Text('Tomei'),
                           onPressed: () => registrarComDesfazer(context, d),
                         ),
-                        const OutlinedButton(
-                          onPressed: null,
-                          child: Text('Adiar 15 min'),
+                        StreamBuilder<int>(
+                          stream: BancoScope.of(context)
+                              .watchVezesAdiada(d.horario.id, d.previstaPara),
+                          builder: (context, vezes) => OutlinedButton(
+                            onPressed:
+                                (vezes.data ?? maxAdiamentos) < maxAdiamentos
+                                ? () => _adiar(context, d)
+                                : null,
+                            child: const Text('Adiar 15 min'),
+                          ),
                         ),
                         TextButton(
                           onPressed: () =>
@@ -147,4 +155,16 @@ class DoseDetalhePage extends StatelessWidget {
       },
     );
   }
+}
+
+Future<void> _adiar(BuildContext context, DoseDoDia d) async {
+  final banco = BancoScope.of(context);
+  final antes = await banco.adiamentoDe(d.horario.id, d.previstaPara);
+  final ate = await banco.adiar(d.horario.id, d.previstaPara);
+  if (ate == null || !context.mounted) return;
+  avisarComDesfazer(
+    context,
+    'Lembrete às ${horaDe(ate)}',
+    () => banco.voltarAdiamento(d.horario.id, d.previstaPara, antes),
+  );
 }

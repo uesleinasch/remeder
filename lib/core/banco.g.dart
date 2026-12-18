@@ -2977,6 +2977,366 @@ class PreferenciasCompanion extends UpdateCompanion<Preferencia> {
   }
 }
 
+class $AdiamentosTable extends Adiamentos
+    with TableInfo<$AdiamentosTable, Adiamento> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AdiamentosTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _horarioIdMeta = const VerificationMeta(
+    'horarioId',
+  );
+  @override
+  late final GeneratedColumn<int> horarioId = GeneratedColumn<int>(
+    'horario_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES horarios (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _previstaParaMeta = const VerificationMeta(
+    'previstaPara',
+  );
+  @override
+  late final GeneratedColumn<DateTime> previstaPara = GeneratedColumn<DateTime>(
+    'prevista_para',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _vezesMeta = const VerificationMeta('vezes');
+  @override
+  late final GeneratedColumn<int> vezes = GeneratedColumn<int>(
+    'vezes',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _ateMeta = const VerificationMeta('ate');
+  @override
+  late final GeneratedColumn<DateTime> ate = GeneratedColumn<DateTime>(
+    'ate',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    horarioId,
+    previstaPara,
+    vezes,
+    ate,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'adiamentos';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Adiamento> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('horario_id')) {
+      context.handle(
+        _horarioIdMeta,
+        horarioId.isAcceptableOrUnknown(data['horario_id']!, _horarioIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_horarioIdMeta);
+    }
+    if (data.containsKey('prevista_para')) {
+      context.handle(
+        _previstaParaMeta,
+        previstaPara.isAcceptableOrUnknown(
+          data['prevista_para']!,
+          _previstaParaMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_previstaParaMeta);
+    }
+    if (data.containsKey('vezes')) {
+      context.handle(
+        _vezesMeta,
+        vezes.isAcceptableOrUnknown(data['vezes']!, _vezesMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_vezesMeta);
+    }
+    if (data.containsKey('ate')) {
+      context.handle(
+        _ateMeta,
+        ate.isAcceptableOrUnknown(data['ate']!, _ateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ateMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {horarioId, previstaPara},
+  ];
+  @override
+  Adiamento map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Adiamento(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      horarioId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}horario_id'],
+      )!,
+      previstaPara: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}prevista_para'],
+      )!,
+      vezes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}vezes'],
+      )!,
+      ate: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}ate'],
+      )!,
+    );
+  }
+
+  @override
+  $AdiamentosTable createAlias(String alias) {
+    return $AdiamentosTable(attachedDatabase, alias);
+  }
+}
+
+class Adiamento extends DataClass implements Insertable<Adiamento> {
+  final int id;
+  final int horarioId;
+  final DateTime previstaPara;
+  final int vezes;
+  final DateTime ate;
+  const Adiamento({
+    required this.id,
+    required this.horarioId,
+    required this.previstaPara,
+    required this.vezes,
+    required this.ate,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['horario_id'] = Variable<int>(horarioId);
+    map['prevista_para'] = Variable<DateTime>(previstaPara);
+    map['vezes'] = Variable<int>(vezes);
+    map['ate'] = Variable<DateTime>(ate);
+    return map;
+  }
+
+  AdiamentosCompanion toCompanion(bool nullToAbsent) {
+    return AdiamentosCompanion(
+      id: Value(id),
+      horarioId: Value(horarioId),
+      previstaPara: Value(previstaPara),
+      vezes: Value(vezes),
+      ate: Value(ate),
+    );
+  }
+
+  factory Adiamento.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Adiamento(
+      id: serializer.fromJson<int>(json['id']),
+      horarioId: serializer.fromJson<int>(json['horarioId']),
+      previstaPara: serializer.fromJson<DateTime>(json['previstaPara']),
+      vezes: serializer.fromJson<int>(json['vezes']),
+      ate: serializer.fromJson<DateTime>(json['ate']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'horarioId': serializer.toJson<int>(horarioId),
+      'previstaPara': serializer.toJson<DateTime>(previstaPara),
+      'vezes': serializer.toJson<int>(vezes),
+      'ate': serializer.toJson<DateTime>(ate),
+    };
+  }
+
+  Adiamento copyWith({
+    int? id,
+    int? horarioId,
+    DateTime? previstaPara,
+    int? vezes,
+    DateTime? ate,
+  }) => Adiamento(
+    id: id ?? this.id,
+    horarioId: horarioId ?? this.horarioId,
+    previstaPara: previstaPara ?? this.previstaPara,
+    vezes: vezes ?? this.vezes,
+    ate: ate ?? this.ate,
+  );
+  Adiamento copyWithCompanion(AdiamentosCompanion data) {
+    return Adiamento(
+      id: data.id.present ? data.id.value : this.id,
+      horarioId: data.horarioId.present ? data.horarioId.value : this.horarioId,
+      previstaPara: data.previstaPara.present
+          ? data.previstaPara.value
+          : this.previstaPara,
+      vezes: data.vezes.present ? data.vezes.value : this.vezes,
+      ate: data.ate.present ? data.ate.value : this.ate,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Adiamento(')
+          ..write('id: $id, ')
+          ..write('horarioId: $horarioId, ')
+          ..write('previstaPara: $previstaPara, ')
+          ..write('vezes: $vezes, ')
+          ..write('ate: $ate')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, horarioId, previstaPara, vezes, ate);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Adiamento &&
+          other.id == this.id &&
+          other.horarioId == this.horarioId &&
+          other.previstaPara == this.previstaPara &&
+          other.vezes == this.vezes &&
+          other.ate == this.ate);
+}
+
+class AdiamentosCompanion extends UpdateCompanion<Adiamento> {
+  final Value<int> id;
+  final Value<int> horarioId;
+  final Value<DateTime> previstaPara;
+  final Value<int> vezes;
+  final Value<DateTime> ate;
+  const AdiamentosCompanion({
+    this.id = const Value.absent(),
+    this.horarioId = const Value.absent(),
+    this.previstaPara = const Value.absent(),
+    this.vezes = const Value.absent(),
+    this.ate = const Value.absent(),
+  });
+  AdiamentosCompanion.insert({
+    this.id = const Value.absent(),
+    required int horarioId,
+    required DateTime previstaPara,
+    required int vezes,
+    required DateTime ate,
+  }) : horarioId = Value(horarioId),
+       previstaPara = Value(previstaPara),
+       vezes = Value(vezes),
+       ate = Value(ate);
+  static Insertable<Adiamento> custom({
+    Expression<int>? id,
+    Expression<int>? horarioId,
+    Expression<DateTime>? previstaPara,
+    Expression<int>? vezes,
+    Expression<DateTime>? ate,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (horarioId != null) 'horario_id': horarioId,
+      if (previstaPara != null) 'prevista_para': previstaPara,
+      if (vezes != null) 'vezes': vezes,
+      if (ate != null) 'ate': ate,
+    });
+  }
+
+  AdiamentosCompanion copyWith({
+    Value<int>? id,
+    Value<int>? horarioId,
+    Value<DateTime>? previstaPara,
+    Value<int>? vezes,
+    Value<DateTime>? ate,
+  }) {
+    return AdiamentosCompanion(
+      id: id ?? this.id,
+      horarioId: horarioId ?? this.horarioId,
+      previstaPara: previstaPara ?? this.previstaPara,
+      vezes: vezes ?? this.vezes,
+      ate: ate ?? this.ate,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (horarioId.present) {
+      map['horario_id'] = Variable<int>(horarioId.value);
+    }
+    if (previstaPara.present) {
+      map['prevista_para'] = Variable<DateTime>(previstaPara.value);
+    }
+    if (vezes.present) {
+      map['vezes'] = Variable<int>(vezes.value);
+    }
+    if (ate.present) {
+      map['ate'] = Variable<DateTime>(ate.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AdiamentosCompanion(')
+          ..write('id: $id, ')
+          ..write('horarioId: $horarioId, ')
+          ..write('previstaPara: $previstaPara, ')
+          ..write('vezes: $vezes, ')
+          ..write('ate: $ate')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$Banco extends GeneratedDatabase {
   _$Banco(QueryExecutor e) : super(e);
   $BancoManager get managers => $BancoManager(this);
@@ -2987,6 +3347,7 @@ abstract class _$Banco extends GeneratedDatabase {
   late final $DosesExtrasTable dosesExtras = $DosesExtrasTable(this);
   late final $AjustesEstoqueTable ajustesEstoque = $AjustesEstoqueTable(this);
   late final $PreferenciasTable preferencias = $PreferenciasTable(this);
+  late final $AdiamentosTable adiamentos = $AdiamentosTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -2999,6 +3360,7 @@ abstract class _$Banco extends GeneratedDatabase {
     dosesExtras,
     ajustesEstoque,
     preferencias,
+    adiamentos,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -3036,6 +3398,13 @@ abstract class _$Banco extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('ajustes_estoque', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'horarios',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('adiamentos', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -4193,6 +4562,24 @@ final class $$HorariosTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$AdiamentosTable, List<Adiamento>>
+  _adiamentosRefsTable(_$Banco db) => MultiTypedResultKey.fromTable(
+    db.adiamentos,
+    aliasName: 'horarios__id__adiamentos__horario_id',
+  );
+
+  $$AdiamentosTableProcessedTableManager get adiamentosRefs {
+    final manager = $$AdiamentosTableTableManager(
+      $_db,
+      $_db.adiamentos,
+    ).filter((f) => f.horarioId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_adiamentosRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$HorariosTableFilterComposer extends Composer<_$Banco, $HorariosTable> {
@@ -4272,6 +4659,31 @@ class $$HorariosTableFilterComposer extends Composer<_$Banco, $HorariosTable> {
           }) => $$DosesTableFilterComposer(
             $db: $db,
             $table: $db.doses,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> adiamentosRefs(
+    Expression<bool> Function($$AdiamentosTableFilterComposer f) f,
+  ) {
+    final $$AdiamentosTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.adiamentos,
+      getReferencedColumn: (t) => t.horarioId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AdiamentosTableFilterComposer(
+            $db: $db,
+            $table: $db.adiamentos,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -4427,6 +4839,31 @@ class $$HorariosTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> adiamentosRefs<T extends Object>(
+    Expression<T> Function($$AdiamentosTableAnnotationComposer a) f,
+  ) {
+    final $$AdiamentosTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.adiamentos,
+      getReferencedColumn: (t) => t.horarioId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AdiamentosTableAnnotationComposer(
+            $db: $db,
+            $table: $db.adiamentos,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$HorariosTableTableManager
@@ -4442,7 +4879,11 @@ class $$HorariosTableTableManager
           $$HorariosTableUpdateCompanionBuilder,
           (Horario, $$HorariosTableReferences),
           Horario,
-          PrefetchHooks Function({bool remedioId, bool dosesRefs})
+          PrefetchHooks Function({
+            bool remedioId,
+            bool dosesRefs,
+            bool adiamentosRefs,
+          })
         > {
   $$HorariosTableTableManager(_$Banco db, $HorariosTable table)
     : super(
@@ -4499,62 +4940,90 @@ class $$HorariosTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({remedioId = false, dosesRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [if (dosesRefs) db.doses],
-              addJoins:
-                  <
-                    T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic
-                    >
-                  >(state) {
-                    if (remedioId) {
-                      state = state.withJoin(
-                        currentTable: table,
-                        currentColumn: table.remedioId,
-                        referencedTable: $$HorariosTableReferences
-                            ._remedioIdTable(db),
-                        referencedColumn: $$HorariosTableReferences
-                            ._remedioIdTable(db)
-                            .id,
-                      ) as T;
-                    }
+          prefetchHooksCallback:
+              ({remedioId = false, dosesRefs = false, adiamentosRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (dosesRefs) db.doses,
+                    if (adiamentosRefs) db.adiamentos,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (remedioId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.remedioId,
+                            referencedTable: $$HorariosTableReferences
+                                ._remedioIdTable(db),
+                            referencedColumn: $$HorariosTableReferences
+                                ._remedioIdTable(db)
+                                .id,
+                          ) as T;
+                        }
 
-                    return state;
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (dosesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Horario,
+                          $HorariosTable,
+                          Dose,
+                          $DosesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$HorariosTableReferences
+                              ._dosesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$HorariosTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).dosesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'horario_id',
+                          typedResults: items,
+                        ),
+                      if (adiamentosRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Horario,
+                          $HorariosTable,
+                          Adiamento,
+                          $AdiamentosTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$HorariosTableReferences
+                              ._adiamentosRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$HorariosTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).adiamentosRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'horario_id',
+                          typedResults: items,
+                        ),
+                    ];
                   },
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (dosesRefs)
-                    await $_getPrefetchedDataByColumns<
-                      Horario,
-                      $HorariosTable,
-                      Dose,
-                      $DosesTable
-                    >(
-                      currentTable: table,
-                      referencedTable: $$HorariosTableReferences
-                          ._dosesRefsTable(db),
-                      managerFromTypedResult: (p0) =>
-                          $$HorariosTableReferences(db, table, p0).dosesRefs,
-                      currentColumn: 'id',
-                      referencedColumn: 'horario_id',
-                      typedResults: items,
-                    ),
-                ];
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -4571,7 +5040,11 @@ typedef $$HorariosTableProcessedTableManager =
       $$HorariosTableUpdateCompanionBuilder,
       (Horario, $$HorariosTableReferences),
       Horario,
-      PrefetchHooks Function({bool remedioId, bool dosesRefs})
+      PrefetchHooks Function({
+        bool remedioId,
+        bool dosesRefs,
+        bool adiamentosRefs,
+      })
     >;
 typedef $$DosesTableCreateCompanionBuilder = DosesCompanion Function({
   Value<int> id,
@@ -5649,6 +6122,315 @@ typedef $$PreferenciasTableProcessedTableManager =
       Preferencia,
       PrefetchHooks Function()
     >;
+typedef $$AdiamentosTableCreateCompanionBuilder = AdiamentosCompanion Function({
+  Value<int> id,
+  required int horarioId,
+  required DateTime previstaPara,
+  required int vezes,
+  required DateTime ate,
+});
+typedef $$AdiamentosTableUpdateCompanionBuilder = AdiamentosCompanion Function({
+  Value<int> id,
+  Value<int> horarioId,
+  Value<DateTime> previstaPara,
+  Value<int> vezes,
+  Value<DateTime> ate,
+});
+
+final class $$AdiamentosTableReferences
+    extends BaseReferences<_$Banco, $AdiamentosTable, Adiamento> {
+  $$AdiamentosTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $HorariosTable _horarioIdTable(_$Banco db) =>
+      db.horarios.createAlias('adiamentos__horario_id__horarios__id');
+
+  $$HorariosTableProcessedTableManager get horarioId {
+    final $_column = $_itemColumn<int>('horario_id')!;
+
+    final manager = $$HorariosTableTableManager(
+      $_db,
+      $_db.horarios,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_horarioIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$AdiamentosTableFilterComposer
+    extends Composer<_$Banco, $AdiamentosTable> {
+  $$AdiamentosTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get previstaPara => $composableBuilder(
+    column: $table.previstaPara,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get vezes => $composableBuilder(
+    column: $table.vezes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get ate => $composableBuilder(
+    column: $table.ate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$HorariosTableFilterComposer get horarioId {
+    final $$HorariosTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.horarioId,
+      referencedTable: $db.horarios,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$HorariosTableFilterComposer(
+            $db: $db,
+            $table: $db.horarios,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AdiamentosTableOrderingComposer
+    extends Composer<_$Banco, $AdiamentosTable> {
+  $$AdiamentosTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get previstaPara => $composableBuilder(
+    column: $table.previstaPara,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get vezes => $composableBuilder(
+    column: $table.vezes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get ate => $composableBuilder(
+    column: $table.ate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$HorariosTableOrderingComposer get horarioId {
+    final $$HorariosTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.horarioId,
+      referencedTable: $db.horarios,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$HorariosTableOrderingComposer(
+            $db: $db,
+            $table: $db.horarios,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AdiamentosTableAnnotationComposer
+    extends Composer<_$Banco, $AdiamentosTable> {
+  $$AdiamentosTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get previstaPara => $composableBuilder(
+    column: $table.previstaPara,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get vezes =>
+      $composableBuilder(column: $table.vezes, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get ate =>
+      $composableBuilder(column: $table.ate, builder: (column) => column);
+
+  $$HorariosTableAnnotationComposer get horarioId {
+    final $$HorariosTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.horarioId,
+      referencedTable: $db.horarios,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$HorariosTableAnnotationComposer(
+            $db: $db,
+            $table: $db.horarios,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AdiamentosTableTableManager
+    extends
+        RootTableManager<
+          _$Banco,
+          $AdiamentosTable,
+          Adiamento,
+          $$AdiamentosTableFilterComposer,
+          $$AdiamentosTableOrderingComposer,
+          $$AdiamentosTableAnnotationComposer,
+          $$AdiamentosTableCreateCompanionBuilder,
+          $$AdiamentosTableUpdateCompanionBuilder,
+          (Adiamento, $$AdiamentosTableReferences),
+          Adiamento,
+          PrefetchHooks Function({bool horarioId})
+        > {
+  $$AdiamentosTableTableManager(_$Banco db, $AdiamentosTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AdiamentosTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AdiamentosTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AdiamentosTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> horarioId = const Value.absent(),
+                Value<DateTime> previstaPara = const Value.absent(),
+                Value<int> vezes = const Value.absent(),
+                Value<DateTime> ate = const Value.absent(),
+              }) => AdiamentosCompanion(
+                id: id,
+                horarioId: horarioId,
+                previstaPara: previstaPara,
+                vezes: vezes,
+                ate: ate,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int horarioId,
+                required DateTime previstaPara,
+                required int vezes,
+                required DateTime ate,
+              }) => AdiamentosCompanion.insert(
+                id: id,
+                horarioId: horarioId,
+                previstaPara: previstaPara,
+                vezes: vezes,
+                ate: ate,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$AdiamentosTable, Adiamento>(table),
+                  $$AdiamentosTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({horarioId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (horarioId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.horarioId,
+                        referencedTable: $$AdiamentosTableReferences
+                            ._horarioIdTable(db),
+                        referencedColumn: $$AdiamentosTableReferences
+                            ._horarioIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$AdiamentosTableProcessedTableManager =
+    ProcessedTableManager<
+      _$Banco,
+      $AdiamentosTable,
+      Adiamento,
+      $$AdiamentosTableFilterComposer,
+      $$AdiamentosTableOrderingComposer,
+      $$AdiamentosTableAnnotationComposer,
+      $$AdiamentosTableCreateCompanionBuilder,
+      $$AdiamentosTableUpdateCompanionBuilder,
+      (Adiamento, $$AdiamentosTableReferences),
+      Adiamento,
+      PrefetchHooks Function({bool horarioId})
+    >;
 
 class $BancoManager {
   final _$Banco _db;
@@ -5667,4 +6449,6 @@ class $BancoManager {
       $$AjustesEstoqueTableTableManager(_db, _db.ajustesEstoque);
   $$PreferenciasTableTableManager get preferencias =>
       $$PreferenciasTableTableManager(_db, _db.preferencias);
+  $$AdiamentosTableTableManager get adiamentos =>
+      $$AdiamentosTableTableManager(_db, _db.adiamentos);
 }

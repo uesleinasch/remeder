@@ -12,11 +12,15 @@ Future<void> main() async {
   await initializeDateFormatting('pt_BR');
   final banco = Banco();
   runApp(BancoScope(banco: banco, child: const RemederApp()));
-  final avisos = Notificacoes();
+  final avisos = Notificacoes(banco);
   await avisos.iniciar();
   banco.watchLembretes().listen(avisos.agendar);
-  // Ao voltar ao app, a janela de dias anda e o fuso pode ter mudado.
   AppLifecycleListener(
-    onResume: () async => avisos.agendar(await banco.lembretes()),
+    onResume: () async {
+      // As ações da notificação gravam em outro isolate, que não avisa esta conexão.
+      banco.markTablesUpdated([banco.doses, banco.adiamentos]);
+      // A janela de dias anda e o fuso pode ter mudado.
+      await avisos.agendar(await banco.lembretes());
+    },
   );
 }
