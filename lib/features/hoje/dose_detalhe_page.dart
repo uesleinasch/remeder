@@ -107,25 +107,22 @@ class DoseDetalhePage extends StatelessWidget {
                         OutlinedButton.icon(
                           icon: const Icon(Icons.undo),
                           label: const Text('Desfazer registro'),
-                          onPressed: () => banco.desfazerDose(d.dose!.id),
+                          onPressed: () => desfazerComDesfazer(context, d),
                         ),
                       ]
                     : [
                         FilledButton.icon(
                           icon: const Icon(Icons.check),
                           label: const Text('Tomei'),
-                          onPressed: () => tomarComDesfazer(context, d),
+                          onPressed: () => registrarComDesfazer(context, d),
                         ),
                         const OutlinedButton(
                           onPressed: null,
                           child: Text('Adiar 15 min'),
                         ),
                         TextButton(
-                          onPressed: () => banco.registrarDose(
-                            d.horario.id,
-                            d.previstaPara,
-                            pulada: true,
-                          ),
+                          onPressed: () =>
+                              registrarComDesfazer(context, d, pulada: true),
                           child: const Text('Pular dose'),
                         ),
                       ],
