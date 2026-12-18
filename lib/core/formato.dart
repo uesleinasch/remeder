@@ -62,6 +62,29 @@ String quandoTexto(DateTime previsto, DateTime agora) {
 
 String diaHoraCurto(DateTime d) => '${_diaMes.format(d)} · ${horaDe(d)}';
 
+const _mesesCurtos = [
+  'jan',
+  'fev',
+  'mar',
+  'abr',
+  'mai',
+  'jun',
+  'jul',
+  'ago',
+  'set',
+  'out',
+  'nov',
+  'dez',
+];
+
+String acabaEm(int dias) => switch (dias) {
+  0 => 'acaba hoje',
+  1 => 'acaba em 1 dia',
+  _ => 'acaba em $dias dias',
+};
+
+String diaMesCurto(DateTime d) => '${d.day} ${_mesesCurtos[d.month - 1]}';
+
 String mesExtenso(DateTime d) => DateFormat('MMMM', 'pt_BR').format(d);
 
 String numeroTexto(double n, {bool fracao = false}) {

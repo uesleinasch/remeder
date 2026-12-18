@@ -328,15 +328,19 @@ class Contador extends StatelessWidget {
     required this.valor,
     required this.onMenos,
     required this.onMais,
+    this.espaco = 12,
+    this.larguraValor = 56,
   });
   final String valor;
   final VoidCallback? onMenos;
   final VoidCallback? onMais;
+  final double espaco;
+  final double larguraValor;
 
   @override
   Widget build(BuildContext context) => Row(
     mainAxisSize: MainAxisSize.min,
-    spacing: 12,
+    spacing: espaco,
     children: [
       IconButton(
         tooltip: 'Menos',
@@ -344,7 +348,7 @@ class Contador extends StatelessWidget {
         onPressed: onMenos,
       ),
       ConstrainedBox(
-        constraints: const BoxConstraints(minWidth: 56),
+        constraints: BoxConstraints(minWidth: larguraValor),
         child: Text(
           valor,
           textAlign: TextAlign.center,
@@ -428,10 +432,12 @@ Future<bool> dialogoPadrao(
           child: Text(acao),
         ),
       ];
+      final grande = textoGrande(ctx);
       return Dialog(
+        insetPadding: grande ? const EdgeInsets.symmetric(horizontal: 8) : null,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
+          padding: EdgeInsets.all(grande ? 16 : 24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -446,7 +452,7 @@ Future<bool> dialogoPadrao(
                   ),
                 ),
               if (conteudo != null) Center(child: conteudo),
-              if (textoGrande(context))
+              if (grande)
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: 8,

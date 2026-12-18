@@ -210,6 +210,13 @@ final Map<String, (_Caminho, bool)> _telas = {
     },
     false,
   ),
+  'T18': (
+    (t) async {
+      await _t4(t);
+      await _ir(t, 'Ajustar estoque');
+    },
+    false,
+  ),
   'T8': ((t) => _ir(t, 'Compras'), false),
   'T8b': ((t) => _ir(t, 'Compras'), true),
 };
@@ -344,18 +351,37 @@ void main() {
       expect(sub.left, 16);
       expect(sub.top, titulo.bottom + 4);
 
+      final recompra = find.ancestor(
+        of: find.text('Losartana acabou'),
+        matching: find.byType(Card),
+      );
+      final rc = r(t, recompra);
+      expect(rc, Rect.fromLTWH(16, sub.bottom + 8 + 8, 328, rc.height));
+      expect(t.widget<Card>(recompra).color, const Color(0xFFFFDDB3));
+      final carrinho = r(
+        t,
+        find.descendant(of: recompra, matching: find.byType(Icon)).first,
+      );
+      expect(carrinho, Rect.fromLTWH(32, rc.top + 16, 28, 28));
+      expect(r(t, find.text('Losartana acabou')).left, carrinho.right + 12);
+      expect(estilo(t, find.text('Losartana acabou')).fontSize, 19);
+      expect(
+        estilo(t, find.text('Losartana acabou')).fontWeight,
+        FontWeight.w500,
+      );
+      final comprar = r(t, find.widgetWithText(OutlinedButton, 'Comprar'));
+      expect(comprar, Rect.fromLTWH(32, carrinho.bottom + 16, 296, 48));
+      expect(rc.bottom, comprar.bottom + 16);
       final atrasadas = r(t, find.text('Atrasadas'));
       expect(atrasadas.left, 16);
-      expect(
-        atrasadas.top,
-        sub.bottom + 8 + 8 + 8,
-        reason: 'sub 8, corpo 8, seção 8',
-      );
+      expect(atrasadas.top, rc.bottom + 24 + 8, reason: 'card 24, seção 8');
       expect(estilo(t, find.text('Atrasadas')).fontSize, 19);
       expect(estilo(t, find.text('Atrasadas')).color, _cor.onSurfaceVariant);
 
-      final cards = find.byType(Card);
-      expect(find.byType(Card, skipOffstage: false), findsNWidgets(3));
+      final cards = find.byWidgetPredicate(
+        (w) => w is Card && w.color != const Color(0xFFFFDDB3),
+      );
+      expect(find.byType(Card, skipOffstage: false), findsNWidgets(4));
       final c1 = r(t, cards.at(0));
       expect(c1.left, 16);
       expect(c1.width, 328);
@@ -500,8 +526,17 @@ void main() {
       expect(c1.left, 16);
       expect(c1.width, 328);
       expect(find.text('50 mg · comprimido'), findsOneWidget);
-      final selo = r(t, find.byType(Selo));
+      final selo = r(t, find.byType(Selo).first);
       expect(find.text('Acabou'), findsOneWidget);
+      final dias = r(
+        t,
+        find.ancestor(
+          of: find.text('71 dias restantes'),
+          matching: find.byType(Selo),
+        ),
+      );
+      expect(dias.left, 32);
+      expect(r(t, find.text('71 comprimidos')).left, dias.right + 12);
       expect(selo.left, 32);
       expect(selo.top, c1.top + 16 + 64 + 16);
       final qtd = r(t, find.text('0 comprimidos'));
@@ -538,8 +573,23 @@ void main() {
       expect(estilo(t, find.text('Estoque')).fontSize, 16);
       expect(estilo(t, find.text('0 comprimidos')).fontSize, 34);
 
+      final acabou = r(t, find.byType(Selo));
+      expect(acabou.topLeft, Offset(32, foto.bottom + 16));
+      final uso = r(t, find.text('Uso: 2 por dia'));
+      expect(uso.topLeft, Offset(32, acabou.bottom + 16));
+      expect(estilo(t, find.text('Uso: 2 por dia')).fontSize, 16);
+      final ajustar = find.widgetWithText(TextButton, 'Ajustar estoque');
+      final aj = r(t, ajustar);
+      expect(aj.topLeft, Offset(32, uso.bottom + 16));
+      expect(aj.height, 48);
+      expect(estilo(t, find.text('Ajustar estoque')).fontSize, 21);
+      expect(t.getSize(icone(ajustar)), const Size(28, 28));
+      expect(c1.bottom, aj.bottom + 16);
+
+      await t.ensureVisible(find.text('Mudar horários'));
+      await t.pumpAndSettle();
       final c2 = r(t, cards.at(1));
-      expect(c2.top, c1.bottom + 24);
+      expect(c2.top, r(t, cards.at(0)).bottom + 24);
       expect(estilo(t, find.text('Horários')).fontSize, 19);
       expect(find.text('08:00 · todos os dias'), findsOneWidget);
       expect(
@@ -551,7 +601,9 @@ void main() {
       expect(mudar, Rect.fromLTWH(32, mudar.top, 296, 48));
       expect(c2.bottom, mudar.bottom + 16);
 
-      expect(r(t, cards.at(2)).top, c2.bottom + 24);
+      await t.ensureVisible(find.text('Pulada'));
+      await t.pumpAndSettle();
+      expect(r(t, cards.at(2)).top, r(t, cards.at(1)).bottom + 24);
       expect(find.text('Histórico'), findsOneWidget);
       final ok = find.byIcon(Icons.check_circle);
       expect(t.getSize(ok), const Size(28, 28));
@@ -877,6 +929,53 @@ void main() {
       expect(add.left, 16);
       expect(add.width, 328);
       expect(add.height, 56);
+      await fechar(t, db);
+    });
+  });
+
+  group('T18 Ajustar estoque', () {
+    testWidgets('medidas', (t) async {
+      final db = await ir(t, 'T18');
+      final titulo = find.text('Quantos comprimidos você tem?');
+      expect(estilo(t, titulo).fontSize, 24);
+      final dlg = r(
+        t,
+        find
+            .descendant(
+              of: find.byType(Dialog),
+              matching: find.byType(Material),
+            )
+            .first,
+      );
+      expect(dlg.left, 24);
+      expect(dlg.width, 312);
+      final texto = find.text('Conte o que tem em casa. O app calculava 0.');
+      expect(r(t, texto).top, r(t, titulo).bottom + 16);
+      final valor = find.descendant(
+        of: find.byType(Dialog),
+        matching: find.text('0'),
+      );
+      final caixa = r(
+        t,
+        find.ancestor(of: valor, matching: find.byType(ConstrainedBox)).first,
+      );
+      expect(caixa.width, 72);
+      expect(caixa.center.dx, 180, reason: 'contador centralizado');
+      final menos = r(
+        t,
+        find.widgetWithIcon(IconButton, Icons.remove_circle_outline).last,
+      );
+      expect(caixa.left - menos.right, 16);
+      expect(menos.top, closeTo(r(t, texto).bottom + 16, 0.5));
+      final cancelar = r(t, find.widgetWithText(OutlinedButton, 'Cancelar'));
+      final salvar = r(t, find.widgetWithText(FilledButton, 'Salvar').last);
+      expect(cancelar, Rect.fromLTWH(48, menos.bottom + 16, 128, 48));
+      expect(salvar, Rect.fromLTWH(184, cancelar.top, 128, 48));
+      await t.tap(find.byTooltip('Mais').last);
+      await t.pump();
+      await t.tap(find.widgetWithText(FilledButton, 'Salvar').last);
+      await assentar(t);
+      expect(find.text('¼ comprimido'), findsOneWidget, reason: 'ajuste grava');
       await fechar(t, db);
     });
   });

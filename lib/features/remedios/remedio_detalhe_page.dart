@@ -7,6 +7,7 @@ import '../../core/doses.dart';
 import '../../core/estoque.dart';
 import '../../core/formato.dart';
 import '../../core/tema.dart';
+import '../../core/tipo.dart';
 import '../../core/widgets.dart';
 import '../compras/compra_form_page.dart';
 import 'horarios_page.dart';
@@ -40,36 +41,7 @@ class RemedioDetalhePage extends StatelessWidget {
           body: ListView(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
             children: [
-              _Cartao(
-                children: [
-                  Row(
-                    spacing: 12,
-                    children: [
-                      const FotoRemedio(),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('Estoque', style: sm),
-                            FittedBox(
-                              fit: BoxFit.scaleDown,
-                              alignment: Alignment.centerLeft,
-                              child: Text(
-                                quantidadeTexto(
-                                  item.estoque < 0 ? 0.0 : item.estoque,
-                                  r.tipoRemedio,
-                                ),
-                                style: tema.textTheme.displaySmall,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  if (item.estoque <= 0) const SeloAcabou(),
-                ],
-              ),
+              _CartaoEstoque(remedio: r),
               const SizedBox(height: 24),
               StreamBuilder<List<Horario>>(
                 stream:
@@ -191,5 +163,135 @@ class _LinhaHistorico extends StatelessWidget {
         style: tema.textTheme.bodyMedium?.copyWith(color: c.onSurfaceVariant),
       ),
     );
+  }
+}
+
+class SeloPrevisao extends StatelessWidget {
+  const SeloPrevisao(this.texto, {super.key, required this.acabando});
+  final String texto;
+  final bool acabando;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    return acabando
+        ? Selo(
+            icone: Icons.warning_amber,
+            texto: texto,
+            fundo: c.error,
+            frente: c.onError,
+          )
+        : Selo(
+            icone: Icons.inventory_2_outlined,
+            texto: texto,
+            fundo: c.primaryContainer,
+            frente: c.onSurface,
+          );
+  }
+}
+
+class _CartaoEstoque extends StatelessWidget {
+  const _CartaoEstoque({required this.remedio});
+  final Remedio remedio;
+
+  Future<void> _ajustar(BuildContext context, double calculado) async {
+    final banco = BancoScope.of(context);
+    final tipo = remedio.tipoRemedio;
+    final passo = tipo.passo(podePartir: remedio.podePartir);
+    var contado = calculado <= 0 ? 0.0 : (calculado / passo).floor() * passo;
+    final quantos = tipo.plural.endsWith('as') ? 'Quantas' : 'Quantos';
+    final ok = await dialogoPadrao(
+      context,
+      titulo: '$quantos ${tipo.plural} você tem?',
+      texto:
+          'Conte o que tem em casa. O app calculava ${doseTexto(calculado < 0 ? 0 : calculado, tipo)}.',
+      conteudo: StatefulBuilder(
+        builder: (context, setState) => Contador(
+          valor: doseTexto(contado, tipo),
+          espaco: 16,
+          larguraValor: 72,
+          onMenos: contado > 0 ? () => setState(() => contado -= passo) : null,
+          onMais: () => setState(() => contado += passo),
+        ),
+      ),
+      acao: 'Salvar',
+    );
+    if (ok) await banco.ajustarEstoque(remedio.id, calculado, contado);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    final sm = tema.textTheme.bodyMedium?.copyWith(
+      color: tema.colorScheme.onSurfaceVariant,
+    );
+    final tipo = remedio.tipoRemedio;
+    return StreamBuilder<Previsao>(
+      stream: BancoScope.of(context).watchPrevisao(remedio.id),
+      builder: (context, snap) {
+        final p = snap.data;
+        final estoque = p?.estoque ?? 0;
+        final dias = p?.diasRestantes;
+        final uso = p == null || p.consumoPorDia <= 0 ? null : _uso(p);
+        return _Cartao(
+          children: [
+            Row(
+              spacing: 12,
+              children: [
+                const FotoRemedio(),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Estoque', style: sm),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          quantidadeTexto(estoque < 0 ? 0.0 : estoque, tipo),
+                          style: tema.textTheme.displaySmall,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            if (estoque <= 0)
+              const SeloAcabou()
+            else if (dias != null)
+              SeloPrevisao(
+                '${acabaEm(dias).replaceFirst('a', 'A')}'
+                '${dias == 0 ? '' : ' · ${diaMesCurto(relogio().add(Duration(days: dias)))}'}',
+                acabando: p!.acabando,
+              ),
+            if (uso != null) Text(uso, style: sm),
+            TextButton.icon(
+              style: TextButton.styleFrom(
+                minimumSize: const Size(48, 48),
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+              ),
+              icon: const Icon(Icons.edit_outlined),
+              label: const Text('Ajustar estoque'),
+              onPressed: p == null ? null : () => _ajustar(context, p.estoque),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  String _uso(Previsao p) {
+    final tipo = remedio.tipoRemedio;
+    final uso = 'Uso: ${doseTexto(p.consumoPorDia, tipo)} por dia';
+    final c = p.ultimaCompra;
+    final emb = c == null ? null : Embalagem.de(c.embalagem);
+    if (c == null || c.porEmbalagem == null || emb == Embalagem.avulso) {
+      return uso;
+    }
+    final porEmb =
+        c.porEmbalagem! * (tipo == Tipo.gotas ? remedio.gotasPorMl : 1);
+    return '$uso · 1 ${emb!.rotulo.toLowerCase()} (${doseTexto(porEmb, tipo)}) '
+        'cobre ${(porEmb / p.consumoPorDia).floor()} dias';
   }
 }

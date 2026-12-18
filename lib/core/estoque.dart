@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import 'banco.dart';
+import 'doses.dart' show relogio;
 
 class RemedioEstoque {
   RemedioEstoque(this.remedio, this.estoque);
@@ -72,3 +73,89 @@ SELECT EXISTS (SELECT 1 FROM compras WHERE remedio_id = ?1)
 
 int _diasNaSemana(int mascara) =>
     [for (var d = 0; d < 7; d++) mascara >> d & 1].fold(0, (a, b) => a + b);
+
+class Previsao {
+  const Previsao({
+    required this.estoque,
+    required this.consumoPorDia,
+    this.ultimaCompra,
+  });
+  final double estoque;
+  final double consumoPorDia;
+  final Compra? ultimaCompra;
+
+  int? get diasRestantes => consumoPorDia > 0 && estoque > 0
+      ? (estoque / consumoPorDia).floor()
+      : null;
+
+  bool get acabando => estoque <= 0 || (diasRestantes ?? 99) <= 7;
+}
+
+extension PrevisaoQueries on Banco {
+  Stream<Previsao> watchPrevisao(int remedioId) => customSelect(
+    'SELECT 1',
+    readsFrom: {compras, doses, horarios, dosesExtras, ajustesEstoque},
+  ).watch().asyncMap((_) => previsao(remedioId));
+
+  Future<Previsao> previsao(int remedioId) async {
+    final estoque = (await watchRemediosComEstoque().first)
+        .firstWhere((e) => e.remedio.id == remedioId)
+        .estoque;
+    final horariosPorDia = await watchConsumoPorDia(remedioId).first;
+    final desde = relogio().subtract(const Duration(days: 30));
+    final extras =
+        await (select(dosesExtras)..where(
+              (e) =>
+                  e.remedioId.equals(remedioId) &
+                  e.tomadaEm.isBiggerOrEqualValue(desde),
+            ))
+            .get();
+    final ultima =
+        await (select(compras)
+              ..where((c) => c.remedioId.equals(remedioId))
+              ..orderBy([(c) => OrderingTerm.desc(c.data)])
+              ..limit(1))
+            .getSingleOrNull();
+    return Previsao(
+      estoque: estoque,
+      consumoPorDia:
+          horariosPorDia + extras.fold(0.0, (s, e) => s + e.quantidade) / 30,
+      ultimaCompra: ultima,
+    );
+  }
+
+  Future<void> ajustarEstoque(
+    int remedioId,
+    double calculado,
+    double contado,
+  ) => into(ajustesEstoque).insert(
+    AjustesEstoqueCompanion.insert(
+      remedioId: remedioId,
+      diferenca: contado - calculado,
+      data: relogio(),
+    ),
+  );
+
+  Stream<List<(Remedio, Previsao)>> watchAcabando() =>
+      customSelect(
+        'SELECT 1',
+        readsFrom: {
+          remedios,
+          compras,
+          doses,
+          horarios,
+          dosesExtras,
+          ajustesEstoque,
+        },
+      ).watch().asyncMap((_) async {
+        final lista = await (select(
+          remedios,
+        )..orderBy([(t) => OrderingTerm.asc(t.nome)])).get();
+        return [
+          for (final r in lista)
+            if (await previsao(r.id) case final p
+                when p.consumoPorDia > 0 && p.acabando)
+              (r, p),
+        ];
+      });
+}

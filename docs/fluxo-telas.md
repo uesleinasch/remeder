@@ -36,6 +36,7 @@ Fonte da verdade da UI. Tela fora desta lista não se implementa.
 6. **Dose atrasada:** overlay T11 → T2.
 6b. **Dose extra:** T4b ou T1 ("Tomar dose extra") → T17 → registrar (T17b se fora do intervalo ou acima do máximo) → aparece em T1 com selo "Extra" (T1e) e no histórico do T4.
 6c. **Ajustar estoque:** T4 → "Ajustar estoque" → T18 → salvar.
+6d. **Recompra:** consumo por dia = horários × dias da semana ÷ 7 + média das doses extras dos últimos 30 dias; dias que faltam = estoque ÷ consumo (para baixo; 0 = "acaba hoje"). Com 7 dias ou menos, ou estoque 0: selo de erro em T3/T4 e card de recompra no topo de T1.
 7. **Apagar remédio:** T4 → Editar (T5) → "Apagar remédio" → confirmação com o nome ("Apagar Losartana?").
 8. **Permissões:** T10 → T15 (ou card de aviso em T1 → T15) → "Ativar" abre o ajuste do sistema.
 9. **Backup:** T10 → T16 → fazer backup, ou restaurar com confirmação.

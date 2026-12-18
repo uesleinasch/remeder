@@ -153,6 +153,8 @@ void doseTests() {
     await assentar(t);
     await t.tap(find.text('Losartana'));
     await assentar(t);
+    await t.ensureVisible(find.text('Mudar horários'));
+    await t.pumpAndSettle();
     await t.tap(find.text('Mudar horários'));
     await assentar(t);
     await t.tap(find.text('Adicionar horário'));
@@ -368,6 +370,8 @@ void doseTests() {
     await assentar(t);
     await t.tap(find.text('Losartana'));
     await assentar(t);
+    await t.ensureVisible(find.text('Mudar horários'));
+    await t.pumpAndSettle();
     await t.tap(find.text('Mudar horários'));
     await assentar(t);
     await t.tap(find.byTooltip('Apagar horário'));

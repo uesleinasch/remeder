@@ -28,6 +28,13 @@ void main() {
     expect(numeroTexto(1500), '1.500');
   });
 
+  test('acaba hoje, em 1 dia ou em N dias', () {
+    expect(acabaEm(0), 'acaba hoje');
+    expect(acabaEm(1), 'acaba em 1 dia');
+    expect(acabaEm(5), 'acaba em 5 dias');
+    expect(diaMesCurto(DateTime(2026, 12, 22)), '22 dez');
+  });
+
   test('quando: hoje, ontem ou data', () {
     final agora = DateTime(2026, 12, 17, 12, 5);
     expect(quandoTexto(DateTime(2026, 12, 17, 8), agora), 'Hoje, 08:00');
