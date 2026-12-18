@@ -5,9 +5,12 @@ import 'package:flutter/material.dart';
 import '../../core/banco.dart';
 import '../../core/banco_scope.dart';
 import '../../core/doses.dart';
+import '../../core/estoque.dart';
 import '../../core/formato.dart';
+import '../../core/tema.dart';
 import '../../core/titulo_tela.dart';
 import '../../core/widgets.dart';
+import '../compras/compra_form_page.dart';
 import '../remedios/remedio_form_page.dart';
 import 'dose_card.dart';
 import 'dose_detalhe_page.dart';
@@ -69,7 +72,7 @@ class _HojePageState extends State<HojePage> {
               for (final secao in SecaoDose.values) {
                 final doses = lista.where((d) => d.secao(agora) == secao);
                 if (doses.isEmpty) continue;
-                if (itens.isNotEmpty) itens.add(const SizedBox(height: 32));
+                itens.add(SizedBox(height: itens.isEmpty ? 8 : 32));
                 itens.add(
                   Text(
                     _rotulos[secao]!,
@@ -96,9 +99,25 @@ class _HojePageState extends State<HojePage> {
                   );
                 }
               }
-              return ListView(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-                children: itens,
+              return StreamBuilder<List<(Remedio, Previsao)>>(
+                stream: banco.watchAcabando(),
+                builder: (context, acabando) {
+                  final cards = [
+                    for (final (r, p)
+                        in acabando.data ?? const <(Remedio, Previsao)>[])
+                      _CardRecompra(remedio: r, previsao: p),
+                  ];
+                  // Seção: 8 de margem no topo do corpo, 32 depois de um card (24 + 8).
+                  return ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                    children: [
+                      ...cards.separados(24),
+                      if (cards.isNotEmpty && itens.isNotEmpty)
+                        const SizedBox(height: 24),
+                      ...itens,
+                    ],
+                  );
+                },
               );
             },
           ),
@@ -135,6 +154,49 @@ class _HojeVazio extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class _CardRecompra extends StatelessWidget {
+  const _CardRecompra({required this.remedio, required this.previsao});
+  final Remedio remedio;
+  final Previsao previsao;
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    final dias = previsao.diasRestantes;
+    final texto = dias == null
+        ? '${remedio.nome} acabou'
+        : '${remedio.nome} ${acabaEm(dias)}';
+    return Card(
+      color: tema.colorScheme.tertiaryContainer,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 16,
+          children: [
+            Row(
+              spacing: 12,
+              children: [
+                const Icon(Icons.shopping_cart_outlined),
+                Expanded(child: Text(texto, style: tema.textTheme.titleMedium)),
+              ],
+            ),
+            OutlinedButton(
+              style: botaoDeCard,
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => CompraFormPage(remedioId: remedio.id),
+                ),
+              ),
+              child: const Text('Comprar'),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

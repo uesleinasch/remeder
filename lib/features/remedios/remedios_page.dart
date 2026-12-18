@@ -115,20 +115,33 @@ class _CardRemedio extends StatelessWidget {
                   ),
                 ],
               ),
-              Wrap(
-                spacing: 12,
-                runSpacing: 8,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  if (item.estoque <= 0) const SeloAcabou(),
-                  Text(
-                    quantidadeTexto(
-                      item.estoque < 0 ? 0.0 : item.estoque,
-                      r.tipoRemedio,
-                    ),
-                    style: sm,
-                  ),
-                ],
+              StreamBuilder<Previsao>(
+                stream: BancoScope.of(context).watchPrevisao(r.id),
+                builder: (context, snap) {
+                  final dias = snap.data?.diasRestantes;
+                  return Wrap(
+                    spacing: 12,
+                    runSpacing: 8,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      if (item.estoque <= 0)
+                        const SeloAcabou()
+                      else if (dias != null)
+                        SeloPrevisao(switch (dias) {
+                          0 => 'Acaba hoje',
+                          1 => '1 dia restante',
+                          _ => '$dias dias restantes',
+                        }, acabando: snap.data!.acabando),
+                      Text(
+                        quantidadeTexto(
+                          item.estoque < 0 ? 0.0 : item.estoque,
+                          r.tipoRemedio,
+                        ),
+                        style: sm,
+                      ),
+                    ],
+                  );
+                },
               ),
             ],
           ),
