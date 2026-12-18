@@ -309,7 +309,13 @@ void doseTests() {
             .insert(RemediosCompanion.insert(nome: 'Losartana'));
         await db
             .into(db.horarios)
-            .insert(HorariosCompanion.insert(remedioId: r, minutoDoDia: 480));
+            .insert(
+              HorariosCompanion.insert(
+                remedioId: r,
+                minutoDoDia: 480,
+                validoDesde: Value(DateTime(2026, 12, 1)),
+              ),
+            );
       },
     );
     expect(find.text('Pendente'), findsOneWidget);

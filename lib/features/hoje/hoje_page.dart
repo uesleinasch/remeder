@@ -27,6 +27,7 @@ class HojePage extends StatefulWidget {
 
 class _HojePageState extends State<HojePage> {
   late final Timer _relogio;
+  int? _dia;
 
   @override
   void initState() {
@@ -35,6 +36,12 @@ class _HojePageState extends State<HojePage> {
       const Duration(seconds: 30),
       (_) => setState(() {}),
     );
+  }
+
+  void _virouODia(DateTime agora) {
+    if (_dia == agora.day) return;
+    _dia = agora.day;
+    BancoScope.of(context).registrarEsquecidas();
   }
 
   @override
@@ -48,6 +55,7 @@ class _HojePageState extends State<HojePage> {
     final banco = BancoScope.of(context);
     final tema = Theme.of(context);
     final agora = relogio();
+    _virouODia(agora);
     return Column(
       children: [
         TituloTela('Hoje', subtitulo: diaExtenso(agora)),

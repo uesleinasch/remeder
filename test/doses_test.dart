@@ -1,18 +1,20 @@
-import 'package:drift/drift.dart' show Value;
+import 'package:drift/drift.dart' show OrderingTerm, Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:remeder/core/banco.dart';
 import 'package:remeder/core/doses.dart';
+import 'package:remeder/core/estoque.dart';
 
 DoseDoDia _dose(DateTime previsto, {DateTime? tomadaEm, bool pulada = false}) =>
     DoseDoDia(
-      const Horario(
+      Horario(
         id: 1,
         remedioId: 1,
         minutoDoDia: 480,
         unidadesPorDose: 1,
         diasSemanaMascara: 127,
         ativo: true,
+        validoDesde: DateTime(2026),
       ),
       const Remedio(id: 1, nome: 'Losartana'),
       previsto,
@@ -24,6 +26,7 @@ DoseDoDia _dose(DateTime previsto, {DateTime? tomadaEm, bool pulada = false}) =>
               previstaPara: previsto,
               tomadaEm: tomadaEm,
               pulada: pulada,
+              unidades: 1,
             ),
     );
 
@@ -98,30 +101,123 @@ void main() {
       expect(hs.single.minutoDoDia, 510);
     });
 
-    test(
-      'com dose de hoje, não libera dose dupla e guarda o histórico',
-      () async {
-        final ontem = DateTime(2026, 12, 16, 8);
-        await db.registrarDose(antigo.id, ontem);
-        await db.registrarDose(antigo.id, oito);
+    test('mudar hora e unidades: dose de hoje continua tomada e o estoque não muda', () async {
+      await db
+          .into(db.compras)
+          .insert(
+            ComprasCompanion.insert(
+              remedioId: remedio,
+              quantidade: 30,
+              data: DateTime(2026),
+            ),
+          );
+      final ontem = DateTime(2026, 12, 16, 8);
+      await db.registrarDose(antigo.id, ontem);
+      await db.registrarDose(antigo.id, oito);
 
-        await db.salvarHorario(antigo, novo(510, 2));
+      await db.salvarHorario(antigo, novo(510, 2));
 
-        final hs = await db.select(db.horarios).get();
-        expect(hs.firstWhere((h) => h.id == antigo.id).ativo, isFalse);
-        final atual = hs.firstWhere((h) => h.ativo);
-        expect(atual.minutoDoDia, 510);
+      final h = (await db.select(db.horarios).get()).single;
+      expect(h.minutoDoDia, 510);
+      final doHoje = (await db.watchDosesDoDia(hoje).first).single;
+      expect(doHoje.estado(hoje), EstadoDose.tomada);
+      final doses = await db.select(db.doses).get();
+      expect(doses.map((d) => d.unidades), [1, 1]);
+      expect(
+        doses.firstWhere((d) => d.previstaPara == ontem).previstaPara,
+        ontem,
+      );
+      expect((await db.watchRemediosComEstoque().first).single.estoque, 28);
+    });
+  });
 
-        final doHoje = (await db.watchDosesDoDia(hoje).first).single;
-        expect(doHoje.horario.id, atual.id);
-        expect(doHoje.estado(hoje), EstadoDose.tomada);
+  group('v2', () {
+    late Banco db;
+    late int remedio;
+    setUp(() async {
+      relogio = () => DateTime(2026, 12, 17, 15);
+      db = Banco(NativeDatabase.memory());
+      remedio = await db
+          .into(db.remedios)
+          .insert(RemediosCompanion.insert(nome: 'Losartana'));
+    });
+    tearDown(() async {
+      relogio = DateTime.now;
+      await db.close();
+    });
 
-        final doses = await db.select(db.doses).get();
-        expect(
-          doses.firstWhere((d) => d.previstaPara == ontem).horarioId,
-          antigo.id,
-        );
-      },
-    );
+    test('horário criado depois da hora não aparece hoje', () async {
+      await db
+          .into(db.horarios)
+          .insert(
+            HorariosCompanion.insert(remedioId: remedio, minutoDoDia: 480),
+          );
+      await db
+          .into(db.horarios)
+          .insert(
+            HorariosCompanion.insert(remedioId: remedio, minutoDoDia: 1200),
+          );
+      final lista = await db.watchDosesDoDia(relogio()).first;
+      expect(lista.map((d) => d.horario.minutoDoDia), [1200]);
+      final amanha = await db.watchDosesDoDia(DateTime(2026, 12, 18)).first;
+      expect(amanha.map((d) => d.horario.minutoDoDia), [480, 1200]);
+    });
+
+    test('dose casa pelo dia, não pelo instante (fuso)', () async {
+      final h = await db
+          .into(db.horarios)
+          .insert(
+            HorariosCompanion.insert(
+              remedioId: remedio,
+              minutoDoDia: 480,
+              validoDesde: Value(DateTime(2026, 12, 1)),
+            ),
+          );
+      await db
+          .into(db.doses)
+          .insert(
+            DosesCompanion.insert(
+              horarioId: h,
+              previstaPara: DateTime(2026, 12, 17, 7),
+              tomadaEm: Value(DateTime(2026, 12, 17, 7, 5)),
+            ),
+          );
+      final d = (await db.watchDosesDoDia(relogio()).first).single;
+      expect(d.estado(relogio()), EstadoDose.tomada);
+      await db.registrarDose(h, DateTime(2026, 12, 17, 8));
+      expect(await db.select(db.doses).get(), hasLength(1));
+    });
+
+    test('esquecidas: um registro por dia passado sem dose, respeitando dias e início', () async {
+      final h = await db
+          .into(db.horarios)
+          .insert(
+            HorariosCompanion.insert(
+              remedioId: remedio,
+              minutoDoDia: 480,
+              diasSemanaMascara: const Value(0x1F),
+              unidadesPorDose: const Value(2),
+              validoDesde: Value(DateTime(2026, 12, 10, 9)),
+            ),
+          );
+      await db.registrarDose(h, DateTime(2026, 12, 15, 8));
+      await db.registrarEsquecidas();
+      await db.registrarEsquecidas();
+      final doses = await (db.select(
+        db.doses,
+      )..orderBy([(d) => OrderingTerm.asc(d.previstaPara)])).get();
+      expect(doses.map((d) => d.previstaPara.day), [11, 14, 15, 16]);
+      final esquecidas = doses.where((d) => d.tomadaEm == null);
+      expect(esquecidas.every((d) => !d.pulada && d.unidades == 2), isTrue);
+      expect(
+        DoseDoDia(
+          (await db.select(db.horarios).get()).single,
+          const Remedio(id: 1, nome: 'Losartana'),
+          doses.first.previstaPara,
+          doses.first,
+        ).estado(relogio()),
+        EstadoDose.esquecida,
+      );
+    });
   });
 }

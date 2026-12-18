@@ -32,6 +32,12 @@ class ChipEstado extends StatelessWidget {
         c.primaryContainer,
         c.onSurface,
       ),
+      EstadoDose.esquecida => (
+        Icons.cancel_outlined,
+        'Esquecida',
+        c.errorContainer,
+        c.onSurface,
+      ),
       EstadoDose.pulada => (
         Icons.skip_next_outlined,
         'Pulada',
