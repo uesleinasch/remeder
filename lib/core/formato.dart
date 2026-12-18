@@ -1,5 +1,7 @@
 import 'package:intl/intl.dart';
 
+import 'banco.dart';
+import 'doses.dart';
 import 'tipo.dart';
 
 final _moeda = NumberFormat.currency(locale: 'pt_BR', symbol: r'R$');
@@ -107,3 +109,8 @@ String doseTexto(double n, Tipo tipo) =>
 
 String quantidadeTexto(double n, Tipo tipo) =>
     '${doseTexto(n, tipo)} ${n > 0 && n <= 1 ? tipo.singular : tipo.plural}';
+
+String detalheDose(DoseDoDia d) => [
+  d.remedio.dosagem,
+  quantidadeTexto(d.horario.unidadesPorDose, d.remedio.tipoRemedio),
+].whereType<String>().join(' · ');
