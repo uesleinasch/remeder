@@ -135,8 +135,7 @@ class DoseDetalhePage extends StatelessWidget {
                           stream: BancoScope.of(context)
                               .watchVezesAdiada(d.horario.id, d.previstaPara),
                           builder: (context, vezes) => OutlinedButton(
-                            onPressed:
-                                (vezes.data ?? maxAdiamentos) < maxAdiamentos
+                            onPressed: (vezes.data ?? 0) < maxAdiamentos
                                 ? () => _adiar(context, d)
                                 : null,
                             child: const Text('Adiar 15 min'),
