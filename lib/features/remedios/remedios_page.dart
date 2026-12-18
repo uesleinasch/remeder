@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/banco.dart';
 import '../../core/banco_scope.dart';
 import '../../core/estoque.dart';
 import '../../core/formato.dart';
@@ -83,7 +84,7 @@ class _CardRemedio extends StatelessWidget {
     );
     final detalhe = [
       r.dosagem,
-      r.forma?.toLowerCase(),
+      r.tipoRemedio.singular,
     ].whereType<String>().join(' · ');
     return Card(
       child: InkWell(
@@ -122,8 +123,8 @@ class _CardRemedio extends StatelessWidget {
                   if (item.estoque <= 0) const SeloAcabou(),
                   Text(
                     quantidadeTexto(
-                      item.estoque < 0 ? 0 : item.estoque,
-                      r.forma,
+                      item.estoque < 0 ? 0.0 : item.estoque,
+                      r.tipoRemedio,
                     ),
                     style: sm,
                   ),

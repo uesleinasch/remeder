@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 import '../../core/banco.dart';
 import '../../core/banco_scope.dart';
 import '../../core/doses.dart';
+import '../../core/estoque.dart';
 import '../../core/formato.dart';
+import '../../core/tipo.dart';
 import '../../core/widgets.dart';
 
 class CompraFormPage extends StatefulWidget {
@@ -18,22 +20,37 @@ class CompraFormPage extends StatefulWidget {
 
 class _CompraFormPageState extends State<CompraFormPage> {
   final _chave = GlobalKey<FormState>();
-  late final _qtd = TextEditingController(
-    text: widget.compra?.quantidade.toString(),
+  late final _c = widget.compra;
+  late final _porEmbalagem = TextEditingController(
+    text: switch (_c?.porEmbalagem) {
+      final p? => numeroTexto(p),
+      null => null,
+    },
   );
   late final _valor = TextEditingController(
-    text: switch (widget.compra?.valorCentavos) {
+    text: switch (_c?.valorCentavos) {
       final c? => moeda(c).replaceAll(RegExp(r'[^\d,.]'), ''),
       null => null,
     },
   );
   late final _dataTexto = TextEditingController(text: dataBr(_data));
-  late int? _remedioId = widget.compra?.remedioId ?? widget.remedioId;
-  late DateTime _data = widget.compra?.data ?? relogio();
+  late int? _remedioId = _c?.remedioId ?? widget.remedioId;
+  late Embalagem? _embalagem = switch (_c?.embalagem) {
+    final e? => Embalagem.de(e),
+    null => null,
+  };
+  late int _embalagens = _c?.embalagens ?? 1;
+  late DateTime _data = _c?.data ?? relogio();
+
+  @override
+  void initState() {
+    super.initState();
+    _porEmbalagem.addListener(() => setState(() {}));
+  }
 
   @override
   void dispose() {
-    _qtd.dispose();
+    _porEmbalagem.dispose();
     _valor.dispose();
     _dataTexto.dispose();
     super.dispose();
@@ -51,19 +68,32 @@ class _CompraFormPageState extends State<CompraFormPage> {
     _dataTexto.text = dataBr(d);
   }
 
+  double? get _porNumero =>
+      double.tryParse(_porEmbalagem.text.trim().replaceAll(',', '.'));
+
+  double _total(Remedio r, Embalagem e) {
+    if (e == Embalagem.avulso) return _embalagens.toDouble();
+    final por = _porNumero ?? 0;
+    final gotas = r.tipoRemedio == Tipo.gotas ? r.gotasPorMl : 1;
+    return _embalagens * por * gotas;
+  }
+
   bool _salvando = false;
 
-  Future<void> _salvar() async {
+  Future<void> _salvar(Remedio r, Embalagem e) async {
     if (_salvando || !_chave.currentState!.validate()) return;
     _salvando = true;
     final banco = BancoScope.of(context);
     final c = ComprasCompanion(
-      remedioId: Value(_remedioId!),
-      quantidade: Value(int.parse(_qtd.text.trim())),
+      remedioId: Value(r.id),
+      quantidade: Value(_total(r, e)),
+      embalagem: Value(e.name),
+      embalagens: Value(_embalagens),
+      porEmbalagem: Value(e == Embalagem.avulso ? null : _porNumero),
       valorCentavos: Value(centavosDe(_valor.text)),
       data: Value(_data),
     );
-    final compra = widget.compra;
+    final compra = _c;
     if (compra == null) {
       await banco.into(banco.compras).insert(c);
     } else {
@@ -95,9 +125,7 @@ class _CompraFormPageState extends State<CompraFormPage> {
     final banco = BancoScope.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          widget.compra == null ? 'Registrar compra' : 'Editar compra',
-        ),
+        title: Text(_c == null ? 'Registrar compra' : 'Editar compra'),
       ),
       body: Form(
         key: _chave,
@@ -105,69 +133,62 @@ class _CompraFormPageState extends State<CompraFormPage> {
           stream: banco.select(banco.remedios).watch(),
           builder: (context, snap) {
             final remedios = snap.data ?? const <Remedio>[];
-            final forma = remedios
-                .where((r) => r.id == _remedioId)
-                .firstOrNull
-                ?.forma;
+            final r = remedios.where((r) => r.id == _remedioId).firstOrNull;
+            final tipo = r?.tipoRemedio ?? Tipo.comprimido;
+            final e = tipo.embalagens.contains(_embalagem)
+                ? _embalagem!
+                : tipo.embalagens.first;
             return ListView(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
               children: [
-                CampoRotulado(
+                ListaSuspensa<int>(
                   rotulo: 'Remédio',
-                  child: DropdownButtonFormField<int>(
-                    initialValue: _remedioId,
-                    isExpanded: true,
-                    itemHeight: null,
-                    selectedItemBuilder: (_) => [
-                      for (final r in remedios)
-                        Text(
-                          r.nome,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                    ],
-                    style: Theme.of(context).textTheme.bodyLarge,
-                    // O dropdown mede no mínimo 24 por dentro: 15,125 em cima e embaixo põe o texto a 16
-                    // da borda e fecha os 54,25 do quadro. A seta de 28 vai a 14 do topo e a 10 da direita
-                    // (o InputDecorator não deixa menos de 12 de padding no fim).
-                    icon: SizedBox(
-                      width: 28,
-                      height: 24,
-                      child: OverflowBox(
-                        maxHeight: 28,
-                        alignment: Alignment.topCenter,
-                        child: Transform.translate(
-                          offset: const Offset(2, -1.125),
-                          child: const Icon(Icons.arrow_drop_down, size: 28),
-                        ),
-                      ),
-                    ),
-                    decoration: const InputDecoration(
-                      contentPadding: EdgeInsets.fromLTRB(
-                        10,
-                        15.125,
-                        10,
-                        15.125,
-                      ),
-                    ),
-                    items: [
-                      for (final r in remedios)
-                        DropdownMenuItem(value: r.id, child: Text(r.nome)),
-                    ],
-                    onChanged: (v) => setState(() => _remedioId = v),
-                    validator: (v) => v == null ? 'Escolha o remédio' : null,
+                  valor: _remedioId,
+                  itens: {for (final r in remedios) r.id: r.nome},
+                  onChanged: (v) => setState(() => _remedioId = v),
+                  validator: (v) => v == null ? 'Escolha o remédio' : null,
+                ),
+                ListaSuspensa<Embalagem>(
+                  rotulo: 'Embalagem',
+                  valor: e,
+                  itens: {for (final e in tipo.embalagens) e: e.rotulo},
+                  onChanged: (v) => setState(() => _embalagem = v),
+                ),
+                LinhaContador(
+                  rotulo: 'Quantidade',
+                  contador: Contador(
+                    valor: '$_embalagens',
+                    onMenos: _embalagens > 1
+                        ? () => setState(() => _embalagens--)
+                        : null,
+                    onMais: () => setState(() => _embalagens++),
                   ),
                 ),
-                CampoRotulado(
-                  rotulo: 'Quantidade (${formaPlural(forma)})',
-                  child: TextFormField(
-                    controller: _qtd,
-                    keyboardType: TextInputType.number,
-                    validator: (v) => (int.tryParse(v?.trim() ?? '') ?? 0) > 0
-                        ? null
-                        : 'Digite a quantidade',
+                if (e != Embalagem.avulso)
+                  CampoRotulado(
+                    rotulo: e == Embalagem.frasco
+                        ? 'ml por frasco'
+                        : '${tipo.plural[0].toUpperCase()}${tipo.plural.substring(1)} '
+                              'por ${e.rotulo.toLowerCase()}',
+                    child: TextFormField(
+                      controller: _porEmbalagem,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      validator: (_) =>
+                          (_porNumero ?? 0) > 0 ? null : 'Digite a quantidade',
+                    ),
                   ),
-                ),
+                if (r != null && _total(r, e) > 0)
+                  _InfoEstoque(
+                    remedio: r,
+                    total: _total(r, e),
+                    nova: _c == null,
+                    frasco: tipo == Tipo.gotas
+                        ? '${numeroTexto(_porNumero ?? 0)} ml × '
+                              '${r.gotasPorMl} gotas por ml'
+                        : null,
+                  ),
                 CampoRotulado(
                   rotulo: 'Valor pago',
                   child: TextFormField(
@@ -190,7 +211,7 @@ class _CompraFormPageState extends State<CompraFormPage> {
                     onTap: _escolherData,
                   ),
                 ),
-                if (widget.compra case final compra?)
+                if (_c case final compra?)
                   TextButton.icon(
                     style: TextButton.styleFrom(
                       foregroundColor: Theme.of(context).colorScheme.error,
@@ -207,12 +228,78 @@ class _CompraFormPageState extends State<CompraFormPage> {
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16),
-          child: FilledButton(
-            onPressed: _salvar,
-            child: const Text('Salvar compra'),
+          child: StreamBuilder<List<Remedio>>(
+            stream: banco.select(banco.remedios).watch(),
+            builder: (context, snap) {
+              final r = snap.data?.where((r) => r.id == _remedioId).firstOrNull;
+              final tipo = r?.tipoRemedio ?? Tipo.comprimido;
+              final e = tipo.embalagens.contains(_embalagem)
+                  ? _embalagem!
+                  : tipo.embalagens.first;
+              return FilledButton(
+                onPressed: () =>
+                    r == null ? _chave.currentState!.validate() : _salvar(r, e),
+                child: const Text('Salvar compra'),
+              );
+            },
           ),
         ),
       ),
+    );
+  }
+}
+
+class _InfoEstoque extends StatelessWidget {
+  const _InfoEstoque({
+    required this.remedio,
+    required this.total,
+    required this.nova,
+    this.frasco,
+  });
+  final Remedio remedio;
+  final double total;
+  final bool nova;
+  final String? frasco;
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    return StreamBuilder<double>(
+      stream: BancoScope.of(context).watchConsumoPorDia(remedio.id),
+      builder: (context, snap) {
+        final consumo = snap.data ?? 0;
+        final segunda = !nova
+            ? null
+            : frasco ??
+                  (consumo > 0
+                      ? 'Cobre ${(total / consumo).floor()} dias '
+                            '(${numeroTexto(consumo)} por dia)'
+                      : null);
+        return Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          decoration: BoxDecoration(
+            color: tema.colorScheme.secondaryContainer,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Text.rich(
+            TextSpan(
+              style: tema.textTheme.titleSmall?.copyWith(
+                color: tema.colorScheme.onPrimaryContainer,
+              ),
+              children: [
+                TextSpan(
+                  text: nova ? 'Entra no estoque: ' : 'Entrou no estoque: ',
+                ),
+                TextSpan(
+                  text: quantidadeTexto(total, remedio.tipoRemedio),
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                if (segunda != null) TextSpan(text: '\n$segunda'),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }

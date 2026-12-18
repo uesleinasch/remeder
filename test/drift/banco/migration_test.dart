@@ -10,6 +10,7 @@ import 'generated/schema.dart';
 
 import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v2.dart' as v2;
+import 'generated/schema_v3.dart' as v3;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -91,6 +92,105 @@ void main() {
           expect(d.unidades, 2);
           expect(d.tomadaEm, ontem);
           expect(await newDb.select(newDb.compras).get(), hasLength(1));
+        },
+      );
+    },
+  );
+
+  test(
+    'v2 → v3: forma vira tipo, compra vira 1 caixa e quantidades viram REAL',
+    () async {
+      const ontem = 1765958400;
+      await verifier.testWithDataIntegrity(
+        oldVersion: 2,
+        newVersion: 3,
+        createOld: v2.DatabaseAtV2.new,
+        createNew: v3.DatabaseAtV3.new,
+        openTestedDatabase: Banco.new,
+        createItems: (batch, oldDb) {
+          for (final (id, forma) in [
+            (1, 'Comprimido'),
+            (2, 'Cápsula'),
+            (3, 'gotas'),
+            (4, 'Xarope'),
+            (5, null),
+          ]) {
+            batch.insert(
+              oldDb.remedios,
+              v2.RemediosData(
+                id: id,
+                nome: 'R$id',
+                dosagem: '50 mg',
+                forma: forma,
+              ),
+            );
+          }
+          batch.insert(
+            oldDb.compras,
+            const v2.ComprasData(
+              id: 1,
+              remedioId: 1,
+              quantidade: 42,
+              valorCentavos: 1850,
+              data: ontem,
+            ),
+          );
+          batch.insert(
+            oldDb.horarios,
+            const v2.HorariosData(
+              id: 1,
+              remedioId: 1,
+              minutoDoDia: 480,
+              unidadesPorDose: 2,
+              diasSemanaMascara: 127,
+              ativo: 1,
+              validoDesde: ontem,
+            ),
+          );
+          batch.insert(
+            oldDb.doses,
+            const v2.DosesData(
+              id: 1,
+              horarioId: 1,
+              previstaPara: ontem,
+              tomadaEm: ontem,
+              pulada: 0,
+              unidades: 2,
+            ),
+          );
+        },
+        validateItems: (newDb) async {
+          final tipos = {
+            for (final r in await newDb.select(newDb.remedios).get())
+              r.id: r.tipo,
+          };
+          expect(tipos, {
+            1: 'comprimido',
+            2: 'capsula',
+            3: 'gotas',
+            4: 'liquido',
+            5: 'comprimido',
+          });
+          final r = await (newDb.select(
+            newDb.remedios,
+          )..where((t) => t.id.equals(1))).getSingle();
+          expect(r.dosagem, '50 mg');
+          expect(r.podePartir, 0);
+          expect(r.gotasPorMl, 20);
+          expect(r.seNecessario, 0);
+          final c = await newDb.select(newDb.compras).getSingle();
+          expect(c.quantidade, 42.0);
+          expect(c.embalagem, 'caixa');
+          expect(c.embalagens, 1);
+          expect(c.porEmbalagem, 42.0);
+          expect(c.valorCentavos, 1850);
+          expect(
+            (await newDb.select(newDb.horarios).getSingle()).unidadesPorDose,
+            2.0,
+          );
+          expect((await newDb.select(newDb.doses).getSingle()).unidades, 2.0);
+          expect(await newDb.select(newDb.dosesExtras).get(), isEmpty);
+          expect(await newDb.select(newDb.ajustesEstoque).get(), isEmpty);
         },
       );
     },

@@ -23,7 +23,7 @@ ThemeData temaRemeder() {
     onSurface: Color(0xFF171D19),
     onSurfaceVariant: Color(0xFF404943),
     outline: Color(0xFF6F7971),
-    outlineVariant: Color(0xFFDDE5DD),
+    outlineVariant: Color(0xFFC0C9C1),
     surfaceContainerLow: Color(0xFFEAF0EA),
     surfaceContainer: Color(0xFFEAF0EA),
     surfaceContainerHighest: Color(0xFFDDE5DD),
@@ -149,6 +149,9 @@ ThemeData temaRemeder() {
       errorBorder: borda.copyWith(
         borderSide: BorderSide(color: scheme.error, width: 2),
       ),
+      disabledBorder: borda.copyWith(
+        borderSide: BorderSide(color: scheme.outlineVariant, width: 2),
+      ),
       focusedErrorBorder: borda.copyWith(
         borderSide: BorderSide(color: scheme.error, width: 2),
       ),
@@ -173,6 +176,25 @@ ThemeData temaRemeder() {
       contentTextStyle: tt.bodyLarge?.copyWith(color: scheme.onSurfaceVariant),
       insetPadding: const EdgeInsets.symmetric(horizontal: 24),
       barrierColor: Colors.black.withValues(alpha: 0.32),
+    ),
+    disabledColor: scheme.outline,
+    switchTheme: SwitchThemeData(
+      padding: EdgeInsets.zero,
+      trackColor: WidgetStateProperty.resolveWith(
+        (s) =>
+            s.contains(WidgetState.selected) ? scheme.primary : scheme.surface,
+      ),
+      trackOutlineColor: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.selected)
+            ? Colors.transparent
+            : scheme.outline,
+      ),
+      trackOutlineWidth: const WidgetStatePropertyAll(2),
+      thumbColor: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.selected)
+            ? scheme.onPrimary
+            : scheme.outline,
+      ),
     ),
     materialTapTargetSize: MaterialTapTargetSize.padded,
   );

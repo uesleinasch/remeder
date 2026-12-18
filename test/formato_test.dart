@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:remeder/core/formato.dart';
+import 'package:remeder/core/tipo.dart';
 
 void main() {
   test('centavosDe aceita vírgula ou ponto como decimal', () {
@@ -12,28 +13,18 @@ void main() {
     expect(centavosDe(''), null);
   });
 
-  test('quantidade com a forma no plural', () {
-    expect(quantidadeTexto(1, 'Comprimido'), '1 comprimido');
-    expect(quantidadeTexto(12, 'Comprimido'), '12 comprimidos');
-    expect(quantidadeTexto(2, 'Cápsula'), '2 cápsulas');
-    expect(quantidadeTexto(2, 'Xarope'), '2 xaropes');
-    expect(quantidadeTexto(2, 'gotas'), '2 gotas');
-    expect(quantidadeTexto(0, null), '0 unidades');
-    expect(quantidadeTexto(1, ''), '1 unidade');
-    expect(quantidadeTexto(30, 'Sachê'), '30 sachês');
-    expect(
-      quantidadeTexto(30, 'comprimido revestido'),
-      '30 comprimidos revestidos',
-    );
-    expect(quantidadeTexto(2, 'injeção'), '2 injeções');
-    expect(
-      quantidadeTexto(2, 'Comprimido de liberação prolongada'),
-      '2 comprimidos de liberação prolongada',
-    );
-    expect(quantidadeTexto(2, 'Solução oral'), '2 soluções orais');
-    expect(quantidadeTexto(1, 'Gotas orais'), '1 gota oral');
-    expect(quantidadeTexto(1, 'gotas'), '1 gota');
-    expect(quantidadeTexto(5, 'ml'), '5 ml');
+  test('quantidade no singular ou plural do tipo, com fração', () {
+    expect(quantidadeTexto(1, Tipo.comprimido), '1 comprimido');
+    expect(quantidadeTexto(0.5, Tipo.comprimido), '½ comprimido');
+    expect(quantidadeTexto(12.5, Tipo.comprimido), '12 ½ comprimidos');
+    expect(quantidadeTexto(1.75, Tipo.comprimido), '1 ¾ comprimidos');
+    expect(quantidadeTexto(0, Tipo.capsula), '0 cápsulas');
+    expect(quantidadeTexto(30, Tipo.sache), '30 sachês');
+    expect(quantidadeTexto(2.5, Tipo.liquido), '2 ½ ml');
+    expect(quantidadeTexto(7.3, Tipo.liquido), '7,3 ml');
+    expect(quantidadeTexto(1, Tipo.gotas), '1 gota');
+    expect(quantidadeTexto(400, Tipo.gotas), '400 gotas');
+    expect(numeroTexto(1500), '1.500');
   });
 
   test('quando: hoje, ontem ou data', () {

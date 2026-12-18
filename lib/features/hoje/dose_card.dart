@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart' show BooleanExpressionOperators, InsertMode;
 import 'package:flutter/material.dart';
 
+import '../../core/banco.dart';
 import '../../core/banco_scope.dart';
 import '../../core/doses.dart';
 import '../../core/formato.dart';
@@ -82,7 +83,7 @@ Future<void> desfazerComDesfazer(BuildContext context, DoseDoDia d) async {
 
 String detalheDose(DoseDoDia d) => [
   d.remedio.dosagem,
-  quantidadeTexto(d.horario.unidadesPorDose, d.remedio.forma),
+  quantidadeTexto(d.horario.unidadesPorDose, d.remedio.tipoRemedio),
 ].whereType<String>().join(' · ');
 
 class DoseCard extends StatelessWidget {
