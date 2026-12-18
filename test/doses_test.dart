@@ -103,6 +103,28 @@ void main() {
           diasSemanaMascara: const Value(127),
         );
 
+    test('mudar a dose não muda o estoque do que já foi tomado', () async {
+      await db
+          .into(db.compras)
+          .insert(
+            ComprasCompanion.insert(
+              remedioId: remedio,
+              quantidade: 30,
+              data: DateTime(2026, 12, 1),
+            ),
+          );
+      await db.registrarDose(antigo.id, DateTime(2026, 12, 17, 8));
+      Future<double> estoque() async =>
+          (await db.watchRemediosComEstoque().first).single.estoque;
+      expect(await estoque(), 29);
+      final antes = await db.previsao(remedio);
+      await db.salvarHorario(antigo, novo(480, 2));
+      expect(await estoque(), 29, reason: 'a dose de hoje gravou 1');
+      final depois = await db.previsao(remedio);
+      expect(depois.consumoPorDia, antes.consumoPorDia * 2);
+      expect(depois.diasRestantes, 14, reason: 'previsão recalcula');
+    });
+
     test('sem dose registrada, altera no lugar', () async {
       await db.salvarHorario(antigo, novo(510));
       final hs = await db.select(db.horarios).get();
