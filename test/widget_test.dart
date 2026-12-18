@@ -2,7 +2,8 @@ import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:flutter/material.dart' show BackButton, SizedBox, TextFormField;
+import 'package:flutter/material.dart'
+    show BackButton, DropdownButtonFormField, SizedBox, TextFormField;
 import 'package:remeder/app.dart';
 import 'package:remeder/core/banco.dart';
 import 'package:remeder/core/banco_scope.dart';
@@ -422,6 +423,39 @@ void doseTests() {
     await assentar(t);
     expect(await t.runAsync(() => db.select(db.compras).get()), isEmpty);
     expect(find.text('Nenhuma compra registrada'), findsOneWidget);
+    await fechar(t, db);
+  });
+
+  testWidgets('T7b: remédio de nome longo cabe no campo e na lista', (t) async {
+    const nome = 'Losartana Potássica 50 mg Comprimido Revestido Genérico';
+    final db = await abrir(
+      t,
+      semear: (db) async {
+        final r = await db
+            .into(db.remedios)
+            .insert(RemediosCompanion.insert(nome: nome));
+        await db
+            .into(db.compras)
+            .insert(
+              ComprasCompanion.insert(
+                remedioId: r,
+                quantidade: 30,
+                data: DateTime(2026, 12, 2),
+              ),
+            );
+      },
+    );
+    await t.tap(find.text('Compras'));
+    await assentar(t);
+    await t.tap(find.text('30 unidades'));
+    await assentar(t);
+    expect(t.takeException(), isNull);
+    final campo = t.getRect(find.byType(DropdownButtonFormField<int>));
+    final texto = t.getRect(find.text(nome).first);
+    expect(texto.right, lessThanOrEqualTo(campo.right));
+    await t.tap(find.text(nome).first);
+    await assentar(t);
+    expect(t.takeException(), isNull);
     await fechar(t, db);
   });
 }
