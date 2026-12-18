@@ -231,42 +231,46 @@ class ListaSuspensa<T> extends StatelessWidget {
     return CampoRotulado(
       rotulo: rotulo,
       fundo: fundo,
-      child: DropdownButtonFormField<T>(
-        key: ValueKey(valor),
-        initialValue: valor,
-        isExpanded: true,
-        itemHeight: null,
-        selectedItemBuilder: (_) => [
-          for (final t in itens.values)
-            Text(t, maxLines: 1, overflow: TextOverflow.ellipsis),
-        ],
-        style: tema.textTheme.bodyLarge,
-        // O dropdown mede no mínimo 24 por dentro: 15,125 em cima e embaixo põe o texto a 16
-        // da borda e fecha os 54,25 do quadro. A seta de 28 vai a 14 do topo e a 10 da direita
-        // (o InputDecorator não deixa menos de 12 de padding no fim).
-        icon: SizedBox(
-          width: 28,
-          height: 24,
-          child: OverflowBox(
-            maxHeight: 28,
-            alignment: Alignment.topCenter,
-            child: Transform.translate(
-              offset: const Offset(2, -1.125),
-              child: const Icon(Icons.arrow_drop_down, size: 28),
+      // alignedDropdown: o menu aberto acompanha o campo, em vez de ir até a borda da tela.
+      child: ButtonTheme(
+        alignedDropdown: true,
+        child: DropdownButtonFormField<T>(
+          key: ValueKey(valor),
+          initialValue: valor,
+          isExpanded: true,
+          itemHeight: null,
+          selectedItemBuilder: (_) => [
+            for (final t in itens.values)
+              Text(t, maxLines: 1, overflow: TextOverflow.ellipsis),
+          ],
+          style: tema.textTheme.bodyLarge,
+          // O dropdown mede no mínimo 24 por dentro: 15,125 em cima e embaixo põe o texto a 16
+          // da borda e fecha os 54,25 do quadro. A seta de 28 vai a 14 do topo e a 10 da direita
+          // (o InputDecorator não deixa menos de 12 de padding no fim).
+          icon: SizedBox(
+            width: 28,
+            height: 24,
+            child: OverflowBox(
+              maxHeight: 28,
+              alignment: Alignment.topCenter,
+              child: Transform.translate(
+                offset: const Offset(2, -1.125),
+                child: const Icon(Icons.arrow_drop_down, size: 28),
+              ),
             ),
           ),
+          iconDisabledColor: tema.colorScheme.outline,
+          decoration: InputDecoration(
+            enabled: onChanged != null,
+            contentPadding: const EdgeInsets.fromLTRB(10, 15.125, 10, 15.125),
+          ),
+          items: [
+            for (final MapEntry(:key, :value) in itens.entries)
+              DropdownMenuItem(value: key, child: Text(value)),
+          ],
+          onChanged: onChanged,
+          validator: validator,
         ),
-        iconDisabledColor: tema.colorScheme.outline,
-        decoration: InputDecoration(
-          enabled: onChanged != null,
-          contentPadding: const EdgeInsets.fromLTRB(10, 15.125, 10, 15.125),
-        ),
-        items: [
-          for (final MapEntry(:key, :value) in itens.entries)
-            DropdownMenuItem(value: key, child: Text(value)),
-        ],
-        onChanged: onChanged,
-        validator: validator,
       ),
     );
   }
