@@ -27,6 +27,9 @@ class HorariosPage extends StatefulWidget {
 
 class _HorariosPageState extends State<HorariosPage> {
   List<_Item>? _itens;
+  late final _tipo = widget.remedio.tipoRemedio;
+  late final _podePartir = widget.remedio.podePartir;
+  double get _passo => _tipo.passo(podePartir: _podePartir);
   final _removidos = <Horario>[];
   bool _carregou = false;
 
@@ -56,7 +59,13 @@ class _HorariosPageState extends State<HorariosPage> {
 
   Future<void> _adicionar() async {
     final m = await _hora(8 * 60);
-    if (m != null) setState(() => _itens!.add(_Item(null, m, 1, 127)));
+    if (m == null) return;
+    final rapidas = _tipo.dosesRapidas(podePartir: _podePartir);
+    setState(
+      () => _itens!.add(
+        _Item(null, m, rapidas.contains(1) ? 1 : rapidas[1], 127),
+      ),
+    );
   }
 
   Future<void> _remover(_Item i) async {
@@ -119,7 +128,7 @@ class _HorariosPageState extends State<HorariosPage> {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
             child: Text(
-              widget.remedio.nome,
+              '${widget.remedio.nome} · ${_tipo.descricao(podePartir: _podePartir)}',
               style: tema.textTheme.titleSmall?.copyWith(
                 color: tema.colorScheme.onSurfaceVariant,
               ),
@@ -160,12 +169,13 @@ class _HorariosPageState extends State<HorariosPage> {
   }
 
   Widget _card(_Item i, ThemeData tema, TextStyle? sm) {
+    // O chip de 40 fica centrado num alvo de toque de 48: os espaços em volta dos chips
+    // descontam esses 4 para o visível ficar no 16/8 do quadro.
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.fromLTRB(16, 16, 16, i.mascara == 0 ? 16 : 12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 16,
           children: [
             Row(
               spacing: 12,
@@ -197,16 +207,33 @@ class _HorariosPageState extends State<HorariosPage> {
                 ),
               ],
             ),
+            const SizedBox(height: 16),
             LinhaContador(
-              rotulo: 'Unidades por dose',
+              rotulo: 'Dose',
               contador: Contador(
-                valor: numeroTexto(i.unidades),
-                onMenos: i.unidades > 1
-                    ? () => setState(() => i.unidades--)
+                valor: doseTexto(i.unidades, _tipo),
+                onMenos: i.unidades > _passo
+                    ? () => setState(() => i.unidades -= _passo)
                     : null,
-                onMais: () => setState(() => i.unidades++),
+                onMais: () => setState(() => i.unidades += _passo),
               ),
             ),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 12,
+              runSpacing: 4,
+              children: [
+                for (final q in _tipo.dosesRapidas(podePartir: _podePartir))
+                  _ChipDia(
+                    texto: doseTexto(q, _tipo),
+                    marcado: i.unidades == q,
+                    onSelected: (_) => setState(() => i.unidades = q),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Text('Dias da semana', style: sm),
+            const SizedBox(height: 4),
             Wrap(
               spacing: 12,
               runSpacing: 4,
@@ -223,13 +250,15 @@ class _HorariosPageState extends State<HorariosPage> {
                   ),
               ],
             ),
-            if (i.mascara == 0)
+            if (i.mascara == 0) ...[
+              const SizedBox(height: 12),
               Text(
                 'Escolha pelo menos um dia',
                 style: tema.textTheme.bodyMedium?.copyWith(
                   color: tema.colorScheme.error,
                 ),
               ),
+            ],
           ],
         ),
       ),
@@ -250,24 +279,51 @@ class _ChipDia extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
-    return FilterChip(
-      label: ConstrainedBox(
-        constraints: const BoxConstraints(minWidth: 20),
-        child: Text(texto, textAlign: TextAlign.center),
+    final forma = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(8),
+      side: BorderSide(
+        color: marcado ? c.primaryContainer : c.outline,
+        width: 2,
       ),
-      labelStyle: Theme.of(context).textTheme.titleSmall?.copyWith(
-        fontWeight: marcado ? FontWeight.w700 : FontWeight.w500,
-        color: marcado ? c.onPrimaryContainer : c.onSurfaceVariant,
-      ),
+    );
+    return Semantics(
+      button: true,
       selected: marcado,
-      onSelected: onSelected,
-      showCheckmark: false,
-      selectedColor: c.primaryContainer,
-      backgroundColor: Colors.transparent,
-      side: marcado ? BorderSide.none : BorderSide(color: c.outline, width: 2),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-      padding: EdgeInsets.zero,
-      labelPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => onSelected(!marcado),
+        child: SizedBox(
+          height: 48,
+          child: Center(
+            widthFactor: 1,
+            child: Material(
+              color: marcado ? c.primaryContainer : Colors.transparent,
+              shape: forma,
+              child: InkWell(
+                customBorder: forma,
+                onTap: () => onSelected(!marcado),
+                child: Container(
+                  height: 40,
+                  constraints: const BoxConstraints(minWidth: 48),
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  child: Center(
+                    widthFactor: 1,
+                    child: Text(
+                      texto,
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        fontWeight: marcado ? FontWeight.w700 : FontWeight.w500,
+                        color: marcado
+                            ? c.onPrimaryContainer
+                            : c.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

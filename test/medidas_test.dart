@@ -38,9 +38,15 @@ Future<void> _carregarFontes() async {
 }
 
 Future<void> _semear(Banco db) async {
-  RemediosCompanion remedio(String nome, String dose) =>
-      RemediosCompanion.insert(nome: nome, dosagem: Value(dose));
-  final los = await db.into(db.remedios).insert(remedio('Losartana', '50 mg'));
+  RemediosCompanion remedio(String nome, String dose, {bool partir = false}) =>
+      RemediosCompanion.insert(
+        nome: nome,
+        dosagem: Value(dose),
+        podePartir: Value(partir),
+      );
+  final los = await db
+      .into(db.remedios)
+      .insert(remedio('Losartana', '50 mg', partir: true));
   final met = await db
       .into(db.remedios)
       .insert(remedio('Metformina', '850 mg'));
@@ -765,9 +771,10 @@ void main() {
   group('T6 Horários', () {
     testWidgets('medidas', (t) async {
       final db = await ir(t, 'T6');
-      final sub = r(t, find.text('Losartana'));
+      const subtitulo = 'Losartana · comprimido que pode partir';
+      final sub = r(t, find.text(subtitulo));
       expect(sub.topLeft, const Offset(16, 80));
-      expect(estilo(t, find.text('Losartana')).fontSize, 17);
+      expect(estilo(t, find.text(subtitulo)).fontSize, 17);
       final c1 = r(t, find.byType(Card).first);
       expect(c1.top, sub.bottom + 8 + 8);
       expect(c1.left, 16);
@@ -781,24 +788,62 @@ void main() {
           .first;
       expect(t.getSize(lixeira), const Size(48, 48));
       expect(r(t, lixeira).right, c1.right - 16);
-      final seg = find.ancestor(
-        of: find.text('seg').first,
-        matching: find.byType(FilterChip),
+      final dose = find.text('Dose').first;
+      expect(r(t, dose).left, 32);
+      expect(estilo(t, dose).fontSize, 19);
+      final menos1 = r(
+        t,
+        find.widgetWithIcon(IconButton, Icons.remove_circle_outline).first,
       );
-      final chip = find.descendant(of: seg, matching: find.byType(Material));
-      expect(r(t, chip.first).height, 40);
-      expect(r(t, chip.first).left, c1.left + 16);
+      expect(menos1.top, r(t, lixeira).bottom + 16);
+      Rect chipDe(String texto) => r(
+        t,
+        find
+            .ancestor(
+              of: find
+                  .descendant(
+                    of: find.byType(Card).first,
+                    matching: find.text(texto),
+                  )
+                  .last,
+              matching: find.byWidgetPredicate(
+                (w) =>
+                    w is Material &&
+                    w.shape is RoundedRectangleBorder &&
+                    (w.shape! as RoundedRectangleBorder).side.width == 2,
+              ),
+            )
+            .first,
+      );
+      final quarto = chipDe('¼');
+      expect(quarto.left, 32);
+      expect(quarto.top, menos1.bottom + 16);
+      expect(quarto.height, 40);
+      expect(chipDe('½').left - quarto.right, 12);
+      expect(
+        estilo(t, find.text('1').at(1)).fontWeight,
+        FontWeight.w700,
+        reason: 'chip da dose atual marcado',
+      );
+      expect(estilo(t, find.text('½').first).fontWeight, FontWeight.w500);
+      final dias = find.text('Dias da semana').first;
+      expect(r(t, dias).top, quarto.bottom + 16);
+      expect(estilo(t, dias).fontSize, 16);
+      expect(estilo(t, dias).color, _cor.onSurfaceVariant);
+      expect(chipDe('seg').top, r(t, dias).bottom + 8);
+      expect(
+        chipDe('sex').top,
+        chipDe('seg').bottom + 12,
+        reason: '12 entre linhas',
+      );
+      expect(c1.bottom, chipDe('sex').bottom + 16);
+      expect(chipDe('seg').height, 40);
+      expect(chipDe('seg').left, c1.left + 16);
       expect(estilo(t, find.text('seg').first).fontSize, 17);
       expect(estilo(t, find.text('seg').first).fontWeight, FontWeight.w700);
-      final ter = find.descendant(
-        of: find.ancestor(
-          of: find.text('ter').first,
-          matching: find.byType(FilterChip),
-        ),
-        matching: find.byType(Material),
-      );
-      expect(r(t, ter.first).left - r(t, chip.first).right, 12);
-      expect(r(t, chip.first).width, greaterThanOrEqualTo(48));
+      expect(chipDe('ter').left - chipDe('seg').right, 12);
+      expect(chipDe('½').size, quarto.size, reason: 'marcado do mesmo tamanho');
+      expect(chipDe('seg').width, greaterThanOrEqualTo(48));
       final menos = find
           .widgetWithIcon(IconButton, Icons.remove_circle_outline)
           .first;
