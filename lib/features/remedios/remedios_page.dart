@@ -103,7 +103,7 @@ class _CardRemedio extends StatelessWidget {
               Row(
                 spacing: 12,
                 children: [
-                  const FotoRemedio(),
+                  FotoRemedio(caminho: r.fotoPath),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,

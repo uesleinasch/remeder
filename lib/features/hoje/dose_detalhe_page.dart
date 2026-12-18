@@ -73,14 +73,20 @@ class DoseDetalhePage extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               spacing: 12,
                               children: [
-                                const FotoRemedio(tamanho: 96),
+                                FotoRemedio(
+                                  tamanho: 96,
+                                  caminho: d.remedio.fotoPath,
+                                ),
                                 textos,
                               ],
                             )
                           : Row(
                               spacing: 12,
                               children: [
-                                const FotoRemedio(tamanho: 96),
+                                FotoRemedio(
+                                  tamanho: 96,
+                                  caminho: d.remedio.fotoPath,
+                                ),
                                 Expanded(child: textos),
                               ],
                             ),
