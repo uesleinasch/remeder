@@ -125,6 +125,37 @@ extension Separados on List<Widget> {
   ];
 }
 
+bool textoGrande(BuildContext context) =>
+    MediaQuery.textScalerOf(context).scale(10) > 13;
+
+class LinhaAdaptavel extends StatelessWidget {
+  const LinhaAdaptavel({
+    super.key,
+    required this.inicio,
+    required this.meio,
+    this.fim,
+  });
+  final Widget inicio;
+  final Widget meio;
+  final Widget? fim;
+
+  @override
+  Widget build(BuildContext context) {
+    final linha = [inicio, Expanded(child: meio)];
+    if (!textoGrande(context)) {
+      return Row(spacing: 12, children: [...linha, ?fim]);
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 8,
+      children: [
+        Row(spacing: 12, children: linha),
+        ?fim,
+      ],
+    );
+  }
+}
+
 extension Campo on Widget {
   Widget get campo =>
       Padding(padding: const EdgeInsets.only(top: 8), child: this);
@@ -169,36 +200,45 @@ void avisarComDesfazer(
 ) {
   final msg = ScaffoldMessenger.of(context);
   final tema = Theme.of(context);
+  final rotulo = Padding(
+    padding: const EdgeInsets.fromLTRB(0, 14, 16, 14),
+    child: Text(texto),
+  );
+  final botao = TextButton(
+    style: TextButton.styleFrom(
+      foregroundColor: tema.colorScheme.inversePrimary,
+      textStyle: tema.textTheme.titleSmall?.copyWith(
+        fontWeight: FontWeight.w700,
+      ),
+      minimumSize: const Size(48, 48),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+    ),
+    onPressed: () {
+      msg.hideCurrentSnackBar(reason: SnackBarClosedReason.action);
+      desfazer();
+    },
+    child: const Text('Desfazer'),
+  );
   msg.hideCurrentSnackBar();
   msg.showSnackBar(
     SnackBar(
       duration: const Duration(seconds: 10),
       padding: const EdgeInsets.only(left: 16),
-      content: Row(
-        children: [
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              child: Text(texto),
+      content: textoGrande(context)
+          ? Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Align(alignment: Alignment.centerLeft, child: rotulo),
+                botao,
+              ],
+            )
+          : Row(
+              children: [
+                Expanded(child: rotulo),
+                botao,
+              ],
             ),
-          ),
-          TextButton(
-            style: TextButton.styleFrom(
-              foregroundColor: tema.colorScheme.inversePrimary,
-              textStyle: tema.textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-              minimumSize: const Size(48, 48),
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-            ),
-            onPressed: () {
-              msg.hideCurrentSnackBar(reason: SnackBarClosedReason.action);
-              desfazer();
-            },
-            child: const Text('Desfazer'),
-          ),
-        ],
-      ),
     ),
   );
 }

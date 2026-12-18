@@ -96,6 +96,16 @@ Future<void> _ir(WidgetTester t, String texto) async {
 
 Finder _txt(String s) => find.text(s).last;
 
+Iterable<String> _palavrasPartidas(WidgetTester t) sync* {
+  for (final e in find.byType(RichText).hitTestable().evaluate()) {
+    final p = e.renderObject! as RenderParagraph;
+    if (p.hasSize &&
+        p.size.width + 0.5 < p.getMinIntrinsicWidth(double.infinity)) {
+      yield p.text.toPlainText();
+    }
+  }
+}
+
 typedef _Caminho = Future<void> Function(WidgetTester t);
 
 Future<void> _t3(WidgetTester t) => _ir(t, 'Remédios');
@@ -541,10 +551,7 @@ void main() {
         expect(r(t, c).width, 328);
       }
       expect(find.text('17/12/2026'), findsOneWidget);
-      expect(
-        r(t, campos.at(0)).top,
-        r(t, remedio).bottom + 20,
-      );
+      expect(r(t, campos.at(0)).top, r(t, remedio).bottom + 20);
       expect(r(t, campos.at(1)).top, r(t, campos.at(0)).bottom + 20);
       expect(r(t, campos.at(2)).top, r(t, campos.at(1)).bottom + 20);
       rodape(t, find.widgetWithText(FilledButton, 'Salvar compra'), 64);
@@ -591,12 +598,18 @@ void main() {
       testWidgets(tela, (t) async {
         final db = await ir(t, tela, escala: 2);
         expect(t.takeException(), isNull);
-        final rolagem = find.byType(Scrollable);
-        if (rolagem.evaluate().isNotEmpty) {
-          await t.drag(rolagem.first, const Offset(0, -5000));
+        final partidas = {..._palavrasPartidas(t)};
+        final rolagem = find.byType(Scrollable).hitTestable();
+        for (var i = 0; i < 20 && rolagem.evaluate().isNotEmpty; i++) {
+          final pos = t.state<ScrollableState>(rolagem.first).position;
+          final antes = pos.pixels;
+          await t.drag(rolagem.first, const Offset(0, -300));
           await t.pump();
+          partidas.addAll(_palavrasPartidas(t));
+          if (pos.pixels == antes) break;
         }
         expect(t.takeException(), isNull, reason: 'fim da lista');
+        expect(partidas, isEmpty, reason: 'palavra partida no meio');
         for (final e in find.byType(FloatingActionButton).evaluate()) {
           final fab = t.getRect(find.byWidget(e.widget));
           expect(fab.left, greaterThanOrEqualTo(16), reason: 'FAB cabe');

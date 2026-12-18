@@ -157,93 +157,99 @@ class _HorariosPageState extends State<HorariosPage> {
     );
   }
 
-  Widget _card(_Item i, ThemeData tema, TextStyle? sm) => Card(
-    child: Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 12,
-        children: [
-          Row(
-            spacing: 12,
-            children: [
-              Expanded(
-                child: InkWell(
-                  onTap: () async {
-                    final m = await _hora(i.minuto);
-                    if (m != null) setState(() => i.minuto = m);
-                  },
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      minHeight: kMinInteractiveDimension,
-                    ),
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        horaTexto(i.minuto),
-                        style: tema.textTheme.headlineMedium,
+  Widget _card(_Item i, ThemeData tema, TextStyle? sm) {
+    final grande = textoGrande(context);
+    final dias = Text(diasTexto(i.mascara), style: sm);
+    final unidades = Text('Unidades por dose', style: tema.textTheme.bodyLarge);
+    final contador = [
+      IconButton(
+        tooltip: 'Menos',
+        icon: const Icon(Icons.remove_circle_outline),
+        onPressed: i.unidades > 1 ? () => setState(() => i.unidades--) : null,
+      ),
+      Text('${i.unidades}', style: tema.textTheme.headlineSmall),
+      IconButton(
+        tooltip: 'Mais',
+        icon: const Icon(Icons.add_circle_outline),
+        onPressed: () => setState(() => i.unidades++),
+      ),
+    ];
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 12,
+          children: [
+            Row(
+              spacing: 12,
+              children: [
+                Expanded(
+                  child: InkWell(
+                    onTap: () async {
+                      final m = await _hora(i.minuto);
+                      if (m != null) setState(() => i.minuto = m);
+                    },
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        minHeight: kMinInteractiveDimension,
+                      ),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          horaTexto(i.minuto),
+                          style: tema.textTheme.headlineMedium,
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-              Flexible(child: Text(diasTexto(i.mascara), style: sm)),
-              IconButton(
-                tooltip: 'Apagar horário',
-                icon: const Icon(Icons.delete_outline),
-                onPressed: () => _remover(i),
-              ),
-            ],
-          ),
-          Row(
-            spacing: 12,
-            children: [
-              Expanded(
-                child: Text(
-                  'Unidades por dose',
-                  style: tema.textTheme.bodyLarge,
+                if (!grande) Flexible(child: dias),
+                IconButton(
+                  tooltip: 'Apagar horário',
+                  icon: const Icon(Icons.delete_outline),
+                  onPressed: () => _remover(i),
                 ),
-              ),
-              IconButton(
-                tooltip: 'Menos',
-                icon: const Icon(Icons.remove_circle_outline),
-                onPressed: i.unidades > 1
-                    ? () => setState(() => i.unidades--)
-                    : null,
-              ),
-              Text('${i.unidades}', style: tema.textTheme.headlineSmall),
-              IconButton(
-                tooltip: 'Mais',
-                icon: const Icon(Icons.add_circle_outline),
-                onPressed: () => setState(() => i.unidades++),
-              ),
-            ],
-          ),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (var d = 0; d < 7; d++)
-                FilterChip(
-                  label: Text(diasCurtos[d]),
-                  selected: i.mascara & (1 << d) != 0,
-                  onSelected: (v) => setState(
-                    () => i.mascara = v
-                        ? i.mascara | (1 << d)
-                        : i.mascara & ~(1 << d),
-                  ),
-                ),
-            ],
-          ),
-          if (i.mascara == 0)
-            Text(
-              'Escolha pelo menos um dia',
-              style: tema.textTheme.bodyMedium?.copyWith(
-                color: tema.colorScheme.error,
-              ),
+              ],
             ),
-        ],
+            if (grande) dias,
+            if (grande) ...[
+              unidades,
+              Row(spacing: 12, children: contador),
+            ] else
+              Row(
+                spacing: 12,
+                children: [
+                  Expanded(child: unidades),
+                  ...contador,
+                ],
+              ),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (var d = 0; d < 7; d++)
+                  FilterChip(
+                    label: Text(diasCurtos[d]),
+                    selected: i.mascara & (1 << d) != 0,
+                    onSelected: (v) => setState(
+                      () => i.mascara = v
+                          ? i.mascara | (1 << d)
+                          : i.mascara & ~(1 << d),
+                    ),
+                  ),
+              ],
+            ),
+            if (i.mascara == 0)
+              Text(
+                'Escolha pelo menos um dia',
+                style: tema.textTheme.bodyMedium?.copyWith(
+                  color: tema.colorScheme.error,
+                ),
+              ),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }

@@ -70,14 +70,23 @@ String formaSingular(String? forma) {
 
 String formaPlural(String? forma) => _flexionar(formaSingular(forma), _plural);
 
-const _preposicoes = {'de', 'da', 'do', 'das', 'dos', 'com', 'para', 'em', 'sem'};
+const _preposicoes = {
+  'de',
+  'da',
+  'do',
+  'das',
+  'dos',
+  'com',
+  'para',
+  'em',
+  'sem',
+};
 
 String _flexionar(String forma, String Function(String) f) {
   final palavras = forma.split(' ');
   final ate = palavras.indexWhere(_preposicoes.contains);
   return [
-    for (final (i, p) in palavras.indexed)
-      ate == -1 || i < ate ? f(p) : p,
+    for (final (i, p) in palavras.indexed) ate == -1 || i < ate ? f(p) : p,
   ].join(' ');
 }
 
