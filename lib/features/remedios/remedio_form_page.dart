@@ -39,6 +39,7 @@ class _RemedioFormPageState extends State<RemedioFormPage> {
   late double _dose = _r?.doseSeNecessario ?? 1;
   late int? _intervalo = _r?.intervaloMinHoras;
   late int? _maximo = _r?.maxPorDia;
+  double _estoque = 0;
   bool _tipoTravado = false;
 
   @override
@@ -69,6 +70,7 @@ class _RemedioFormPageState extends State<RemedioFormPage> {
         _unidade = t.unidadesDosagem.first;
       }
       _dose = (_dose / _passo).round().clamp(1, 1000) * _passo;
+      _estoque = (_estoque / _passo).floor() * _passo;
     });
   }
 
@@ -93,6 +95,7 @@ class _RemedioFormPageState extends State<RemedioFormPage> {
     final r = _r;
     if (r == null) {
       final novo = await banco.into(banco.remedios).insertReturning(c);
+      if (_estoque > 0) await banco.ajustarEstoque(novo.id, 0, _estoque);
       if (mounted) {
         Navigator.of(context).pushReplacement(
           MaterialPageRoute<void>(builder: (_) => HorariosPage(remedio: novo)),
@@ -184,7 +187,10 @@ class _RemedioFormPageState extends State<RemedioFormPage> {
               LinhaChave(
                 texto: 'Pode partir o comprimido?',
                 valor: _podePartir,
-                onChanged: (v) => setState(() => _podePartir = v),
+                onChanged: (v) => setState(() {
+                  _podePartir = v;
+                  _estoque = (_estoque / _passo).floor() * _passo;
+                }),
               ),
               const Dica(
                 'Confira na bula: revestido ou de liberação prolongada não se parte.',
@@ -203,6 +209,21 @@ class _RemedioFormPageState extends State<RemedioFormPage> {
                 ),
               ),
               const Dica('Veja na bula. Muda de remédio para remédio.'),
+            ],
+            if (r == null) ...[
+              LinhaContador(
+                rotulo: 'Tenho agora',
+                contador: Contador(
+                  valor: doseTexto(_estoque, _tipo),
+                  onMenos: _estoque > 0
+                      ? () => setState(() => _estoque -= _passo)
+                      : null,
+                  onMais: () => setState(() => _estoque += _passo),
+                ),
+              ),
+              const Dica(
+                'Conte o que tem em casa. As próximas compras somam a isso.',
+              ),
             ],
             LinhaChave(
               texto: 'Também uso quando preciso',

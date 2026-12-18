@@ -457,6 +457,42 @@ void main() {
     return d;
   }
 
+  Rect linhaDe(WidgetTester t, String texto) => r(
+    t,
+    find.ancestor(of: find.text(texto), matching: find.byType(InkWell)).first,
+  );
+
+  Rect quantosTem(WidgetTester t, double topo) {
+    final rotulo = find.text('Tenho agora');
+    final linha = r(
+      t,
+      find.ancestor(of: rotulo, matching: find.byType(LinhaContador)),
+    );
+    expect(linha.top, closeTo(topo, 0.5), reason: 'Tenho agora y');
+    expect(linha.height, 48);
+    expect(r(t, rotulo).left, 16);
+    expect(estilo(t, rotulo).fontSize, 19);
+    expect(r(t, rotulo).center.dy, closeTo(linha.center.dy, 1));
+    final contador = find.descendant(
+      of: find.ancestor(of: rotulo, matching: find.byType(LinhaContador)),
+      matching: find.byType(Contador),
+    );
+    final valor = find.descendant(of: contador, matching: find.text('0'));
+    expect(estilo(t, valor).fontSize, 26);
+    final caixa = r(
+      t,
+      find.ancestor(of: valor, matching: find.byType(ConstrainedBox)).first,
+    );
+    expect(caixa.width, 56);
+    expect(caixa.right, 344 - 48 - 12);
+    final menos = find.descendant(
+      of: contador,
+      matching: find.widgetWithIcon(IconButton, Icons.remove_circle_outline),
+    );
+    expect(t.widget<IconButton>(menos).onPressed, isNull, reason: 'mínimo 0');
+    return dica(t, 'As próximas compras somam a isso', linha.bottom + 12);
+  }
+
   void rodape(WidgetTester t, Finder f, double altura) {
     final b = r(t, f);
     _conteudoCentrado(t, f);
@@ -863,7 +899,14 @@ void main() {
       expect(find.text('mg'), findsWidgets);
       final partir = chave(t, 'Pode partir o comprimido?', unidade.bottom + 16);
       final d1 = dica(t, 'revestido ou de liberação', partir.bottom + 12);
-      final sos = chave(t, 'Também uso quando preciso', d1.bottom + 16);
+      final dq = quantosTem(t, d1.bottom + 16);
+      chave(t, 'Também uso quando preciso', dq.bottom + 16);
+      final pos = t
+          .state<ScrollableState>(find.byType(Scrollable).first)
+          .position;
+      pos.jumpTo(pos.maxScrollExtent < 300 ? pos.maxScrollExtent : 300);
+      await t.pump();
+      final sos = linhaDe(t, 'Também uso quando preciso');
       final d2 = dica(t, 'Para crise, dor', sos.bottom + 12);
       final dicaSpan =
           (t
@@ -901,7 +944,14 @@ void main() {
       expect(gotas.top, closeTo(dosagem.bottom + 16, 0.5));
       expect(find.text('20'), findsWidgets);
       final d1 = dica(t, 'Muda de remédio para remédio', gotas.bottom + 12);
-      final sos = chave(t, 'Também uso quando preciso', d1.bottom + 16);
+      final dq = quantosTem(t, d1.bottom + 16);
+      chave(t, 'Também uso quando preciso', dq.bottom + 16);
+      final pos = t
+          .state<ScrollableState>(find.byType(Scrollable).first)
+          .position;
+      pos.jumpTo(pos.maxScrollExtent < 300 ? pos.maxScrollExtent : 300);
+      await t.pump();
+      final sos = linhaDe(t, 'Também uso quando preciso');
       expect(
         find.textContaining('Para crise', findRichText: true),
         findsNothing,
@@ -922,7 +972,7 @@ void main() {
       expect(dose.center.dy, closeTo(caixa.center.dy, 1));
       final linhaDose = r(
         t,
-        find.widgetWithIcon(IconButton, Icons.add_circle_outline),
+        find.widgetWithIcon(IconButton, Icons.add_circle_outline).last,
       );
       expect(linhaDose.top, closeTo(sos.bottom + 16, 0.5));
       await t.scrollUntilVisible(
