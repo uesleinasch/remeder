@@ -9,19 +9,21 @@ Fonte da verdade da UI. Tela fora desta lista não se implementa.
 | T1 | Hoje | Hoje | 3 | Doses do dia agrupadas: Atrasadas, Agora, Depois. Botão "Tomei" por dose pendente ou atrasada; dose tomada fica na seção com selo "Tomada", sem botão. Faixa de aviso de recompra. Card de aviso quando falta permissão (→ T15). |
 | T2 | Detalhe da dose | Hoje | 3 | Remédio, foto, horário, Tomei / Adiar / Pular. |
 | T3 | Lista de remédios | Remédios | 2 | Card por remédio com estoque e dias restantes. FAB "Adicionar remédio". |
-| T4 | Detalhe do remédio | Remédios | 2,4 | Foto, estoque, previsão de fim, horários ("Mudar horários" → T6), histórico (Tomada / Pulada / Esquecida); Editar, Comprar. |
-| T5 | Novo/editar remédio | Remédios | 2,7 | Nome, dosagem, forma, foto; botão "Ler código da caixa". Na edição: "Apagar remédio" com confirmação pelo nome. |
-| T6 | Horários da dose | Remédios | 3,4 | Um card por horário: hora (toque muda), lixeira (confirma), unidades por dose com contador, dias da semana em chips; recalcula previsão ao salvar. |
-| T7 | Registrar compra | Compras | 2 | Remédio, quantidade, valor, data. Aberta de uma compra do T8, vira "Editar compra" (T7b) com "Apagar compra" (confirma: "Apagar a compra de dd/mm?", "O estoque e o gasto do mês diminuem."). |
+| T4 | Detalhe do remédio | Remédios | 2,4 | Foto, estoque com fração, previsão (acaba em N dias, uso por dia, quanto uma embalagem cobre), "Ajustar estoque" (T18), horários ("Mudar horários" → T6), histórico (Tomada / Pulada / Esquecida / Extra); Editar, Comprar. Remédio de uso quando precisa (T4b): card "Quando preciso" e "Tomar dose extra" (T17). |
+| T5 | Novo/editar remédio | Remédios | 2,7 | Nome; tipo em lista (comprimido, cápsula, sachê, líquido ml, gotas), que fixa a unidade de compra, dose e estoque; dosagem número + unidade filtrada pelo tipo; "Pode partir?" (comprimido); "Gotas por ml" (gotas, T5d); "Também uso quando preciso" com dose, intervalo mínimo e máximo por dia; foto; "Ler código da caixa". Na edição (T5b) o tipo trava se já há compra ou dose; "Apagar remédio" com confirmação. |
+| T6 | Horários da dose | Remédios | 3,4 | Um card por horário: hora (toque muda), lixeira (confirma), dose (rótulo "Dose") com contador no passo do tipo (¼ em comprimido que parte, 0,5 ml, inteiro no resto) e chips rápidos, dias da semana em chips; recalcula previsão ao salvar. |
+| T7 | Registrar compra | Compras | 2 | Remédio, embalagem filtrada pelo tipo (caixa, cartela, frasco, avulso), quantidade (contador só com o número; a embalagem já está escolhida acima), quanto vem por embalagem, total que entra no estoque e quantos dias cobre, valor, data. Frasco de gotas (T7c): ml por frasco × gotas por ml. Aberta de uma compra do T8, vira "Editar compra" (T7b) com "Apagar compra" (confirma: "Apagar a compra de dd/mm?", "O estoque e o gasto do mês diminuem."). |
 | T8 | Compras | Compras | 2 | Histórico e gasto do mês; toque numa compra abre T7b. |
 | T9 | Ler código da caixa | Remédios | 7 | Câmera, leitura de código de barras, preenche o cadastro. |
 | T10 | Ajustes | Ajustes | 5,6,8 | Notificações, alerta sobre outros apps, permissões (→ T15), modo viagem, backup (→ T16). |
-| T11 | Dose atrasada (overlay) | fora do app | 6 | Semáforo flutuante; toque abre T2 da dose atrasada. |
+| T11 | Dose atrasada (overlay) | fora do app | 6 | Botão flutuante com carinha e rótulo embaixo: feliz "Em dia" (verde), indiferente "Hora da dose" (laranja), triste "Dose atrasada" (vermelho); toque abre T2 da dose. |
 | T12 | Planejar viagem | Hoje | 9 | Destino opcional, ida, volta; mostra dias e margem de 2 dias. |
 | T13 | Lista da mala | Hoje | 9 | Um item por remédio com quantidade a levar; "Na mala" ou "Falta comprar" (abre T7). |
 | T14 | Conferência antes de sair | Hoje | 9 | Checklist "Peguei tudo"; lembrete repete até confirmar. |
 | T15 | Permissões | Ajustes | 5 | Notificações, alarme no horário exato, sem limite de bateria, mostrar sobre outros apps: status (ícone + texto) e "Ativar". Também no primeiro uso. |
 | T16 | Backup | Ajustes | 8 | Data do último backup, "Fazer backup agora", "Restaurar backup" com confirmação. |
+| T17 | Dose extra (folha) | Remédios / Hoje | 3 | Quantidade no passo do tipo, hora (agora, editável), motivo opcional; mostra "Hoje: X de N · última às hh:mm". Fora do intervalo ou acima do máximo: aviso T17b com "Cancelar" e "Registrar". |
+| T18 | Ajustar estoque (diálogo) | Remédios | 4 | "Quantos … você tem?" com contador; mostra quanto o app calculava; grava a diferença. |
 | N1 | Notificação da dose | fora do app | 5 | Notificação do Android: remédio, dose, horário; ações "Tomei" e "Adiar 15 min"; toque abre T2. |
 
 ## Fluxos
@@ -32,6 +34,8 @@ Fonte da verdade da UI. Tela fora desta lista não se implementa.
 4. **Mudar dosagem:** T4 (card Horários, "Mudar horários") → T6 → salvar → previsão de recompra recalculada.
 5. **Viagem:** card "Viajando?" em T1 (ou Ajustes, T10) → T12 → T13 → T14; item sem estoque → T7.
 6. **Dose atrasada:** overlay T11 → T2.
+6b. **Dose extra:** T4b ou T1 ("Tomar dose extra") → T17 → registrar (T17b se fora do intervalo ou acima do máximo) → aparece em T1 com selo "Extra" (T1e) e no histórico do T4.
+6c. **Ajustar estoque:** T4 → "Ajustar estoque" → T18 → salvar.
 7. **Apagar remédio:** T4 → Editar (T5) → "Apagar remédio" → confirmação com o nome ("Apagar Losartana?").
 8. **Permissões:** T10 → T15 (ou card de aviso em T1 → T15) → "Ativar" abre o ajuste do sistema.
 9. **Backup:** T10 → T16 → fazer backup, ou restaurar com confirmação.
@@ -54,6 +58,6 @@ flowchart LR
 
 ## Mockup
 
-Artefato Claude "Remeder — Mockup": https://claude.ai/artifact/JXz5xka8ejKDdWjuw9YwVv, com cópia local em `docs/mockup/` (um quadro por tela, mais quadros de estado com sufixo de letra: `T1b` snackbar Desfazer, `T1c` vazio, `T1d` aviso de permissão, `T3b` estoque zerado, `T5b` editar, `T5c` confirmação de apagar, `T7b` editar compra, `T8b` vazio, `T9b` código não encontrado, `T9c` câmera negada, `T16b` confirmação de restaurar). Conferência por tela: skill `.claude/skills/conferir-mockup`.
+Artefato Claude "Remeder — Mockup": https://claude.ai/artifact/JXz5xka8ejKDdWjuw9YwVv, com cópia local em `docs/mockup/` (um quadro por tela, mais quadros de estado com sufixo de letra: `T1b` snackbar Desfazer, `T1c` vazio, `T1d` aviso de permissão, `T3b` estoque zerado, `T5b` editar, `T5c` confirmação de apagar, `T7b` editar compra, `T7c` compra em frasco, `T5d` remédio em gotas e de uso quando precisa, `T4b` detalhe de remédio de uso quando precisa, `T17b` aviso de intervalo, `T1e` Hoje com dose extra, `T8b` vazio, `T9b` código não encontrado, `T9c` câmera negada, `T16b` confirmação de restaurar). Conferência por tela: skill `.claude/skills/conferir-mockup`.
 
 Não se implementa nem se altera tela sem quadro.
