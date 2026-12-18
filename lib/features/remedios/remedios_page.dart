@@ -33,9 +33,9 @@ class RemediosPage extends StatelessWidget {
                 );
               }
               return ListView.separated(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
                 itemCount: lista.length + 1,
-                separatorBuilder: (_, _) => const SizedBox(height: 12),
+                separatorBuilder: (_, _) => const SizedBox(height: 24),
                 itemBuilder: (context, i) => i < lista.length
                     ? _CardRemedio(item: lista[i])
                     : Align(
@@ -97,7 +97,7 @@ class _CardRemedio extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 12,
+            spacing: 16,
             children: [
               Row(
                 spacing: 12,

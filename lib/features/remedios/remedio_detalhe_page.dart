@@ -38,7 +38,7 @@ class RemedioDetalhePage extends StatelessWidget {
         return Scaffold(
           appBar: AppBar(title: Text(r.nome)),
           body: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
             children: [
               _Cartao(
                 children: [
@@ -70,7 +70,7 @@ class RemedioDetalhePage extends StatelessWidget {
                   if (item.estoque <= 0) const SeloAcabou(),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 24),
               StreamBuilder<List<Horario>>(
                 stream:
                     (banco.select(banco.horarios)
@@ -108,7 +108,7 @@ class RemedioDetalhePage extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 24),
               StreamBuilder<List<(Dose, Horario)>>(
                 stream: banco.watchHistorico(r.id),
                 builder: (context, hs) {
@@ -163,7 +163,7 @@ class _Cartao extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 12,
+        spacing: 16,
         children: children,
       ),
     ),

@@ -76,8 +76,10 @@ class _CompraFormPageState extends State<CompraFormPage> {
 
   Future<void> _apagar(Compra compra) async {
     final banco = BancoScope.of(context);
-    final ok = await confirmarApagar(
+    final ok = await dialogoPadrao(
       context,
+      acao: 'Apagar',
+      perigo: true,
       titulo: 'Apagar a compra de ${dataBr(compra.data).substring(0, 5)}?',
       texto: 'O estoque e o gasto do mês diminuem.',
     );
@@ -108,59 +110,86 @@ class _CompraFormPageState extends State<CompraFormPage> {
                 .firstOrNull
                 ?.forma;
             return ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
               children: [
-                DropdownButtonFormField<int>(
-                  initialValue: _remedioId,
-                  isExpanded: true,
-                  itemHeight: null,
-                  selectedItemBuilder: (_) => [
-                    for (final r in remedios)
-                      Text(
-                        r.nome,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                CampoRotulado(
+                  rotulo: 'Remédio',
+                  child: DropdownButtonFormField<int>(
+                    initialValue: _remedioId,
+                    isExpanded: true,
+                    itemHeight: null,
+                    selectedItemBuilder: (_) => [
+                      for (final r in remedios)
+                        Text(
+                          r.nome,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                    ],
+                    style: Theme.of(context).textTheme.bodyLarge,
+                    // O dropdown mede no mínimo 24 por dentro: 15,125 em cima e embaixo põe o texto a 16
+                    // da borda e fecha os 54,25 do quadro. A seta de 28 vai a 14 do topo e a 10 da direita
+                    // (o InputDecorator não deixa menos de 12 de padding no fim).
+                    icon: SizedBox(
+                      width: 28,
+                      height: 24,
+                      child: OverflowBox(
+                        maxHeight: 28,
+                        alignment: Alignment.topCenter,
+                        child: Transform.translate(
+                          offset: const Offset(2, -1.125),
+                          child: const Icon(Icons.arrow_drop_down, size: 28),
+                        ),
                       ),
-                  ],
-                  style: Theme.of(context).textTheme.bodyLarge,
-                  decoration: const InputDecoration(labelText: 'Remédio'),
-                  items: [
-                    for (final r in remedios)
-                      DropdownMenuItem(value: r.id, child: Text(r.nome)),
-                  ],
-                  onChanged: (v) => setState(() => _remedioId = v),
-                  validator: (v) => v == null ? 'Escolha o remédio' : null,
-                ).campo,
-                TextFormField(
-                  controller: _qtd,
-                  keyboardType: TextInputType.number,
-                  decoration: InputDecoration(
-                    labelText: 'Quantidade (${formaPlural(forma)})',
+                    ),
+                    decoration: const InputDecoration(
+                      contentPadding: EdgeInsets.fromLTRB(
+                        10,
+                        15.125,
+                        10,
+                        15.125,
+                      ),
+                    ),
+                    items: [
+                      for (final r in remedios)
+                        DropdownMenuItem(value: r.id, child: Text(r.nome)),
+                    ],
+                    onChanged: (v) => setState(() => _remedioId = v),
+                    validator: (v) => v == null ? 'Escolha o remédio' : null,
                   ),
-                  validator: (v) => (int.tryParse(v?.trim() ?? '') ?? 0) > 0
-                      ? null
-                      : 'Digite a quantidade',
-                ).campo,
-                TextFormField(
-                  controller: _valor,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
+                ),
+                CampoRotulado(
+                  rotulo: 'Quantidade (${formaPlural(forma)})',
+                  child: TextFormField(
+                    controller: _qtd,
+                    keyboardType: TextInputType.number,
+                    validator: (v) => (int.tryParse(v?.trim() ?? '') ?? 0) > 0
+                        ? null
+                        : 'Digite a quantidade',
                   ),
-                  decoration: const InputDecoration(
-                    labelText: 'Valor pago',
-                    prefixText: r'R$ ',
+                ),
+                CampoRotulado(
+                  rotulo: 'Valor pago',
+                  child: TextFormField(
+                    controller: _valor,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    decoration: const InputDecoration(prefixText: r'R$ '),
+                    validator: (v) =>
+                        (v?.trim() ?? '').isNotEmpty && centavosDe(v!) == null
+                        ? 'Valor inválido'
+                        : null,
                   ),
-                  validator: (v) =>
-                      (v?.trim() ?? '').isNotEmpty && centavosDe(v!) == null
-                      ? 'Valor inválido'
-                      : null,
-                ).campo,
-                TextFormField(
-                  controller: _dataTexto,
-                  readOnly: true,
-                  decoration: const InputDecoration(labelText: 'Data'),
-                  onTap: _escolherData,
-                ).campo,
+                ),
+                CampoRotulado(
+                  rotulo: 'Data',
+                  child: TextFormField(
+                    controller: _dataTexto,
+                    readOnly: true,
+                    onTap: _escolherData,
+                  ),
+                ),
                 if (widget.compra case final compra?)
                   TextButton.icon(
                     style: TextButton.styleFrom(
@@ -170,7 +199,7 @@ class _CompraFormPageState extends State<CompraFormPage> {
                     label: const Text('Apagar compra'),
                     onPressed: () => _apagar(compra),
                   ),
-              ].separados(),
+              ].separados(16),
             );
           },
         ),

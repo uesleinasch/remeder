@@ -65,35 +65,40 @@ class _HojePageState extends State<HojePage> {
             builder: (context, snap) {
               final lista = snap.data ?? const <DoseDoDia>[];
               if (snap.hasData && lista.isEmpty) return const _HojeVazio();
-              final itens = <Widget>[
-                for (final secao in SecaoDose.values)
-                  if (lista.any((d) => d.secao(agora) == secao)) ...[
-                    Text(
-                      _rotulos[secao]!,
-                      style: tema.textTheme.titleMedium?.copyWith(
-                        color: tema.colorScheme.onSurfaceVariant,
-                      ),
+              final itens = <Widget>[];
+              for (final secao in SecaoDose.values) {
+                final doses = lista.where((d) => d.secao(agora) == secao);
+                if (doses.isEmpty) continue;
+                if (itens.isNotEmpty) itens.add(const SizedBox(height: 32));
+                itens.add(
+                  Text(
+                    _rotulos[secao]!,
+                    style: tema.textTheme.titleMedium?.copyWith(
+                      color: tema.colorScheme.onSurfaceVariant,
                     ),
-                    for (final d in lista.where((d) => d.secao(agora) == secao))
-                      DoseCard(
-                        dose: d,
-                        agora: agora,
-                        onAbrir: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => DoseDetalhePage(
-                              horarioId: d.horario.id,
-                              previstaPara: d.previstaPara,
-                            ),
+                  ),
+                );
+                for (final d in doses) {
+                  itens.add(SizedBox(height: d == doses.first ? 8 : 24));
+                  itens.add(
+                    DoseCard(
+                      dose: d,
+                      agora: agora,
+                      onAbrir: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => DoseDetalhePage(
+                            horarioId: d.horario.id,
+                            previstaPara: d.previstaPara,
                           ),
                         ),
                       ),
-                  ],
-              ];
-              return ListView.separated(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                itemCount: itens.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 12),
-                itemBuilder: (_, i) => itens[i],
+                    ),
+                  );
+                }
+              }
+              return ListView(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                children: itens,
               );
             },
           ),

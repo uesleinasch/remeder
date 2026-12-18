@@ -60,8 +60,10 @@ class _HorariosPageState extends State<HorariosPage> {
   }
 
   Future<void> _remover(_Item i) async {
-    final ok = await confirmarApagar(
+    final ok = await dialogoPadrao(
       context,
+      acao: 'Apagar',
+      perigo: true,
       titulo: 'Apagar o horário das ${horaTexto(i.minuto)}?',
     );
     if (!ok) return;
@@ -115,7 +117,7 @@ class _HorariosPageState extends State<HorariosPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
             child: Text(
               widget.remedio.nome,
               style: tema.textTheme.titleSmall?.copyWith(
@@ -126,7 +128,7 @@ class _HorariosPageState extends State<HorariosPage> {
           if (itens != null)
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
                 children: [
                   for (final i in itens) _card(i, tema, sm),
                   OutlinedButton.icon(
@@ -138,7 +140,7 @@ class _HorariosPageState extends State<HorariosPage> {
                     'Ao salvar, a data de recompra é recalculada.',
                     style: sm,
                   ),
-                ].separados(),
+                ].separados(24),
               ),
             ),
         ],
@@ -166,7 +168,14 @@ class _HorariosPageState extends State<HorariosPage> {
         icon: const Icon(Icons.remove_circle_outline),
         onPressed: i.unidades > 1 ? () => setState(() => i.unidades--) : null,
       ),
-      Text('${i.unidades}', style: tema.textTheme.headlineSmall),
+      ConstrainedBox(
+        constraints: const BoxConstraints(minWidth: 56),
+        child: Text(
+          '${i.unidades}',
+          textAlign: TextAlign.center,
+          style: tema.textTheme.headlineSmall,
+        ),
+      ),
       IconButton(
         tooltip: 'Mais',
         icon: const Icon(Icons.add_circle_outline),
@@ -178,7 +187,7 @@ class _HorariosPageState extends State<HorariosPage> {
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 12,
+          spacing: 16,
           children: [
             Row(
               spacing: 12,
@@ -222,7 +231,8 @@ class _HorariosPageState extends State<HorariosPage> {
                 ],
               ),
             Wrap(
-              spacing: 8,
+              spacing: 12,
+              runSpacing: 4,
               children: [
                 for (var d = 0; d < 7; d++)
                   _ChipDia(
@@ -265,7 +275,7 @@ class _ChipDia extends StatelessWidget {
     final c = Theme.of(context).colorScheme;
     return FilterChip(
       label: ConstrainedBox(
-        constraints: const BoxConstraints(minWidth: 24),
+        constraints: const BoxConstraints(minWidth: 20),
         child: Text(texto, textAlign: TextAlign.center),
       ),
       labelStyle: Theme.of(context).textTheme.titleSmall?.copyWith(
@@ -280,7 +290,7 @@ class _ChipDia extends StatelessWidget {
       side: marcado ? BorderSide.none : BorderSide(color: c.outline, width: 2),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       padding: EdgeInsets.zero,
-      labelPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      labelPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
     );
   }
 }

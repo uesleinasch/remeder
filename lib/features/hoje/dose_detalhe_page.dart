@@ -56,14 +56,14 @@ class DoseDetalhePage extends StatelessWidget {
         return Scaffold(
           appBar: appBar,
           body: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
             children: [
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: 12,
+                    spacing: 16,
                     children: [
                       textoGrande(context)
                           ? Column(

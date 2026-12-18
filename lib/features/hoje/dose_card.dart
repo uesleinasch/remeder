@@ -113,7 +113,7 @@ class DoseCard extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 12,
+            spacing: 16,
             children: [
               LinhaAdaptavel(
                 inicio: const FotoRemedio(),
