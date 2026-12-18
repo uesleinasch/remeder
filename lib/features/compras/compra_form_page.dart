@@ -112,6 +112,16 @@ class _CompraFormPageState extends State<CompraFormPage> {
               children: [
                 DropdownButtonFormField<int>(
                   initialValue: _remedioId,
+                  isExpanded: true,
+                  itemHeight: null,
+                  selectedItemBuilder: (_) => [
+                    for (final r in remedios)
+                      Text(
+                        r.nome,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                  ],
                   style: Theme.of(context).textTheme.bodyLarge,
                   decoration: const InputDecoration(labelText: 'Remédio'),
                   items: [
