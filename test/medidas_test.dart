@@ -1309,6 +1309,25 @@ void main() {
       );
       final bordaRemedio = r(t, remedio);
       expect(seta, Rect.fromLTWH(306, bordaRemedio.top + 14, 28, 28));
+      await t.tap(remedio);
+      await t.pumpAndSettle();
+      final menu = r(
+        t,
+        find
+            .ancestor(
+              of: find.text('Metformina').last,
+              matching: find.byType(Material),
+            )
+            .last,
+      );
+      expect(
+        menu.left,
+        greaterThanOrEqualTo(16),
+        reason: 'menu longe da borda',
+      );
+      expect(menu.right, lessThanOrEqualTo(344), reason: 'menu longe da borda');
+      await t.tap(find.text('Losartana').last);
+      await t.pumpAndSettle();
       final escolhido = find.descendant(
         of: remedio,
         matching: find.text('Losartana'),
