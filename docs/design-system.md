@@ -31,7 +31,7 @@ Ordem das fontes da verdade: CSS do quadro (`docs/mockup/T<n>-*.dc.html`) > `doc
 
 ## Acessibilidade
 
-1. Contraste: texto pelo menos 4,5:1 (AA); indicador da aba ativa não depende só da cor (ícone cheio + rótulo em negrito).
+1. Contraste: texto pelo menos 4,5:1 (AA); indicador da aba ativa não depende só da cor (destaque em volta de ícone e rótulo, ícone cheio e rótulo em negrito).
 2. Texto grande no próprio tema (medidas do mockup).
 3. Botões principais de 64dp.
 4. Rótulos de texto sempre visíveis na `NavigationBar` (`alwaysShow`).

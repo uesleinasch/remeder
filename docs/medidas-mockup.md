@@ -22,7 +22,7 @@ primary 0B6E4F, onPrimary FFFFFF, primaryContainer B2F0CF, onPrimaryContainer 00
 - Snackbar: 17, ação em `inversePrimary`.
 
 ## Layout (dp)
-- AppBar: 64, padding 0 4, botão de voltar 48x48. Nas abas, só o título "Remeder" (sem menu). Barra de navegação: 80, pílula 64x32 raio 16, item com 4 entre ícone e rótulo; aba ativa com pílula `primaryContainer`, ícone preenchido (Material Symbols `FILL` 1) e rótulo 700; inativas com ícone vazado e rótulo 500.
+- AppBar: 64, padding 0 4, botão de voltar 48x48. Nas abas, só o título "Remeder" (sem menu). Barra de navegação: 80; item 80 de largura com 4 entre ícone e rótulo. Aba ativa: um destaque `primaryContainer` de raio 16 envolve ícone e rótulo (padding 6 em cima, 8 embaixo), com ícone preenchido (Material Symbols `FILL` 1), rótulo 700 e cor `onPrimaryContainer`; inativas com ícone vazado e rótulo 500, sem fundo. Não usa o `NavigationBar` padrão, cujo indicador só cobre o ícone.
 - Margem lateral das telas: 16. Topo da lista, abaixo do título: 8. Espaço entre cards e blocos do corpo: 24.
 - **Sistema de espaçamento** (grade de 8; o que é ligado fica mais perto do que o que é separado; espaço de dentro nunca maior que o de fora; mais folga entre controles para idosos):
   - 4: ícone e texto num selo ou chip.
