@@ -6,7 +6,7 @@ class FotoRemedio extends StatelessWidget {
   const FotoRemedio({
     super.key,
     this.tamanho = 64,
-    this.icone = Icons.medication,
+    this.icone = Icons.medication_outlined,
   });
   final double tamanho;
   final IconData icone;

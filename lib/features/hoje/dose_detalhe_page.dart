@@ -33,7 +33,7 @@ class DoseDetalhePage extends StatelessWidget {
           return Scaffold(
             appBar: appBar,
             body: const EstadoVazio(
-              icone: Icons.event_busy,
+              icone: Icons.event_busy_outlined,
               frase: 'Esta dose não está mais na lista',
               detalhe: 'O horário foi mudado ou apagado.',
             ),
@@ -84,7 +84,7 @@ class DoseDetalhePage extends StatelessWidget {
                       Row(
                         spacing: 12,
                         children: [
-                          const Icon(Icons.schedule),
+                          const Icon(Icons.schedule_outlined),
                           Expanded(
                             child: Text(
                               quandoTexto(d.previstaPara, agora),

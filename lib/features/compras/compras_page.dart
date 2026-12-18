@@ -40,7 +40,7 @@ class ComprasPage extends StatelessWidget {
               Expanded(
                 child: vazio
                     ? EstadoVazio(
-                        icone: Icons.receipt_long,
+                        icone: Icons.receipt_long_outlined,
                         frase: 'Nenhuma compra registrada',
                         detalhe: 'Registre cada compra para o estoque e a data de recompra ficarem certos.',
                         botao: 'Registrar compra',

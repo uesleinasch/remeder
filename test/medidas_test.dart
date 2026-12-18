@@ -283,7 +283,11 @@ void main() {
         find.text('Adicione um remédio para ver as doses do dia aqui.'),
         findsOneWidget,
       );
-      expect(t.getSize(find.byIcon(Icons.medication)), const Size(72, 72));
+      final vazio = find.descendant(
+        of: find.byType(EstadoVazio),
+        matching: find.byIcon(Icons.medication_outlined),
+      );
+      expect(t.getSize(vazio), const Size(72, 72));
       rodapeVazio(t, 'Adicionar remédio');
       await fechar(t, db);
     });
@@ -307,7 +311,7 @@ void main() {
         estilo(t, find.text('50 mg · 1 comprimido')).color,
         _cor.onSurfaceVariant,
       );
-      final relogioIcone = r(t, find.byIcon(Icons.schedule));
+      final relogioIcone = r(t, find.byIcon(Icons.schedule_outlined));
       expect(relogioIcone, Rect.fromLTWH(32, foto.bottom + 12, 28, 28));
       final hora = find.text('Hoje, 08:00');
       expect(r(t, hora).left, relogioIcone.right + 12);
@@ -381,7 +385,7 @@ void main() {
       expect(c2.top, c1.bottom + 12);
       expect(estilo(t, find.text('Horários')).fontSize, 19);
       expect(find.text('08:00 · todos os dias'), findsOneWidget);
-      expect(t.getSize(find.byIcon(Icons.schedule).first), const Size(28, 28));
+      expect(t.getSize(find.byIcon(Icons.schedule_outlined).first), const Size(28, 28));
       expect(r(t, find.text('1 un.').first).right, c2.right - 16);
       final mudar = r(t, find.widgetWithText(OutlinedButton, 'Mudar horários'));
       expect(mudar, Rect.fromLTWH(32, mudar.top, 296, 48));
@@ -586,7 +590,11 @@ void main() {
     testWidgets('T8b vazio', (t) async {
       final db = await ir(t, 'T8b');
       expect(find.text('Nenhuma compra registrada'), findsOneWidget);
-      expect(t.getSize(find.byIcon(Icons.receipt_long)), const Size(72, 72));
+      final vazio = find.descendant(
+        of: find.byType(EstadoVazio),
+        matching: find.byIcon(Icons.receipt_long_outlined),
+      );
+      expect(t.getSize(vazio), const Size(72, 72));
       expect(find.byType(FloatingActionButton), findsNothing);
       rodapeVazio(t, 'Registrar compra');
       await fechar(t, db);

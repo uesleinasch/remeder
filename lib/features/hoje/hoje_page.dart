@@ -107,13 +107,13 @@ class _HojeVazio extends StatelessWidget {
         if (!snap.hasData) return const SizedBox.shrink();
         if (snap.data!.isNotEmpty) {
           return const EstadoVazio(
-            icone: Icons.event_available,
+            icone: Icons.event_available_outlined,
             frase: 'Nenhuma dose hoje',
             detalhe: 'Cadastre horários na aba Remédios.',
           );
         }
         return EstadoVazio(
-          icone: Icons.medication,
+          icone: Icons.medication_outlined,
           frase: 'Nenhum remédio ainda',
           detalhe: 'Adicione um remédio para ver as doses do dia aqui.',
           botao: 'Adicionar remédio',
