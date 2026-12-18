@@ -161,6 +161,12 @@ void doseTests() {
     await assentar(t);
     expect(find.text('08:00'), findsOneWidget);
     await t.tap(find.byTooltip('Mais'));
+    await t.scrollUntilVisible(
+      find.text('Ao salvar, a data de recompra é recalculada.'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await t.pump();
     await t.tap(find.text('sáb'));
     await t.tap(find.text('dom'));
     await t.pump();

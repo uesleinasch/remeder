@@ -63,6 +63,20 @@ enum Tipo {
     liquido => 0.5,
     _ => 1,
   };
+
+  List<double> dosesRapidas({required bool podePartir}) => switch (this) {
+    comprimido when podePartir => const [0.25, 0.5, 1, 2],
+    liquido => const [2.5, 5, 10],
+    gotas => const [10, 20, 30],
+    _ => const [1, 2, 3],
+  };
+
+  String descricao({required bool podePartir}) => switch (this) {
+    comprimido when podePartir => 'comprimido que pode partir',
+    liquido => 'líquido (ml)',
+    gotas => plural,
+    _ => singular,
+  };
 }
 
 enum Embalagem {

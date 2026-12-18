@@ -273,7 +273,7 @@ class _InfoEstoque extends StatelessWidget {
             : frasco ??
                   (consumo > 0
                       ? 'Cobre ${(total / consumo).floor()} dias '
-                            '(${numeroTexto(consumo)} por dia)'
+                            '(${doseTexto(consumo, remedio.tipoRemedio)} por dia)'
                       : null);
         return Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),

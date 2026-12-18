@@ -20,7 +20,8 @@ void main() {
     expect(quantidadeTexto(1.75, Tipo.comprimido), '1 ¾ comprimidos');
     expect(quantidadeTexto(0, Tipo.capsula), '0 cápsulas');
     expect(quantidadeTexto(30, Tipo.sache), '30 sachês');
-    expect(quantidadeTexto(2.5, Tipo.liquido), '2 ½ ml');
+    expect(quantidadeTexto(2.5, Tipo.liquido), '2,5 ml');
+    expect(quantidadeTexto(0.5, Tipo.liquido), '0,5 ml');
     expect(quantidadeTexto(7.3, Tipo.liquido), '7,3 ml');
     expect(quantidadeTexto(1, Tipo.gotas), '1 gota');
     expect(quantidadeTexto(400, Tipo.gotas), '400 gotas');

@@ -92,7 +92,7 @@ class RemedioDetalhePage extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            '${numeroTexto(h.unidadesPorDose)} ${r.tipoRemedio.abreviado}',
+                            '${doseTexto(h.unidadesPorDose, r.tipoRemedio)} ${r.tipoRemedio.abreviado}',
                             style: tema.textTheme.bodyLarge,
                           ),
                         ],

@@ -64,17 +64,23 @@ String diaHoraCurto(DateTime d) => '${_diaMes.format(d)} · ${horaDe(d)}';
 
 String mesExtenso(DateTime d) => DateFormat('MMMM', 'pt_BR').format(d);
 
-String numeroTexto(double n) {
+String numeroTexto(double n, {bool fracao = false}) {
   final inteiro = n.floor();
-  final fracao = switch (n - inteiro) {
+  final simbolo = switch (n - inteiro) {
     0.25 => '¼',
     0.5 => '½',
     0.75 => '¾',
     _ => null,
   };
-  if (fracao != null) return inteiro == 0 ? fracao : '$inteiro $fracao';
+  if (fracao && simbolo != null) {
+    return inteiro == 0 ? simbolo : '$inteiro $simbolo';
+  }
   return NumberFormat('#,##0.##', 'pt_BR').format(n);
 }
 
+// Fração (¼ ½ ¾) só no comprimido, que se parte; no resto, decimal com vírgula.
+String doseTexto(double n, Tipo tipo) =>
+    numeroTexto(n, fracao: tipo == Tipo.comprimido);
+
 String quantidadeTexto(double n, Tipo tipo) =>
-    '${numeroTexto(n)} ${n > 0 && n <= 1 ? tipo.singular : tipo.plural}';
+    '${doseTexto(n, tipo)} ${n > 0 && n <= 1 ? tipo.singular : tipo.plural}';

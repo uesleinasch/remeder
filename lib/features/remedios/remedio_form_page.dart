@@ -215,7 +215,7 @@ class _RemedioFormPageState extends State<RemedioFormPage> {
               LinhaContador(
                 rotulo: 'Dose',
                 contador: Contador(
-                  valor: numeroTexto(_dose),
+                  valor: doseTexto(_dose, _tipo),
                   onMenos: _dose > _passo
                       ? () => setState(() => _dose -= _passo)
                       : null,
