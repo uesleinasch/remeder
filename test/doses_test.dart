@@ -51,12 +51,15 @@ void main() {
     },
   );
 
-  test('dose registrada nunca fica atrasada', () {
+  test('dose registrada fica na seção em que foi tomada', () {
     final tarde = DateTime(2026, 12, 17, 15);
     final tomada = _dose(oito, tomadaEm: oito);
     expect(tomada.estado(tarde), EstadoDose.tomada);
     expect(tomada.secao(tarde), SecaoDose.agora);
     expect(_dose(oito, pulada: true).secao(tarde), SecaoDose.agora);
+    final atrasada = _dose(oito, tomadaEm: DateTime(2026, 12, 17, 12, 5));
+    expect(atrasada.estado(tarde), EstadoDose.tomada);
+    expect(atrasada.secao(tarde), SecaoDose.atrasadas);
   });
 
   group('salvarHorario', () {

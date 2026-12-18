@@ -71,12 +71,13 @@ class _HorariosPageState extends State<HorariosPage> {
     });
   }
 
+  bool _salvando = false;
+
   Future<void> _salvar() async {
+    if (_salvando) return;
+    _salvando = true;
     final banco = BancoScope.of(context);
-    for (final h in _removidos) {
-      await (banco.update(banco.horarios)..where((t) => t.id.equals(h.id)))
-          .write(const HorariosCompanion(ativo: Value(false)));
-    }
+    final livres = [..._removidos];
     for (final i in _itens!) {
       final c = HorariosCompanion(
         remedioId: Value(widget.remedio.id),
@@ -84,11 +85,19 @@ class _HorariosPageState extends State<HorariosPage> {
         unidadesPorDose: Value(i.unidades),
         diasSemanaMascara: Value(i.mascara),
       );
-      if (i.original == null) {
+      final antigo =
+          i.original ??
+          livres.where((h) => h.minutoDoDia == i.minuto).firstOrNull;
+      livres.remove(antigo);
+      if (antigo == null) {
         await banco.into(banco.horarios).insert(c);
       } else {
-        await banco.salvarHorario(i.original!, c);
+        await banco.salvarHorario(antigo, c);
       }
+    }
+    for (final h in livres) {
+      await (banco.update(banco.horarios)..where((t) => t.id.equals(h.id)))
+          .write(const HorariosCompanion(ativo: Value(false)));
     }
     if (mounted) Navigator.of(context).pop();
   }

@@ -27,7 +27,8 @@ class DoseDoDia {
 
   SecaoDose secao(DateTime agora) {
     if (agora.isBefore(previstaPara)) return SecaoDose.depois;
-    return estado(agora) == EstadoDose.atrasada
+    final quando = dose == null ? agora : dose!.tomadaEm;
+    return quando != null && quando.isAfter(previstaPara.add(janelaAgora))
         ? SecaoDose.atrasadas
         : SecaoDose.agora;
   }

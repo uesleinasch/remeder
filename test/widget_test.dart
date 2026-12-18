@@ -293,4 +293,73 @@ void doseTests() {
       expect((await db.watchRemediosComEstoque().first).single.estoque, 10);
     },
   );
+
+  testWidgets('Hoje se atualiza sozinha: Pendente vira Atrasada', (t) async {
+    var agora = DateTime(2026, 12, 17, 8, 30);
+    relogio = () => agora;
+    addTearDown(() => relogio = DateTime.now);
+    final db = await abrir(
+      t,
+      semear: (db) async {
+        final r = await db
+            .into(db.remedios)
+            .insert(RemediosCompanion.insert(nome: 'Losartana'));
+        await db
+            .into(db.horarios)
+            .insert(HorariosCompanion.insert(remedioId: r, minutoDoDia: 480));
+      },
+    );
+    expect(find.text('Pendente'), findsOneWidget);
+    agora = DateTime(2026, 12, 17, 9, 31);
+    await t.pump(const Duration(seconds: 31));
+    await assentar(t);
+    expect(find.text('Atrasada'), findsOneWidget);
+    await fechar(t, db);
+  });
+
+  testWidgets('apagar e recriar o mesmo horário não libera a dose de novo', (
+    t,
+  ) async {
+    relogio = () => DateTime(2026, 12, 17, 9);
+    addTearDown(() => relogio = DateTime.now);
+    final db = await abrir(
+      t,
+      semear: (db) async {
+        final r = await db
+            .into(db.remedios)
+            .insert(RemediosCompanion.insert(nome: 'Losartana'));
+        final h = await db
+            .into(db.horarios)
+            .insert(HorariosCompanion.insert(remedioId: r, minutoDoDia: 480));
+        await db.registrarDose(h, DateTime(2026, 12, 17, 8));
+      },
+    );
+    expect(find.text('Tomada'), findsOneWidget);
+    await t.tap(find.text('Remédios'));
+    await assentar(t);
+    await t.tap(find.text('Losartana'));
+    await assentar(t);
+    await t.tap(find.text('Mudar horários'));
+    await assentar(t);
+    await t.tap(find.byTooltip('Apagar horário'));
+    await assentar(t);
+    await t.tap(find.text('Apagar'));
+    await assentar(t);
+    await t.tap(find.text('Adicionar horário'));
+    await assentar(t);
+    await t.tap(find.text('OK'));
+    await assentar(t);
+    await t.tap(find.text('Salvar'));
+    await t.tap(find.text('Salvar'), warnIfMissed: false);
+    await assentar(t);
+    final hs = await t.runAsync(() => db.select(db.horarios).get());
+    expect(hs!.where((h) => h.ativo), hasLength(1));
+    await t.tap(find.byType(BackButton));
+    await assentar(t);
+    await t.tap(find.text('Hoje'));
+    await assentar(t);
+    expect(find.text('Tomada'), findsOneWidget);
+    expect(find.text('Tomei'), findsNothing);
+    await fechar(t, db);
+  });
 }

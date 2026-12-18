@@ -26,10 +26,16 @@ class HojePage extends StatefulWidget {
 }
 
 class _HojePageState extends State<HojePage> {
-  late final Timer _relogio = Timer.periodic(
-    const Duration(seconds: 30),
-    (_) => setState(() {}),
-  );
+  late final Timer _relogio;
+
+  @override
+  void initState() {
+    super.initState();
+    _relogio = Timer.periodic(
+      const Duration(seconds: 30),
+      (_) => setState(() {}),
+    );
+  }
 
   @override
   void dispose() {

@@ -31,8 +31,11 @@ class _RemedioFormPageState extends State<RemedioFormPage> {
 
   String? _nulo(String s) => s.trim().isEmpty ? null : s.trim();
 
+  bool _salvando = false;
+
   Future<void> _salvar() async {
-    if (!_chave.currentState!.validate()) return;
+    if (_salvando || !_chave.currentState!.validate()) return;
+    _salvando = true;
     final banco = BancoScope.of(context);
     final c = RemediosCompanion(
       nome: Value(_nome.text.trim()),

@@ -43,8 +43,11 @@ class _CompraFormPageState extends State<CompraFormPage> {
     _dataTexto.text = dataBr(d);
   }
 
+  bool _salvando = false;
+
   Future<void> _salvar() async {
-    if (!_chave.currentState!.validate()) return;
+    if (_salvando || !_chave.currentState!.validate()) return;
+    _salvando = true;
     final banco = BancoScope.of(context);
     await banco
         .into(banco.compras)
@@ -107,6 +110,10 @@ class _CompraFormPageState extends State<CompraFormPage> {
                     labelText: 'Valor pago',
                     prefixText: r'R$ ',
                   ),
+                  validator: (v) =>
+                      (v?.trim() ?? '').isNotEmpty && centavosDe(v!) == null
+                      ? 'Valor inválido'
+                      : null,
                 ).campo,
                 TextFormField(
                   controller: _dataTexto,
