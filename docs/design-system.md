@@ -26,7 +26,7 @@ Ordem das fontes da verdade: CSS do quadro (`docs/mockup/T<n>-*.dc.html`) > `doc
 | Entrada de texto | `TextField` com rótulo fixo e `helperText` |
 | Escolha curta | `SegmentedButton` / `ChoiceChip` |
 | Horário | `showTimePicker` padrão |
-| Aviso e erro | `SnackBar` com ação Desfazer; `AlertDialog` só para apagar |
+| Aviso e erro | `SnackBar` com ação Desfazer; diálogo padrão (`dialogoPadrao`, ver medidas) para apagar, aviso de dose extra, restaurar e ajustar estoque; nada de `AlertDialog` montado à mão na tela |
 | Estado vazio | ícone + frase curta + um botão |
 
 ## Acessibilidade

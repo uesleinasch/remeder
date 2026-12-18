@@ -17,7 +17,7 @@ primary 0B6E4F, onPrimary FFFFFF, primaryContainer B2F0CF, onPrimaryContainer 00
 - Botão: 21 (preenchido e de texto) e 19 (contorno), peso 500 — `labelLarge`
 - Rótulo da barra de navegação: 14, peso 500 nas inativas e 700 na aba ativa — `labelSmall`
 - Rótulo de seção (T1 "Atrasadas", "Agora", "Depois"): 19, peso 500, cor `onSurfaceVariant` — `titleMedium`
-- Título do diálogo: 24, peso 500 — `headlineSmall`; texto do diálogo: 19, cor `onSurfaceVariant`
+- Título do diálogo: 24, peso 500 — `headlineSmall`; texto do diálogo: 17, cor `onSurfaceVariant` — `titleSmall`
 - Destaques internos: nome em T2 26/500; estoque em T4 34/500; horário em T6 30/500; valor do stepper em T6 26/500 — estilos do tema (`headlineSmall`/`displaySmall`), nunca `fontSize` solto.
 - Snackbar: 17, ação em `inversePrimary`.
 
@@ -47,7 +47,8 @@ primary 0B6E4F, onPrimary FFFFFF, primaryContainer B2F0CF, onPrimaryContainer 00
 - Caixa de seleção (T13, T14): ícone 28 `check_box` preenchido em `primary` (marcada) ou `check_box_outline_blank` em `onSurfaceVariant` (desmarcada); linha inteira é o alvo, altura mínima 48.
 - Status com ícone (T15): ícone 18 + texto 16 `onSurfaceVariant`, espaço 4; "Ativada" com `check_circle` `primary`, "Desativada" com `warning` `error`.
 - Histórico (T4): linha com ícone 28 + texto 19 + data/hora 16 `onSurfaceVariant`; Tomada `check_circle` `primary`, Pulada `skip_next` `onSurfaceVariant`, Esquecida `cancel` `error`.
-- Diálogo (AlertDialog): fundo `surfaceContainer`, raio 28, padding 24, espaço 16, margem lateral 24; véu preto 32%; ações = botões de texto de 48 alinhados à direita, espaço 8.
+- **Diálogo padrão** (um só componente para todos os modais: apagar, aviso, restaurar, ajustar estoque): fundo `surfaceContainer`, raio 28, padding 24, 16 entre os blocos, margem lateral 24 (largura 312); véu preto 32%. Ordem fixa: título 24/500 à esquerda → texto 17 à esquerda → conteúdo opcional centralizado (contador: − 48, valor 26/500 com a unidade 16 embaixo, + 48, 16 entre eles) → ações. Ações: botões de texto de 48, padding 0 12, 8 entre eles, à direita, com margem −12 para o texto do último botão alinhar com a borda do texto acima; no máximo 2 botões, uma palavra cada; o perigoso em `error`.
+- **Folha de baixo** (T17): mesmo título, texto e contador do diálogo; padding 0 24 24, 16 entre os blocos; rótulo de grupo 16 `onSurfaceVariant` a 8 do controle; botão principal de largura total, uma palavra.
 - Estado vazio: ícone 72 `primary`, frase 19/500, detalhe 16 `onSurfaceVariant`, espaço 12, centralizado; um botão preenchido de largura total.
 - FAB em T8: flutuante, 16 da direita e 16 acima da barra de navegação.
 - Câmera (T9): área escura `onSurface`, moldura 280x160 com borda 4 branca e raio 16, texto de ajuda 19 branco, espaço 24.
