@@ -80,7 +80,10 @@ class EstadoVazio extends StatelessWidget {
       builder: (context, box) => SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: box.maxHeight - 16),
+          constraints: BoxConstraints(
+            minWidth: box.maxWidth - 32,
+            minHeight: box.maxHeight - 16,
+          ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             spacing: 12,

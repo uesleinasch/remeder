@@ -32,10 +32,13 @@ class DoseDetalhePage extends StatelessWidget {
         if (d == null) {
           return Scaffold(
             appBar: appBar,
-            body: const EstadoVazio(
-              icone: Icons.event_busy_outlined,
-              frase: 'Esta dose não está mais na lista',
-              detalhe: 'O horário foi mudado ou apagado.',
+            body: const Padding(
+              padding: EdgeInsets.only(top: 8),
+              child: EstadoVazio(
+                icone: Icons.event_busy_outlined,
+                frase: 'Esta dose não está mais na lista',
+                detalhe: 'O horário foi mudado ou apagado.',
+              ),
             ),
           );
         }

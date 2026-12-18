@@ -81,6 +81,7 @@ ThemeData temaRemeder() {
       style: FilledButton.styleFrom(
         minimumSize: const Size(64, 64),
         iconSize: icone,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
         textStyle: tt.labelLarge,
       ),
     ),
@@ -90,6 +91,7 @@ ThemeData temaRemeder() {
             minimumSize: const Size(64, 56),
             foregroundColor: scheme.primary,
             iconSize: icone,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
             textStyle: tt.labelLarge?.copyWith(fontSize: 19),
           ).copyWith(
             side: WidgetStateProperty.resolveWith(
@@ -106,6 +108,7 @@ ThemeData temaRemeder() {
       style: TextButton.styleFrom(
         minimumSize: const Size(64, 56),
         iconSize: icone,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
         textStyle: tt.labelLarge,
       ),
     ),
