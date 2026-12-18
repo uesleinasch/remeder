@@ -80,23 +80,45 @@ class Previsao {
     required this.consumoPorDia,
     this.horariosPorDia = 0,
     this.ultimaCompra,
+    this.diasAviso = 7,
   });
   final double estoque;
   final double consumoPorDia;
   final double horariosPorDia;
   final Compra? ultimaCompra;
+  final int diasAviso;
 
   int? get diasRestantes => consumoPorDia > 0 && estoque > 0
       ? (estoque / consumoPorDia).floor()
       : null;
 
-  bool get acabando => estoque <= 0 || (diasRestantes ?? 99) <= 7;
+  bool get acabando => estoque <= 0 || (diasRestantes ?? 99) <= diasAviso;
 }
 
 extension PrevisaoQueries on Banco {
+  Stream<int> watchDiasAviso() =>
+      (select(preferencias))
+          .watchSingleOrNull()
+          .map((p) => p?.diasAvisoRecompra ?? 7);
+
+  Future<void> mudarDiasAviso(int dias) => into(preferencias)
+      .insertOnConflictUpdate(
+        PreferenciasCompanion.insert(
+          id: const Value(1),
+          diasAvisoRecompra: Value(dias),
+        ),
+      );
+
   Stream<Previsao> watchPrevisao(int remedioId) => customSelect(
     'SELECT 1',
-    readsFrom: {compras, doses, horarios, dosesExtras, ajustesEstoque},
+    readsFrom: {
+      compras,
+      doses,
+      horarios,
+      dosesExtras,
+      ajustesEstoque,
+      preferencias,
+    },
   ).watch().asyncMap((_) => previsao(remedioId));
 
   Future<Previsao> previsao(int remedioId) async {
@@ -119,6 +141,9 @@ extension PrevisaoQueries on Banco {
               ..limit(1))
             .getSingleOrNull();
     return Previsao(
+      diasAviso:
+          (await select(preferencias).getSingleOrNull())?.diasAvisoRecompra ??
+          7,
       estoque: estoque,
       consumoPorDia:
           horariosPorDia + extras.fold(0.0, (s, e) => s + e.quantidade) / 30,
@@ -149,6 +174,7 @@ extension PrevisaoQueries on Banco {
           horarios,
           dosesExtras,
           ajustesEstoque,
+          preferencias,
         },
       ).watch().asyncMap((_) async {
         final lista = await (select(

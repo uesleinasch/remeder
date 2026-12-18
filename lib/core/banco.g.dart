@@ -2774,6 +2774,209 @@ class AjustesEstoqueCompanion extends UpdateCompanion<AjustesEstoqueData> {
   }
 }
 
+class $PreferenciasTable extends Preferencias
+    with TableInfo<$PreferenciasTable, Preferencia> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PreferenciasTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _diasAvisoRecompraMeta = const VerificationMeta(
+    'diasAvisoRecompra',
+  );
+  @override
+  late final GeneratedColumn<int> diasAvisoRecompra = GeneratedColumn<int>(
+    'dias_aviso_recompra',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(7),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, diasAvisoRecompra];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'preferencias';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Preferencia> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('dias_aviso_recompra')) {
+      context.handle(
+        _diasAvisoRecompraMeta,
+        diasAvisoRecompra.isAcceptableOrUnknown(
+          data['dias_aviso_recompra']!,
+          _diasAvisoRecompraMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Preferencia map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Preferencia(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      diasAvisoRecompra: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}dias_aviso_recompra'],
+      )!,
+    );
+  }
+
+  @override
+  $PreferenciasTable createAlias(String alias) {
+    return $PreferenciasTable(attachedDatabase, alias);
+  }
+}
+
+class Preferencia extends DataClass implements Insertable<Preferencia> {
+  final int id;
+  final int diasAvisoRecompra;
+  const Preferencia({required this.id, required this.diasAvisoRecompra});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['dias_aviso_recompra'] = Variable<int>(diasAvisoRecompra);
+    return map;
+  }
+
+  PreferenciasCompanion toCompanion(bool nullToAbsent) {
+    return PreferenciasCompanion(
+      id: Value(id),
+      diasAvisoRecompra: Value(diasAvisoRecompra),
+    );
+  }
+
+  factory Preferencia.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Preferencia(
+      id: serializer.fromJson<int>(json['id']),
+      diasAvisoRecompra: serializer.fromJson<int>(json['diasAvisoRecompra']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'diasAvisoRecompra': serializer.toJson<int>(diasAvisoRecompra),
+    };
+  }
+
+  Preferencia copyWith({int? id, int? diasAvisoRecompra}) => Preferencia(
+    id: id ?? this.id,
+    diasAvisoRecompra: diasAvisoRecompra ?? this.diasAvisoRecompra,
+  );
+  Preferencia copyWithCompanion(PreferenciasCompanion data) {
+    return Preferencia(
+      id: data.id.present ? data.id.value : this.id,
+      diasAvisoRecompra: data.diasAvisoRecompra.present
+          ? data.diasAvisoRecompra.value
+          : this.diasAvisoRecompra,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Preferencia(')
+          ..write('id: $id, ')
+          ..write('diasAvisoRecompra: $diasAvisoRecompra')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, diasAvisoRecompra);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Preferencia &&
+          other.id == this.id &&
+          other.diasAvisoRecompra == this.diasAvisoRecompra);
+}
+
+class PreferenciasCompanion extends UpdateCompanion<Preferencia> {
+  final Value<int> id;
+  final Value<int> diasAvisoRecompra;
+  const PreferenciasCompanion({
+    this.id = const Value.absent(),
+    this.diasAvisoRecompra = const Value.absent(),
+  });
+  PreferenciasCompanion.insert({
+    this.id = const Value.absent(),
+    this.diasAvisoRecompra = const Value.absent(),
+  });
+  static Insertable<Preferencia> custom({
+    Expression<int>? id,
+    Expression<int>? diasAvisoRecompra,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (diasAvisoRecompra != null) 'dias_aviso_recompra': diasAvisoRecompra,
+    });
+  }
+
+  PreferenciasCompanion copyWith({
+    Value<int>? id,
+    Value<int>? diasAvisoRecompra,
+  }) {
+    return PreferenciasCompanion(
+      id: id ?? this.id,
+      diasAvisoRecompra: diasAvisoRecompra ?? this.diasAvisoRecompra,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (diasAvisoRecompra.present) {
+      map['dias_aviso_recompra'] = Variable<int>(diasAvisoRecompra.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PreferenciasCompanion(')
+          ..write('id: $id, ')
+          ..write('diasAvisoRecompra: $diasAvisoRecompra')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$Banco extends GeneratedDatabase {
   _$Banco(QueryExecutor e) : super(e);
   $BancoManager get managers => $BancoManager(this);
@@ -2783,6 +2986,7 @@ abstract class _$Banco extends GeneratedDatabase {
   late final $DosesTable doses = $DosesTable(this);
   late final $DosesExtrasTable dosesExtras = $DosesExtrasTable(this);
   late final $AjustesEstoqueTable ajustesEstoque = $AjustesEstoqueTable(this);
+  late final $PreferenciasTable preferencias = $PreferenciasTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -2794,6 +2998,7 @@ abstract class _$Banco extends GeneratedDatabase {
     doses,
     dosesExtras,
     ajustesEstoque,
+    preferencias,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -5299,6 +5504,151 @@ typedef $$AjustesEstoqueTableProcessedTableManager =
       AjustesEstoqueData,
       PrefetchHooks Function({bool remedioId})
     >;
+typedef $$PreferenciasTableCreateCompanionBuilder =
+    PreferenciasCompanion Function({
+      Value<int> id,
+      Value<int> diasAvisoRecompra,
+    });
+typedef $$PreferenciasTableUpdateCompanionBuilder =
+    PreferenciasCompanion Function({
+      Value<int> id,
+      Value<int> diasAvisoRecompra,
+    });
+
+class $$PreferenciasTableFilterComposer
+    extends Composer<_$Banco, $PreferenciasTable> {
+  $$PreferenciasTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get diasAvisoRecompra => $composableBuilder(
+    column: $table.diasAvisoRecompra,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PreferenciasTableOrderingComposer
+    extends Composer<_$Banco, $PreferenciasTable> {
+  $$PreferenciasTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get diasAvisoRecompra => $composableBuilder(
+    column: $table.diasAvisoRecompra,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PreferenciasTableAnnotationComposer
+    extends Composer<_$Banco, $PreferenciasTable> {
+  $$PreferenciasTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get diasAvisoRecompra => $composableBuilder(
+    column: $table.diasAvisoRecompra,
+    builder: (column) => column,
+  );
+}
+
+class $$PreferenciasTableTableManager
+    extends
+        RootTableManager<
+          _$Banco,
+          $PreferenciasTable,
+          Preferencia,
+          $$PreferenciasTableFilterComposer,
+          $$PreferenciasTableOrderingComposer,
+          $$PreferenciasTableAnnotationComposer,
+          $$PreferenciasTableCreateCompanionBuilder,
+          $$PreferenciasTableUpdateCompanionBuilder,
+          (
+            Preferencia,
+            BaseReferences<_$Banco, $PreferenciasTable, Preferencia>,
+          ),
+          Preferencia,
+          PrefetchHooks Function()
+        > {
+  $$PreferenciasTableTableManager(_$Banco db, $PreferenciasTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PreferenciasTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PreferenciasTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PreferenciasTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> diasAvisoRecompra = const Value.absent(),
+              }) => PreferenciasCompanion(
+                id: id,
+                diasAvisoRecompra: diasAvisoRecompra,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> diasAvisoRecompra = const Value.absent(),
+              }) => PreferenciasCompanion.insert(
+                id: id,
+                diasAvisoRecompra: diasAvisoRecompra,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PreferenciasTable, Preferencia>(table),
+                  BaseReferences<_$Banco, $PreferenciasTable, Preferencia>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PreferenciasTableProcessedTableManager =
+    ProcessedTableManager<
+      _$Banco,
+      $PreferenciasTable,
+      Preferencia,
+      $$PreferenciasTableFilterComposer,
+      $$PreferenciasTableOrderingComposer,
+      $$PreferenciasTableAnnotationComposer,
+      $$PreferenciasTableCreateCompanionBuilder,
+      $$PreferenciasTableUpdateCompanionBuilder,
+      (Preferencia, BaseReferences<_$Banco, $PreferenciasTable, Preferencia>),
+      Preferencia,
+      PrefetchHooks Function()
+    >;
 
 class $BancoManager {
   final _$Banco _db;
@@ -5315,4 +5665,6 @@ class $BancoManager {
       $$DosesExtrasTableTableManager(_db, _db.dosesExtras);
   $$AjustesEstoqueTableTableManager get ajustesEstoque =>
       $$AjustesEstoqueTableTableManager(_db, _db.ajustesEstoque);
+  $$PreferenciasTableTableManager get preferencias =>
+      $$PreferenciasTableTableManager(_db, _db.preferencias);
 }
