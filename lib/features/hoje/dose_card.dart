@@ -45,27 +45,18 @@ class ChipEstado extends StatelessWidget {
 
 Future<void> tomarComDesfazer(BuildContext context, DoseDoDia d) async {
   final banco = BancoScope.of(context);
-  final msg = ScaffoldMessenger.of(context);
   await banco.registrarDose(d.horario.id, d.previstaPara);
-  msg.hideCurrentSnackBar();
-  msg.showSnackBar(
-    SnackBar(
-      content: Text('${d.remedio.nome} tomada'),
-      action: SnackBarAction(
-        label: 'Desfazer',
-        onPressed: () async {
-          final dose =
-              await (banco.select(banco.doses)..where(
-                    (x) =>
-                        x.horarioId.equals(d.horario.id) &
-                        x.previstaPara.equals(d.previstaPara),
-                  ))
-                  .getSingleOrNull();
-          if (dose != null) await banco.desfazerDose(dose.id);
-        },
-      ),
-    ),
-  );
+  if (!context.mounted) return;
+  avisarComDesfazer(context, '${d.remedio.nome} tomada', () async {
+    final dose =
+        await (banco.select(banco.doses)..where(
+              (x) =>
+                  x.horarioId.equals(d.horario.id) &
+                  x.previstaPara.equals(d.previstaPara),
+            ))
+            .getSingleOrNull();
+    if (dose != null) await banco.desfazerDose(dose.id);
+  });
 }
 
 String detalheDose(DoseDoDia d) => [

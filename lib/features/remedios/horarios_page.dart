@@ -5,7 +5,6 @@ import '../../core/banco.dart';
 import '../../core/banco_scope.dart';
 import '../../core/doses.dart';
 import '../../core/formato.dart';
-import '../../core/tema.dart';
 import '../../core/widgets.dart';
 
 class _Item {
@@ -61,29 +60,11 @@ class _HorariosPageState extends State<HorariosPage> {
   }
 
   Future<void> _remover(_Item i) async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: Text('Apagar o horário das ${horaTexto(i.minuto)}?'),
-        actions: [
-          TextButton(
-            style: botaoDeDialogo,
-            onPressed: () => Navigator.pop(c, false),
-            child: const Text('Cancelar'),
-          ),
-          TextButton(
-            style: botaoDeDialogo.copyWith(
-              foregroundColor: WidgetStatePropertyAll(
-                Theme.of(c).colorScheme.error,
-              ),
-            ),
-            onPressed: () => Navigator.pop(c, true),
-            child: const Text('Apagar'),
-          ),
-        ],
-      ),
+    final ok = await confirmarApagar(
+      context,
+      titulo: 'Apagar o horário das ${horaTexto(i.minuto)}?',
     );
-    if (ok != true) return;
+    if (!ok) return;
     setState(() {
       _itens!.remove(i);
       if (i.original != null) _removidos.add(i.original!);

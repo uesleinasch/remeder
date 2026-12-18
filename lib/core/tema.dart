@@ -176,6 +176,7 @@ ThemeData temaRemeder() {
       titleTextStyle: tt.titleLarge?.copyWith(color: scheme.onSurface),
       contentTextStyle: tt.bodyLarge?.copyWith(color: scheme.onSurfaceVariant),
       insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+      barrierColor: Colors.black.withValues(alpha: 0.32),
     ),
     navigationBarTheme: NavigationBarThemeData(
       height: 80,
