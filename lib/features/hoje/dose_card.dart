@@ -21,7 +21,7 @@ class ChipEstado extends StatelessWidget {
         c.onError,
       ),
       EstadoDose.pendente => (
-        Icons.schedule,
+        Icons.schedule_outlined,
         'Pendente',
         c.secondaryContainer,
         c.onSurface,
@@ -33,7 +33,7 @@ class ChipEstado extends StatelessWidget {
         c.onSurface,
       ),
       EstadoDose.pulada => (
-        Icons.skip_next,
+        Icons.skip_next_outlined,
         'Pulada',
         c.surfaceContainerHighest,
         c.onSurface,

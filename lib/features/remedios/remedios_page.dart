@@ -26,7 +26,7 @@ class RemediosPage extends StatelessWidget {
               final lista = snap.data ?? const [];
               if (snap.hasData && lista.isEmpty) {
                 return EstadoVazio(
-                  icone: Icons.medication,
+                  icone: Icons.medication_outlined,
                   frase: 'Nenhum remédio ainda',
                   botao: 'Adicionar remédio',
                   onPressed: adicionar,

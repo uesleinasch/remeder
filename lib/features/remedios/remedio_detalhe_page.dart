@@ -84,7 +84,7 @@ class RemedioDetalhePage extends StatelessWidget {
                       Row(
                         spacing: 12,
                         children: [
-                          const Icon(Icons.schedule),
+                          const Icon(Icons.schedule_outlined),
                           Expanded(
                             child: Text(
                               '${horaTexto(h.minutoDoDia)} · ${diasTexto(h.diasSemanaMascara)}',
@@ -126,7 +126,7 @@ class RemedioDetalhePage extends StatelessWidget {
                                   color: tema.colorScheme.primary,
                                 )
                               : Icon(
-                                  Icons.skip_next,
+                                  Icons.skip_next_outlined,
                                   color: tema.colorScheme.onSurfaceVariant,
                                 ),
                           meio: Text(
@@ -150,12 +150,12 @@ class RemedioDetalhePage extends StatelessWidget {
                 spacing: 12,
                 children: [
                   FilledButton.icon(
-                    icon: const Icon(Icons.shopping_cart),
+                    icon: const Icon(Icons.shopping_cart_outlined),
                     label: const Text('Comprar'),
                     onPressed: () => abrir(CompraFormPage(remedioId: r.id)),
                   ),
                   OutlinedButton.icon(
-                    icon: const Icon(Icons.edit),
+                    icon: const Icon(Icons.edit_outlined),
                     label: const Text('Editar remédio'),
                     onPressed: () => abrir(RemedioFormPage(remedio: r)),
                   ),
