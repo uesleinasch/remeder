@@ -63,7 +63,9 @@ class _RemedioFormPageState extends State<RemedioFormPage> {
     final ok = await confirmarApagar(
       context,
       titulo: 'Apagar ${r.nome}?',
-      texto: 'Os horários e o histórico deste remédio também serão apagados.',
+      texto:
+          'Os horários, o histórico e as compras deste remédio também '
+          'serão apagados.',
     );
     if (!ok) return;
     await (banco.delete(banco.remedios)..where((t) => t.id.equals(r.id))).go();
