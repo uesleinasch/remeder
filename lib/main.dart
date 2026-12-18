@@ -12,8 +12,12 @@ Future<void> main() async {
   await initializeDateFormatting('pt_BR');
   final banco = Banco();
   runApp(BancoScope(banco: banco, child: const RemederApp()));
-  final avisos = Notificacoes(banco);
+  final avisos = Notificacoes(banco)..aoTocar = abrirDose;
   await avisos.iniciar();
+  if (await avisos.doseQueAbriuOApp() case (final h, final quando)) {
+    await WidgetsBinding.instance.endOfFrame;
+    abrirDose(h, quando);
+  }
   banco.watchLembretes().listen(avisos.agendar);
   AppLifecycleListener(
     onResume: () async {
