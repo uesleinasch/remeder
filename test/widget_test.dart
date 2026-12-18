@@ -69,13 +69,27 @@ void main() {
     await assentar(t);
     expect(find.text('Digite o nome'), findsOneWidget);
     await t.enterText(_campo('Nome'), 'Losartana');
+    await t.scrollUntilVisible(
+      find.byTooltip('Mais'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await assentar(t);
+    for (var i = 0; i < 4; i++) {
+      await t.tap(find.byTooltip('Mais'));
+    }
+    await t.pump();
     await t.tap(find.text('Salvar'));
     await assentar(t);
     expect(find.text('Horários'), findsOneWidget, reason: 'T5 → T6');
     await t.tap(find.text('Salvar'));
     await assentar(t);
     expect(find.text('Losartana'), findsOneWidget);
-    expect(find.text('0 comprimidos'), findsOneWidget);
+    expect(
+      find.text('4 comprimidos'),
+      findsOneWidget,
+      reason: 'estoque inicial',
+    );
 
     await t.tap(find.text('Losartana'));
     await assentar(t);
@@ -92,7 +106,7 @@ void main() {
     await t.enterText(_campo('Valor pago'), '24,90');
     await t.tap(find.text('Salvar compra'));
     await assentar(t);
-    expect(find.text('30 comprimidos'), findsOneWidget);
+    expect(find.text('34 comprimidos'), findsOneWidget);
 
     await t.tap(find.byType(BackButton));
     await assentar(t);
@@ -100,7 +114,11 @@ void main() {
     await assentar(t);
     expect(find.textContaining('24,90'), findsWidgets);
     expect(find.textContaining('Gasto em'), findsOneWidget);
-    expect(find.text('1 compra'), findsOneWidget);
+    expect(
+      find.text('1 compra'),
+      findsOneWidget,
+      reason: 'estoque inicial não é compra',
+    );
     await fechar(t, db);
   });
 }
