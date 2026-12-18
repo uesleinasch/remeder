@@ -9,6 +9,7 @@ import 'package:remeder/app.dart';
 import 'package:remeder/core/banco.dart';
 import 'package:remeder/core/banco_scope.dart';
 import 'package:remeder/core/doses.dart';
+import 'package:remeder/core/foto.dart';
 import 'package:remeder/core/tipo.dart';
 import 'package:remeder/core/widgets.dart';
 
@@ -272,6 +273,23 @@ final Map<String, (_Caminho, bool)> _telas = {
     },
     false,
   ),
+  'T5e': (
+    (t) async {
+      final foto = File('test/fixtures/caixa.png').absolute.path;
+      tirarFoto = () async => foto;
+      await _t3(t);
+      await _ir(t, 'Adicionar remédio');
+      // Carrega a imagem fora da zona falsa antes de a tela pedir por ela.
+      await t.runAsync(
+        () => precacheImage(
+          FileImage(File(foto)),
+          t.element(find.byType(Scaffold).last),
+        ),
+      );
+      await _ir(t, 'Foto da caixa (opcional)');
+    },
+    false,
+  ),
   'T5b': (
     (t) async {
       await _t4(t);
@@ -372,8 +390,12 @@ final Map<String, (_Caminho, bool)> _telas = {
 
 void main() {
   setUpAll(_carregarFontes);
+  final camera = tirarFoto;
   setUp(() => relogio = () => _agora);
-  tearDown(() => relogio = DateTime.now);
+  tearDown(() {
+    relogio = DateTime.now;
+    tirarFoto = camera;
+  });
 
   Future<Banco> ir(WidgetTester t, String tela, {double escala = 1}) async {
     final (caminho, vazio) = _telas[tela]!;
@@ -985,6 +1007,49 @@ void main() {
       final maximo = campo(t, 'Máximo por dia');
       expect(maximo.top, closeTo(intervalo.bottom + 16, 0.5));
       dica(t, 'Use o que está na receita', maximo.bottom + 12);
+      await fechar(t, db);
+    });
+
+    testWidgets('T5e com foto', (t) async {
+      final db = await ir(t, 'T5e');
+      final foto = find.byType(FotoRemedio).last;
+      final caixa = r(t, foto);
+      expect(caixa.size, const Size(64, 64));
+      expect(caixa.left, 16);
+      expect(
+        find.descendant(of: foto, matching: find.byType(Image)),
+        findsOneWidget,
+      );
+      final moldura = t.widget<Container>(
+        find.descendant(of: foto, matching: find.byType(Container)).first,
+      );
+      expect(moldura.clipBehavior, Clip.antiAlias);
+      expect(
+        (moldura.decoration! as BoxDecoration).borderRadius,
+        BorderRadius.circular(12),
+      );
+      final nome = find.text('Foto da caixa');
+      expect(r(t, nome).left, caixa.right + 12);
+      expect(estilo(t, nome).fontSize, 19);
+      final toque = find.text('Toque para tirar outra');
+      expect(r(t, toque).left, caixa.right + 12);
+      expect(r(t, toque).top, r(t, nome).bottom);
+      expect(estilo(t, toque).fontSize, 16);
+      expect(estilo(t, toque).color, _cor.onSurfaceVariant);
+      final textos = r(t, nome).expandToInclude(r(t, toque));
+      expect(textos.center.dy, closeTo(caixa.center.dy, 1));
+      expect(find.text('Foto da caixa (opcional)'), findsNothing);
+
+      await t.enterText(find.byType(TextFormField).first, 'Losartana');
+      await t.tap(find.widgetWithText(FilledButton, 'Salvar'));
+      await assentar(t);
+      await t.tap(find.widgetWithText(FilledButton, 'Salvar'));
+      await assentar(t);
+      expect(
+        find.byWidgetPredicate((w) => w is FotoRemedio && w.caminho != null),
+        findsOneWidget,
+        reason: 'foto salva aparece no T3',
+      );
       await fechar(t, db);
     });
 

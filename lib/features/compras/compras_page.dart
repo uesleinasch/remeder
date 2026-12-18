@@ -110,7 +110,7 @@ class _Lista extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: LinhaAdaptavel(
-                  inicio: const FotoRemedio(),
+                  inicio: FotoRemedio(caminho: r.fotoPath),
                   meio: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [

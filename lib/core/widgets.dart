@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 
 class FotoRemedio extends StatelessWidget {
@@ -5,20 +7,32 @@ class FotoRemedio extends StatelessWidget {
     super.key,
     this.tamanho = 64,
     this.icone = Icons.medication_outlined,
+    this.caminho,
   });
   final double tamanho;
   final IconData icone;
+  final String? caminho;
 
   @override
-  Widget build(BuildContext context) => Container(
-    width: tamanho,
-    height: tamanho,
-    decoration: BoxDecoration(
-      color: Theme.of(context).colorScheme.secondaryContainer,
-      borderRadius: BorderRadius.circular(12),
-    ),
-    child: Center(child: Icon(icone, size: tamanho > 64 ? 48 : 28)),
-  );
+  Widget build(BuildContext context) {
+    final semFoto = Center(child: Icon(icone, size: tamanho > 64 ? 48 : 28));
+    return Container(
+      width: tamanho,
+      height: tamanho,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.secondaryContainer,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: caminho == null
+          ? semFoto
+          : Image.file(
+              File(caminho!),
+              fit: BoxFit.cover,
+              errorBuilder: (_, _, _) => semFoto,
+            ),
+    );
+  }
 }
 
 class Selo extends StatelessWidget {

@@ -5,6 +5,7 @@ import '../../core/banco.dart';
 import '../../core/banco_scope.dart';
 import '../../core/estoque.dart';
 import '../../core/formato.dart';
+import '../../core/foto.dart';
 import '../../core/tipo.dart';
 import '../../core/widgets.dart';
 import 'horarios_page.dart';
@@ -40,6 +41,7 @@ class _RemedioFormPageState extends State<RemedioFormPage> {
   late int? _intervalo = _r?.intervaloMinHoras;
   late int? _maximo = _r?.maxPorDia;
   double _estoque = 0;
+  late String? _foto = _r?.fotoPath;
   bool _tipoTravado = false;
 
   @override
@@ -91,6 +93,7 @@ class _RemedioFormPageState extends State<RemedioFormPage> {
       doseSeNecessario: Value(_dose),
       intervaloMinHoras: Value(_seNecessario ? _intervalo : null),
       maxPorDia: Value(_seNecessario ? _maximo : null),
+      fotoPath: Value(_foto),
     );
     final r = _r;
     if (r == null) {
@@ -125,11 +128,19 @@ class _RemedioFormPageState extends State<RemedioFormPage> {
     if (mounted) Navigator.of(context).popUntil((rota) => rota.isFirst);
   }
 
+  Future<void> _tirarFoto() async {
+    final caminho = await tirarFoto();
+    if (caminho != null && mounted) setState(() => _foto = caminho);
+  }
+
   String? _escolha(Object? v) => _seNecessario && v == null ? 'Escolha' : null;
 
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
+    final sm = tema.textTheme.bodyMedium?.copyWith(
+      color: tema.colorScheme.onSurfaceVariant,
+    );
     final r = _r;
     return Scaffold(
       appBar: AppBar(
@@ -264,19 +275,32 @@ class _RemedioFormPageState extends State<RemedioFormPage> {
               ),
               const Dica('Use o que está na receita.'),
             ],
-            Row(
-              spacing: 12,
-              children: [
-                const FotoRemedio(icone: Icons.photo_camera_outlined),
-                Expanded(
-                  child: Text(
-                    'Foto da caixa (opcional)',
-                    style: tema.textTheme.bodyMedium?.copyWith(
-                      color: tema.colorScheme.onSurfaceVariant,
-                    ),
+            InkWell(
+              onTap: _tirarFoto,
+              borderRadius: BorderRadius.circular(12),
+              child: Row(
+                spacing: 12,
+                children: [
+                  FotoRemedio(
+                    icone: Icons.photo_camera_outlined,
+                    caminho: _foto,
                   ),
-                ),
-              ],
+                  Expanded(
+                    child: _foto == null
+                        ? Text('Foto da caixa (opcional)', style: sm)
+                        : Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Foto da caixa',
+                                style: tema.textTheme.bodyLarge,
+                              ),
+                              Text('Toque para tirar outra', style: sm),
+                            ],
+                          ),
+                  ),
+                ],
+              ),
             ),
             if (r != null)
               TextButton.icon(

@@ -265,7 +265,7 @@ class _CardExtra extends StatelessWidget {
           spacing: 16,
           children: [
             LinhaAdaptavel(
-              inicio: const FotoRemedio(),
+              inicio: FotoRemedio(caminho: remedio.fotoPath),
               meio: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
