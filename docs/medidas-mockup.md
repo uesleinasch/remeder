@@ -31,7 +31,7 @@ primary 0B6E4F, onPrimary FFFFFF, primaryContainer B2F0CF, onPrimaryContainer 00
 - Selo: raio 8, padding 12x6, ícone 18, espaço 4, alinhado ao início.
 - Botão preenchido: altura 64, forma pílula, largura total, espaço 8 entre ícone e texto. Botão contorno: 56, borda 2 `outline`, pílula. Botão de texto: 56 (texto 21); ação destrutiva ("Apagar remédio") em cor `error`. Botão dentro de card (T1 "Comprar", T1d "Ativar permissões", T4 "Mudar horários", T13, T15 "Ativar"): contorno de 48. "Ler código da caixa" (T5): contorno de 64.
 - FAB estendido: altura 64, raio 20, padding horizontal 24, espaço 12, cor `primaryContainer`, alinhado à direita.
-- Campo de texto: borda 2 `outline`, raio 8, padding 14x12, texto 19, rótulo 14 `onSurfaceVariant`.
+- Campo de texto: borda 2 `outline`, raio 8, padding 14x12, texto 19, rótulo 14 `onSurfaceVariant`, margem de cima 8 (com o gap 12 do corpo, 20 entre campos; primeiro campo a 80 do topo da tela).
 - Área dos botões no rodapé: padding 16, espaço 12, botões com largura total.
 - Snackbar: fundo `inverseSurface`, raio 8, padding 14x16, margem 0 16 12, acima da barra de navegação.
 - Alvo de ícone tocável (stepper de T6): caixa 48x48 em volta do ícone de 28.

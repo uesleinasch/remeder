@@ -32,7 +32,10 @@ String diasTexto(int mascara) {
 }
 
 String diaExtenso(DateTime d) {
-  final t = DateFormat("EEEE, d 'de' MMMM", 'pt_BR').format(d);
+  final t = DateFormat(
+    "EEEE, d 'de' MMMM",
+    'pt_BR',
+  ).format(d).replaceFirst('-feira', '');
   return t[0].toUpperCase() + t.substring(1);
 }
 
@@ -61,14 +64,24 @@ String mesExtenso(DateTime d) => DateFormat('MMMM', 'pt_BR').format(d);
 
 String formaSingular(String? forma) {
   final f = forma?.trim().toLowerCase() ?? '';
-  return f.isEmpty ? 'unidade' : f;
+  if (f.isEmpty) return 'unidade';
+  return f.split(' ').map(_singular).join(' ');
 }
 
-String formaPlural(String? forma) {
-  final f = formaSingular(forma);
-  if (RegExp(r'[aeiouáéó]$').hasMatch(f)) return '${f}s';
-  if (RegExp(r'[rz]$').hasMatch(f)) return '${f}es';
-  return f;
+String formaPlural(String? forma) =>
+    formaSingular(forma).split(' ').map(_plural).join(' ');
+
+String _singular(String p) {
+  if (p.endsWith('ões')) return '${p.substring(0, p.length - 3)}ão';
+  if (RegExp(r'[aeiouê]s$').hasMatch(p)) return p.substring(0, p.length - 1);
+  return p;
+}
+
+String _plural(String p) {
+  if (p.endsWith('ão')) return '${p.substring(0, p.length - 2)}ões';
+  if (RegExp(r'[aeiouáéóê]$').hasMatch(p)) return '${p}s';
+  if (RegExp(r'[rz]$').hasMatch(p)) return '${p}es';
+  return p;
 }
 
 String quantidadeTexto(int n, String? forma) =>

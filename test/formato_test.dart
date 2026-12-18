@@ -20,6 +20,14 @@ void main() {
     expect(quantidadeTexto(2, 'gotas'), '2 gotas');
     expect(quantidadeTexto(0, null), '0 unidades');
     expect(quantidadeTexto(1, ''), '1 unidade');
+    expect(quantidadeTexto(30, 'Sachê'), '30 sachês');
+    expect(
+      quantidadeTexto(30, 'comprimido revestido'),
+      '30 comprimidos revestidos',
+    );
+    expect(quantidadeTexto(2, 'injeção'), '2 injeções');
+    expect(quantidadeTexto(1, 'gotas'), '1 gota');
+    expect(quantidadeTexto(5, 'ml'), '5 ml');
   });
 
   test('quando: hoje, ontem ou data', () {

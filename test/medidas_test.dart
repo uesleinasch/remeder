@@ -186,7 +186,7 @@ void main() {
       final titulo = r(t, find.text('Hoje').first);
       expect(titulo.topLeft, const Offset(16, 80));
       expect(estilo(t, find.text('Hoje').first).fontSize, 30);
-      final sub = r(t, find.text('Quinta-feira, 17 de dezembro'));
+      final sub = r(t, find.text('Quinta, 17 de dezembro'));
       expect(sub.left, 16);
       expect(sub.top, titulo.bottom + 4);
 

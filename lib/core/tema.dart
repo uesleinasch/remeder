@@ -51,7 +51,7 @@ ThemeData temaRemeder() {
   );
   TextStyle t(TextStyle? s, double size, [FontWeight w = FontWeight.w400]) =>
       TextStyle(
-        color: s?.color,
+        color: scheme.onSurface,
         fontFamily: s?.fontFamily,
         fontFamilyFallback: s?.fontFamilyFallback,
         textBaseline: TextBaseline.alphabetic,
@@ -89,7 +89,7 @@ ThemeData temaRemeder() {
   );
   return base.copyWith(
     textTheme: tt,
-    iconTheme: const IconThemeData(size: icone),
+    iconTheme: IconThemeData(size: icone, color: scheme.onSurface),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         minimumSize: const Size(64, 64),
