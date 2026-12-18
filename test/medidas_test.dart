@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:remeder/app.dart';
 import 'package:remeder/core/banco.dart';
 import 'package:remeder/core/doses.dart';
 import 'package:remeder/core/widgets.dart';
@@ -191,6 +192,40 @@ void main() {
       t.renderObject<RenderParagraph>(f).text.style!;
   Finder icone(Finder de) =>
       find.descendant(of: de, matching: find.byType(Icon)).first;
+  // Campo do quadro (.tf): rótulo 14 a 9 acima da borda e 14 à direita; texto a 14 e 16; borda 54,25.
+  Rect campo(WidgetTester t, String rotulo) {
+    final texto = find.text(rotulo).last;
+    final borda = r(
+      t,
+      find.descendant(
+        of: find.ancestor(of: texto, matching: find.byType(CampoRotulado)),
+        matching: find.byWidgetPredicate((w) => w is FormField),
+      ),
+    );
+    final l = r(t, texto);
+    final dentro = find.ancestor(
+      of: texto,
+      matching: find.byType(CampoRotulado),
+    );
+    final prefixo = find.descendant(of: dentro, matching: find.text(r'R$ '));
+    final digitado = prefixo.evaluate().isNotEmpty
+        ? prefixo
+        : find.descendant(of: dentro, matching: find.byType(EditableText));
+    if (digitado.evaluate().isNotEmpty) {
+      expect(r(t, digitado).left, borda.left + 14, reason: '$rotulo texto x');
+      expect(r(t, digitado).top, borda.top + 16, reason: '$rotulo texto y');
+    }
+    expect(borda.left, 16, reason: '$rotulo x');
+    expect(borda.width, 328, reason: '$rotulo largura');
+    expect(borda.height, closeTo(54.25, 0.5), reason: '$rotulo altura');
+    expect(l.left, borda.left + 14, reason: '$rotulo rótulo x');
+    expect(l.top, closeTo(borda.top - 9, 0.5), reason: '$rotulo rótulo y');
+    expect(estilo(t, texto).fontSize, 14);
+    expect(estilo(t, texto).color, _cor.onSurfaceVariant);
+    // Topo da margem de 11, de onde o quadro conta o espaço do campo.
+    return Rect.fromLTRB(borda.left, borda.top - 11, borda.right, borda.bottom);
+  }
+
   void rodape(WidgetTester t, Finder f, double altura) {
     final b = r(t, f);
     expect(b.left, 16, reason: 'rodapé x');
@@ -203,8 +238,29 @@ void main() {
       final db = await ir(t, 'T1');
       expect(t.getSize(find.byType(AppBar)).height, 64);
       expect(r(t, find.text('Remeder')).left, 16);
-      expect(t.getSize(find.byType(NavigationBar)).height, 80);
-      expect(t.getSize(icone(find.byType(NavigationBar))), const Size(28, 28));
+      final nav = find.byType(BarraDeAbas);
+      expect(r(t, nav), const Rect.fromLTWH(0, 640, 360, 80));
+      expect(t.getSize(icone(nav)), const Size(28, 28));
+      final ativa = find
+          .ancestor(of: find.text('Hoje').last, matching: find.byType(Ink))
+          .first;
+      final destaque = t.widget<Ink>(ativa).decoration! as BoxDecoration;
+      expect(destaque.color, const Color(0xFFB2F0CF));
+      expect(destaque.borderRadius, BorderRadius.circular(16));
+      expect(r(t, ativa).width, 80);
+      expect(
+        r(t, find.byIcon(Icons.today)).top - r(t, ativa).top,
+        6 + 2,
+        reason: 'padding 6 + ícone 28 centrado na pílula de 32',
+      );
+      expect(r(t, ativa).bottom - r(t, find.text('Hoje').last).bottom, 8);
+      expect(estilo(t, find.text('Hoje').last).fontWeight, FontWeight.w700);
+      expect(estilo(t, find.text('Compras')).fontWeight, FontWeight.w500);
+      expect(find.byIcon(Icons.medication_outlined), findsWidgets);
+      expect(
+        find.ancestor(of: find.text('Compras'), matching: find.byType(Ink)),
+        findsOneWidget,
+      );
 
       final titulo = r(t, find.text('Hoje').first);
       expect(titulo.topLeft, const Offset(16, 80));
@@ -215,7 +271,11 @@ void main() {
 
       final atrasadas = r(t, find.text('Atrasadas'));
       expect(atrasadas.left, 16);
-      expect(atrasadas.top, sub.bottom + 8 + 8, reason: 'topo da lista 8');
+      expect(
+        atrasadas.top,
+        sub.bottom + 8 + 8 + 8,
+        reason: 'sub 8, corpo 8, seção 8',
+      );
       expect(estilo(t, find.text('Atrasadas')).fontSize, 19);
       expect(estilo(t, find.text('Atrasadas')).color, _cor.onSurfaceVariant);
 
@@ -224,7 +284,7 @@ void main() {
       final c1 = r(t, cards.at(0));
       expect(c1.left, 16);
       expect(c1.width, 328);
-      expect(c1.top, atrasadas.bottom + 12);
+      expect(c1.top, atrasadas.bottom + 8);
 
       final foto = r(t, find.byType(FotoRemedio).first);
       expect(foto, Rect.fromLTWH(32, c1.top + 16, 64, 64));
@@ -234,21 +294,29 @@ void main() {
       );
       expect(r(t, find.text('Losartana').first).left, foto.right + 12);
       expect(r(t, find.text('08:00')).right, c1.right - 16);
-      expect(find.text('50 mg · 1 comprimido'), findsNWidgets(2));
+      expect(
+        find.text('50 mg · 1 comprimido', skipOffstage: false),
+        findsNWidgets(2),
+      );
 
       final selo = r(t, find.byType(Selo).first);
       expect(selo.left, 32);
-      expect(selo.top, foto.bottom + 12);
+      expect(selo.top, foto.bottom + 16);
       expect(t.getSize(icone(find.byType(Selo).first)), const Size(18, 18));
 
-      final tomei = find.widgetWithText(FilledButton, 'Tomei');
+      final tomei = find.widgetWithText(
+        FilledButton,
+        'Tomei',
+        skipOffstage: false,
+      );
       expect(tomei, findsNWidgets(2), reason: 'atrasada e pendente');
       final b = r(t, tomei.first);
-      expect(b, Rect.fromLTWH(32, selo.bottom + 12, 296, 64));
+      expect(b, Rect.fromLTWH(32, selo.bottom + 16, 296, 64));
       expect(t.getSize(icone(tomei.first)), const Size(28, 28));
       expect(c1.bottom, b.bottom + 16);
 
-      expect(r(t, find.text('Agora')).top, c1.bottom + 12);
+      expect(r(t, find.text('Agora')).top, c1.bottom + 32);
+      expect(r(t, cards.at(1)).top, r(t, find.text('Agora')).bottom + 8);
       final tomada = cards.at(1);
       expect(
         find.descendant(of: tomada, matching: find.text('Tomada')),
@@ -258,7 +326,7 @@ void main() {
         find.descendant(of: tomada, matching: find.byType(FilledButton)),
         findsNothing,
       );
-      expect(find.text('Depois'), findsOneWidget);
+      expect(find.text('Depois', skipOffstage: false), findsOneWidget);
       await fechar(t, db);
     });
 
@@ -313,10 +381,10 @@ void main() {
       expect(t.getSize(icone(find.byType(BackButton))), const Size(28, 28));
       expect(r(t, find.text('Dose')).left, 72);
       final card = r(t, find.byType(Card));
-      expect(card.topLeft, const Offset(16, 72));
+      expect(card.topLeft, const Offset(16, 80));
       expect(card.width, 328);
       final foto = r(t, find.byType(FotoRemedio));
-      expect(foto, const Rect.fromLTWH(32, 88, 96, 96));
+      expect(foto, const Rect.fromLTWH(32, 96, 96, 96));
       expect(t.getSize(icone(find.byType(FotoRemedio))), const Size(48, 48));
       expect(r(t, _txt('Losartana')).left, foto.right + 12);
       expect(estilo(t, _txt('Losartana')).fontSize, 26);
@@ -325,7 +393,7 @@ void main() {
         _cor.onSurfaceVariant,
       );
       final relogioIcone = r(t, find.byIcon(Icons.schedule_outlined));
-      expect(relogioIcone, Rect.fromLTWH(32, foto.bottom + 12, 28, 28));
+      expect(relogioIcone, Rect.fromLTWH(32, foto.bottom + 16, 28, 28));
       final hora = find.text('Hoje, 08:00');
       expect(r(t, hora).left, relogioIcone.right + 12);
       expect(estilo(t, hora).fontSize, 19);
@@ -360,7 +428,7 @@ void main() {
       final selo = r(t, find.byType(Selo));
       expect(find.text('Acabou'), findsOneWidget);
       expect(selo.left, 32);
-      expect(selo.top, c1.top + 16 + 64 + 12);
+      expect(selo.top, c1.top + 16 + 64 + 16);
       final qtd = r(t, find.text('0 comprimidos'));
       expect(qtd.left, selo.right + 12);
       expect(qtd.center.dy, closeTo(selo.center.dy, 1));
@@ -370,7 +438,8 @@ void main() {
       final f = r(t, fab);
       expect(f.right, 344, reason: 'FAB à direita');
       expect(f.height, 64);
-      expect(f.top, r(t, cards.at(1)).bottom + 12, reason: 'FAB no fluxo');
+      expect(r(t, cards.at(1)).top, c1.bottom + 24);
+      expect(f.top, r(t, cards.at(1)).bottom + 24, reason: 'FAB no fluxo');
       expect(t.getSize(icone(fab)), const Size(28, 28));
       expect(
         r(t, find.text('Adicionar remédio')).left - r(t, icone(fab)).right,
@@ -386,7 +455,7 @@ void main() {
       expect(r(t, find.text('Losartana')).left, 72);
       final cards = find.byType(Card);
       final c1 = r(t, cards.at(0));
-      expect(c1.topLeft, const Offset(16, 72));
+      expect(c1.topLeft, const Offset(16, 80));
       final foto = r(t, find.byType(FotoRemedio));
       expect(foto.left, 32);
       expect(foto.size, const Size(64, 64));
@@ -395,7 +464,7 @@ void main() {
       expect(estilo(t, find.text('0 comprimidos')).fontSize, 34);
 
       final c2 = r(t, cards.at(1));
-      expect(c2.top, c1.bottom + 12);
+      expect(c2.top, c1.bottom + 24);
       expect(estilo(t, find.text('Horários')).fontSize, 19);
       expect(find.text('08:00 · todos os dias'), findsOneWidget);
       expect(
@@ -407,7 +476,7 @@ void main() {
       expect(mudar, Rect.fromLTWH(32, mudar.top, 296, 48));
       expect(c2.bottom, mudar.bottom + 16);
 
-      expect(r(t, cards.at(2)).top, c2.bottom + 12);
+      expect(r(t, cards.at(2)).top, c2.bottom + 24);
       expect(find.text('Histórico'), findsOneWidget);
       final ok = find.byIcon(Icons.check_circle);
       expect(t.getSize(ok), const Size(28, 28));
@@ -432,32 +501,19 @@ void main() {
       final db = await ir(t, 'T5');
       expect(r(t, find.text('Novo remédio')).left, 72);
       final ler = find.widgetWithText(OutlinedButton, 'Ler código da caixa');
-      expect(r(t, ler), const Rect.fromLTWH(16, 72, 328, 64));
+      expect(r(t, ler), const Rect.fromLTWH(16, 80, 328, 56));
       expect(t.getSize(icone(ler)), const Size(28, 28));
-      final campos = find.byType(TextFormField);
-      expect(campos, findsNWidgets(3));
-      final nome = r(t, campos.at(0));
-      expect(nome.left, 16);
-      expect(nome.width, 328);
-      expect(nome.top, r(t, ler).bottom + 20);
-      for (final (i, rotulo) in ['Nome', 'Dosagem', 'Forma'].indexed) {
-        final f = find.descendant(
-          of: campos.at(i),
-          matching: find.text(rotulo),
-        );
-        expect(f, findsOneWidget);
-        expect(
-          estilo(t, f).fontSize! * 0.75,
-          closeTo(14, 0.01),
-          reason: 'rótulo flutuante de 14',
-        );
-      }
-      expect(r(t, campos.at(1)).top, r(t, campos.at(0)).bottom + 20);
-      expect(r(t, campos.at(2)).top, r(t, campos.at(1)).bottom + 20);
+      expect(find.byType(TextFormField), findsNWidgets(3));
+      final nome = campo(t, 'Nome');
+      expect(nome.top, r(t, ler).bottom + 16);
+      final dosagem = campo(t, 'Dosagem');
+      expect(dosagem.top, nome.bottom + 16);
+      final forma = campo(t, 'Forma');
+      expect(forma.top, dosagem.bottom + 16);
       final foto = r(t, find.byType(FotoRemedio));
       expect(foto.left, 16);
       expect(foto.size, const Size(64, 64));
-      expect(foto.top, r(t, campos.at(2)).bottom + 12);
+      expect(foto.top, forma.bottom + 16);
       expect(r(t, find.text('Foto da caixa (opcional)')).left, foto.right + 12);
       rodape(t, find.widgetWithText(FilledButton, 'Salvar'), 64);
       await fechar(t, db);
@@ -467,7 +523,7 @@ void main() {
       final db = await ir(t, 'T5b');
       expect(find.text('Editar remédio'), findsOneWidget);
       expect(find.text('Ler código da caixa'), findsNothing);
-      expect(r(t, find.byType(TextFormField).first).top, 80);
+      expect(campo(t, 'Nome').top, 80);
       final apagar = find.widgetWithText(TextButton, 'Apagar remédio');
       expect(r(t, apagar).left, 16);
       expect(r(t, apagar).width, 328);
@@ -478,25 +534,59 @@ void main() {
 
     testWidgets('T5c confirmação', (t) async {
       final db = await ir(t, 'T5c');
-      expect(find.text('Apagar Losartana?'), findsOneWidget);
-      expect(estilo(t, find.text('Apagar Losartana?')).fontSize, 24);
-      final dlg = find.descendant(
-        of: find.byType(AlertDialog),
-        matching: find.byType(Material),
+      final titulo = find.text('Apagar Losartana?');
+      expect(estilo(t, titulo).fontSize, 24);
+      expect(estilo(t, titulo).fontWeight, FontWeight.w500);
+      final dlg = r(
+        t,
+        find
+            .descendant(
+              of: find.byType(Dialog),
+              matching: find.byType(Material),
+            )
+            .first,
       );
-      expect(r(t, dlg.first).left, 24);
-      expect(r(t, dlg.first).width, 312);
-      expect(r(t, find.widgetWithText(TextButton, 'Cancelar')).height, 48);
+      expect(dlg.left, 24);
+      expect(dlg.width, 312);
+      expect(r(t, titulo).topLeft, Offset(48, dlg.top + 24));
+      final texto = find.textContaining('também serão apagados');
+      expect(estilo(t, texto).fontSize, 17);
+      expect(estilo(t, texto).color, _cor.onSurfaceVariant);
+      expect(r(t, texto).top, r(t, titulo).bottom + 16);
+      final cancelar = r(t, find.widgetWithText(OutlinedButton, 'Cancelar'));
+      final apagar = r(t, find.widgetWithText(FilledButton, 'Apagar'));
+      expect(cancelar, Rect.fromLTWH(48, r(t, texto).bottom + 16, 128, 48));
+      expect(apagar, Rect.fromLTWH(184, cancelar.top, 128, 48));
+      expect(dlg.bottom, cancelar.bottom + 24);
+      expect(estilo(t, find.text('Cancelar')).fontSize, 19);
+      expect(estilo(t, find.text('Cancelar')).color, _cor.primary);
+      final borda = t
+          .widget<OutlinedButton>(find.byType(OutlinedButton).last)
+          .style
+          ?.side
+          ?.resolve({});
       expect(
-        r(t, find.widgetWithText(TextButton, 'Cancelar')).top -
-            r(t, find.textContaining('também serão apagados')).bottom,
-        16,
+        borda?.color ??
+            Theme.of(t.element(find.byType(Dialog)))
+                .outlinedButtonTheme
+                .style!
+                .side!
+                .resolve({})!
+                .color,
+        _cor.primary,
       );
+      final fundo = find
+          .descendant(
+            of: find.widgetWithText(FilledButton, 'Apagar'),
+            matching: find.byType(Material),
+          )
+          .first;
+      expect(t.widget<Material>(fundo).color, _cor.error);
+      expect(estilo(t, find.text('Apagar')).color, Colors.white);
       expect(
         t.widget<ModalBarrier>(find.byType(ModalBarrier).last).color,
         Colors.black.withValues(alpha: 0.32),
       );
-      expect(estilo(t, find.text('Apagar')).color, _cor.error);
       await fechar(t, db);
     });
   });
@@ -505,7 +595,7 @@ void main() {
     testWidgets('medidas', (t) async {
       final db = await ir(t, 'T6');
       final sub = r(t, find.text('Losartana'));
-      expect(sub.topLeft, const Offset(16, 64));
+      expect(sub.topLeft, const Offset(16, 80));
       expect(estilo(t, find.text('Losartana')).fontSize, 17);
       final c1 = r(t, find.byType(Card).first);
       expect(c1.top, sub.bottom + 8 + 8);
@@ -536,7 +626,8 @@ void main() {
         ),
         matching: find.byType(Material),
       );
-      expect(r(t, ter.first).left - r(t, chip.first).right, 8);
+      expect(r(t, ter.first).left - r(t, chip.first).right, 12);
+      expect(r(t, chip.first).width, greaterThanOrEqualTo(48));
       final menos = find
           .widgetWithIcon(IconButton, Icons.remove_circle_outline)
           .first;
@@ -547,8 +638,14 @@ void main() {
       expect(t.getSize(icone(menos)), const Size(28, 28));
       final valor = find.text('1').first;
       expect(estilo(t, valor).fontSize, 26);
-      expect(r(t, valor).left - r(t, menos).right, 12);
-      expect(r(t, mais).left - r(t, valor).right, 12);
+      final caixa = r(
+        t,
+        find.ancestor(of: valor, matching: find.byType(ConstrainedBox)).first,
+      );
+      expect(caixa.width, 56);
+      expect(caixa.left - r(t, menos).right, 12);
+      expect(r(t, mais).left - caixa.right, 12);
+      expect(r(t, valor).center.dx, closeTo(caixa.center.dx, 0.5));
       expect(r(t, mais).right, c1.right - 16);
       rodape(t, find.widgetWithText(FilledButton, 'Salvar'), 64);
       await t.scrollUntilVisible(
@@ -571,32 +668,30 @@ void main() {
   group('T7 Registrar compra', () {
     testWidgets('medidas', (t) async {
       final db = await ir(t, 'T7');
-      final campos = find.byType(TextFormField);
       final remedio = find.byType(DropdownButtonFormField<int>);
-      expect(r(t, remedio).top, 80);
+      final rRemedio = campo(t, 'Remédio');
+      expect(rRemedio.top, 80);
+      final escolhidoX = r(
+        t,
+        find.descendant(of: remedio, matching: find.text('Losartana')),
+      );
+      expect(escolhidoX.left, 30);
+      final seta = r(t, find.byIcon(Icons.arrow_drop_down));
+      final bordaRemedio = r(t, remedio);
+      expect(seta, Rect.fromLTWH(306, bordaRemedio.top + 14, 28, 28));
       final escolhido = find.descendant(
         of: remedio,
         matching: find.text('Losartana'),
       );
       expect(estilo(t, escolhido).fontSize, 19);
       expect(estilo(t, escolhido).fontWeight, FontWeight.w400);
-      for (final (i, rotulo) in [
-        'Quantidade (comprimidos)',
-        'Valor pago',
-        'Data',
-      ].indexed) {
-        final c = campos.at(i);
-        expect(
-          find.descendant(of: c, matching: find.text(rotulo)),
-          findsOneWidget,
-        );
-        expect(r(t, c).left, 16);
-        expect(r(t, c).width, 328);
+      var acima = rRemedio;
+      for (final rotulo in ['Quantidade (comprimidos)', 'Valor pago', 'Data']) {
+        final c = campo(t, rotulo);
+        expect(c.top, acima.bottom + 16, reason: rotulo);
+        acima = c;
       }
       expect(find.text('17/12/2026'), findsOneWidget);
-      expect(r(t, campos.at(0)).top, r(t, remedio).bottom + 20);
-      expect(r(t, campos.at(1)).top, r(t, campos.at(0)).bottom + 20);
-      expect(r(t, campos.at(2)).top, r(t, campos.at(1)).bottom + 20);
       rodape(t, find.widgetWithText(FilledButton, 'Salvar compra'), 64);
       await fechar(t, db);
     });
@@ -616,9 +711,8 @@ void main() {
       expect(find.text('42'), findsOneWidget);
       expect(find.text('18,50'), findsOneWidget);
       expect(find.text('02/12/2026'), findsOneWidget);
-      final campos = find.byType(TextFormField);
       final apagar = find.widgetWithText(TextButton, 'Apagar compra');
-      expect(r(t, apagar).top, r(t, campos.last).bottom + 12);
+      expect(r(t, apagar).top, campo(t, 'Data').bottom + 16);
       expect(r(t, apagar).left, 16);
       expect(r(t, apagar).width, 328);
       expect(r(t, apagar).height, 56);
@@ -639,7 +733,7 @@ void main() {
       expect(estilo(t, find.textContaining('18,50').first).fontSize, 34);
       expect(find.text('1 compra'), findsOneWidget);
       final c2 = r(t, find.byType(Card).at(1));
-      expect(c2.top, c1.bottom + 12);
+      expect(c2.top, c1.bottom + 24);
       expect(r(t, find.byType(FotoRemedio).first).size, const Size(64, 64));
       expect(find.text('42 comprimidos'), findsOneWidget);
       expect(find.text('02/12/2026'), findsOneWidget);

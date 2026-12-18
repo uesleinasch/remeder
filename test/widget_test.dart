@@ -6,6 +6,7 @@ import 'package:flutter/material.dart'
     show BackButton, DropdownButtonFormField, SizedBox, TextFormField;
 import 'package:remeder/app.dart';
 import 'package:remeder/core/banco.dart';
+import 'package:remeder/core/widgets.dart';
 import 'package:remeder/core/banco_scope.dart';
 import 'package:remeder/core/doses.dart';
 import 'package:remeder/core/estoque.dart';
@@ -62,7 +63,7 @@ void main() {
     await t.tap(find.text('Salvar'));
     await assentar(t);
     expect(find.text('Digite o nome'), findsOneWidget);
-    await t.enterText(find.widgetWithText(TextFormField, 'Nome'), 'Losartana');
+    await t.enterText(_campo('Nome'), 'Losartana');
     await t.tap(find.text('Salvar'));
     await assentar(t);
     expect(find.text('Horários'), findsOneWidget, reason: 'T5 → T6');
@@ -75,14 +76,8 @@ void main() {
     await assentar(t);
     await t.tap(find.text('Comprar'));
     await assentar(t);
-    await t.enterText(
-      find.widgetWithText(TextFormField, 'Quantidade (unidades)'),
-      '30',
-    );
-    await t.enterText(
-      find.widgetWithText(TextFormField, 'Valor pago'),
-      '24,90',
-    );
+    await t.enterText(_campo('Quantidade (unidades)'), '30');
+    await t.enterText(_campo('Valor pago'), '24,90');
     await t.tap(find.text('Salvar compra'));
     await assentar(t);
     expect(find.text('30 unidades'), findsOneWidget);
@@ -459,3 +454,8 @@ void doseTests() {
     await fechar(t, db);
   });
 }
+
+Finder _campo(String rotulo) => find.descendant(
+  of: find.widgetWithText(CampoRotulado, rotulo),
+  matching: find.byType(TextFormField),
+);

@@ -86,7 +86,7 @@ class _Lista extends StatelessWidget {
             padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 12,
+              spacing: 16,
               children: [
                 Text('Gasto em ${mesExtenso(agora)}', style: sm),
                 Text(moeda(total), style: tema.textTheme.displaySmall),
@@ -127,7 +127,7 @@ class _Lista extends StatelessWidget {
               ),
             ),
           ),
-      ].separados(),
+      ].separados(24),
     );
   }
 }

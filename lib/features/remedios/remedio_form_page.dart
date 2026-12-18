@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 
 import '../../core/banco.dart';
 import '../../core/banco_scope.dart';
-import '../../core/tema.dart';
 import '../../core/widgets.dart';
 import 'horarios_page.dart';
 
@@ -60,8 +59,10 @@ class _RemedioFormPageState extends State<RemedioFormPage> {
 
   Future<void> _apagar(Remedio r) async {
     final banco = BancoScope.of(context);
-    final ok = await confirmarApagar(
+    final ok = await dialogoPadrao(
       context,
+      acao: 'Apagar',
+      perigo: true,
       titulo: 'Apagar ${r.nome}?',
       texto:
           'Os horários, o histórico e as compras deste remédio também '
@@ -83,31 +84,34 @@ class _RemedioFormPageState extends State<RemedioFormPage> {
       body: Form(
         key: _chave,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
           children: [
             if (r == null)
               OutlinedButton.icon(
-                style: botaoContornoAlto,
                 icon: const Icon(Icons.qr_code_scanner),
                 label: const Text('Ler código da caixa'),
                 onPressed: null,
               ),
-            TextFormField(
-              controller: _nome,
-              decoration: const InputDecoration(labelText: 'Nome'),
-              textCapitalization: TextCapitalization.sentences,
-              validator: (v) =>
-                  (v == null || v.trim().isEmpty) ? 'Digite o nome' : null,
-            ).campo,
-            TextFormField(
-              controller: _dosagem,
-              decoration: const InputDecoration(labelText: 'Dosagem'),
-            ).campo,
-            TextFormField(
-              controller: _forma,
-              decoration: const InputDecoration(labelText: 'Forma'),
-              textCapitalization: TextCapitalization.sentences,
-            ).campo,
+            CampoRotulado(
+              rotulo: 'Nome',
+              child: TextFormField(
+                controller: _nome,
+                textCapitalization: TextCapitalization.sentences,
+                validator: (v) =>
+                    (v == null || v.trim().isEmpty) ? 'Digite o nome' : null,
+              ),
+            ),
+            CampoRotulado(
+              rotulo: 'Dosagem',
+              child: TextFormField(controller: _dosagem),
+            ),
+            CampoRotulado(
+              rotulo: 'Forma',
+              child: TextFormField(
+                controller: _forma,
+                textCapitalization: TextCapitalization.sentences,
+              ),
+            ),
             Row(
               spacing: 12,
               children: [
@@ -131,7 +135,7 @@ class _RemedioFormPageState extends State<RemedioFormPage> {
                 label: const Text('Apagar remédio'),
                 onPressed: () => _apagar(r),
               ),
-          ].separados(),
+          ].separados(16),
         ),
       ),
       bottomNavigationBar: SafeArea(

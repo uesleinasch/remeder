@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import 'tema.dart';
-
 class FotoRemedio extends StatelessWidget {
   const FotoRemedio({
     super.key,
@@ -117,9 +115,9 @@ class EstadoVazio extends StatelessWidget {
 }
 
 extension Separados on List<Widget> {
-  List<Widget> separados() => [
+  List<Widget> separados(double espaco) => [
     for (var i = 0; i < length; i++) ...[
-      if (i > 0) const SizedBox(height: 12),
+      if (i > 0) SizedBox(height: espaco),
       this[i],
     ],
   ];
@@ -156,39 +154,124 @@ class LinhaAdaptavel extends StatelessWidget {
   }
 }
 
-extension Campo on Widget {
-  Widget get campo =>
-      Padding(padding: const EdgeInsets.only(top: 8), child: this);
+class CampoRotulado extends StatelessWidget {
+  const CampoRotulado({super.key, required this.rotulo, required this.child});
+  final String rotulo;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    // `.tf small` do quadro: absoluto por dentro da borda de 2, então 9 acima e 10 à direita da borda de fora.
+    final acima = MediaQuery.textScalerOf(context).scale(11);
+    return Padding(
+      padding: EdgeInsets.only(top: acima),
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Semantics(label: rotulo, child: child),
+          Positioned(
+            left: 10,
+            right: 10,
+            top: 2 - acima,
+            child: Align(
+              alignment: Alignment.topLeft,
+              child: ExcludeSemantics(
+                child: ColoredBox(
+                  color: tema.colorScheme.surface,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: Text(
+                      rotulo,
+                      style: tema.textTheme.labelSmall?.copyWith(
+                        fontWeight: FontWeight.w400,
+                        color: tema.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
-Future<bool> confirmarApagar(
+Future<bool> dialogoPadrao(
   BuildContext context, {
   required String titulo,
   String? texto,
+  Widget? conteudo,
+  required String acao,
+  bool perigo = false,
 }) async {
-  final erro = Theme.of(context).colorScheme.error;
+  final tema = Theme.of(context);
+  final c = tema.colorScheme;
+  final acaoStyle = ButtonStyle(
+    minimumSize: const WidgetStatePropertyAll(Size(0, 48)),
+    padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 12)),
+    textStyle: WidgetStatePropertyAll(
+      tema.textTheme.labelLarge?.copyWith(fontSize: 19),
+    ),
+  );
   final ok = await showDialog<bool>(
     context: context,
-    builder: (c) => AlertDialog(
-      titlePadding: EdgeInsets.fromLTRB(24, 24, 24, texto == null ? 16 : 0),
-      contentPadding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
-      title: Text(titulo),
-      content: texto == null ? null : Text(texto),
-      actions: [
-        TextButton(
-          style: botaoDeDialogo,
-          onPressed: () => Navigator.pop(c, false),
+    builder: (ctx) {
+      final botoes = [
+        OutlinedButton(
+          style: acaoStyle,
+          onPressed: () => Navigator.pop(ctx, false),
           child: const Text('Cancelar'),
         ),
-        TextButton(
-          style: botaoDeDialogo.copyWith(
-            foregroundColor: WidgetStatePropertyAll(erro),
+        FilledButton(
+          style: acaoStyle.copyWith(
+            backgroundColor: WidgetStatePropertyAll(
+              perigo ? c.error : c.primary,
+            ),
+            foregroundColor: WidgetStatePropertyAll(
+              perigo ? c.onError : c.onPrimary,
+            ),
           ),
-          onPressed: () => Navigator.pop(c, true),
-          child: const Text('Apagar'),
+          onPressed: () => Navigator.pop(ctx, true),
+          child: Text(acao),
         ),
-      ],
-    ),
+      ];
+      return Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 16,
+            children: [
+              Text(titulo, style: tema.textTheme.titleLarge),
+              if (texto != null)
+                Text(
+                  texto,
+                  style: tema.textTheme.titleSmall?.copyWith(
+                    color: c.onSurfaceVariant,
+                  ),
+                ),
+              if (conteudo != null) Center(child: conteudo),
+              if (textoGrande(context))
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 8,
+                  children: botoes,
+                )
+              else
+                Row(
+                  spacing: 8,
+                  children: [for (final b in botoes) Expanded(child: b)],
+                ),
+            ],
+          ),
+        ),
+      );
+    },
   );
   return ok == true;
 }
