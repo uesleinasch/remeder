@@ -117,7 +117,7 @@ class EstadoVazio extends StatelessWidget {
 extension Separados on List<Widget> {
   List<Widget> separados(double espaco) => [
     for (var i = 0; i < length; i++) ...[
-      if (i > 0) SizedBox(height: espaco),
+      if (i > 0) SizedBox(height: this[i] is Dica ? espaco - 4 : espaco),
       this[i],
     ],
   ];
@@ -195,6 +195,196 @@ class CampoRotulado extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class ListaSuspensa<T> extends StatelessWidget {
+  const ListaSuspensa({
+    super.key,
+    required this.rotulo,
+    required this.valor,
+    required this.itens,
+    this.onChanged,
+    this.validator,
+  });
+  final String rotulo;
+  final T? valor;
+  final Map<T, String> itens;
+  final ValueChanged<T?>? onChanged;
+  final FormFieldValidator<T>? validator;
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    return CampoRotulado(
+      rotulo: rotulo,
+      child: DropdownButtonFormField<T>(
+        key: ValueKey(valor),
+        initialValue: valor,
+        isExpanded: true,
+        itemHeight: null,
+        selectedItemBuilder: (_) => [
+          for (final t in itens.values)
+            Text(t, maxLines: 1, overflow: TextOverflow.ellipsis),
+        ],
+        style: tema.textTheme.bodyLarge,
+        // O dropdown mede no mínimo 24 por dentro: 15,125 em cima e embaixo põe o texto a 16
+        // da borda e fecha os 54,25 do quadro. A seta de 28 vai a 14 do topo e a 10 da direita
+        // (o InputDecorator não deixa menos de 12 de padding no fim).
+        icon: SizedBox(
+          width: 28,
+          height: 24,
+          child: OverflowBox(
+            maxHeight: 28,
+            alignment: Alignment.topCenter,
+            child: Transform.translate(
+              offset: const Offset(2, -1.125),
+              child: const Icon(Icons.arrow_drop_down, size: 28),
+            ),
+          ),
+        ),
+        iconDisabledColor: tema.colorScheme.outline,
+        decoration: InputDecoration(
+          enabled: onChanged != null,
+          contentPadding: const EdgeInsets.fromLTRB(10, 15.125, 10, 15.125),
+        ),
+        items: [
+          for (final MapEntry(:key, :value) in itens.entries)
+            DropdownMenuItem(value: key, child: Text(value)),
+        ],
+        onChanged: onChanged,
+        validator: validator,
+      ),
+    );
+  }
+}
+
+class LinhaChave extends StatelessWidget {
+  const LinhaChave({
+    super.key,
+    required this.texto,
+    required this.valor,
+    required this.onChanged,
+  });
+  final String texto;
+  final bool valor;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+    child: InkWell(
+      onTap: () => onChanged(!valor),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48),
+        child: Row(
+          spacing: 12,
+          children: [
+            Expanded(
+              child: Text(texto, style: Theme.of(context).textTheme.bodyLarge),
+            ),
+            Switch(value: valor, onChanged: onChanged),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+class Dica extends StatelessWidget {
+  const Dica(this.texto, {super.key, this.icone});
+  final String texto;
+  final IconData? icone;
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    final cor = tema.colorScheme.onSurfaceVariant;
+    final estilo = tema.textTheme.labelSmall?.copyWith(
+      fontWeight: FontWeight.w400,
+      color: cor,
+    );
+    return Text.rich(
+      TextSpan(
+        style: estilo,
+        children: [
+          if (icone != null) ...[
+            WidgetSpan(
+              alignment: PlaceholderAlignment.middle,
+              child: Icon(icone, size: 16, color: cor),
+            ),
+            const TextSpan(text: ' '),
+          ],
+          TextSpan(text: texto),
+        ],
+      ),
+    );
+  }
+}
+
+class Contador extends StatelessWidget {
+  const Contador({
+    super.key,
+    required this.valor,
+    required this.onMenos,
+    required this.onMais,
+  });
+  final String valor;
+  final VoidCallback? onMenos;
+  final VoidCallback? onMais;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    spacing: 12,
+    children: [
+      IconButton(
+        tooltip: 'Menos',
+        icon: const Icon(Icons.remove_circle_outline),
+        onPressed: onMenos,
+      ),
+      ConstrainedBox(
+        constraints: const BoxConstraints(minWidth: 56),
+        child: Text(
+          valor,
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.headlineSmall,
+        ),
+      ),
+      IconButton(
+        tooltip: 'Mais',
+        icon: const Icon(Icons.add_circle_outline),
+        onPressed: onMais,
+      ),
+    ],
+  );
+}
+
+class LinhaContador extends StatelessWidget {
+  const LinhaContador({
+    super.key,
+    required this.rotulo,
+    required this.contador,
+  });
+  final String rotulo;
+  final Contador contador;
+
+  @override
+  Widget build(BuildContext context) {
+    final texto = Text(rotulo, style: Theme.of(context).textTheme.bodyLarge);
+    if (textoGrande(context)) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 8,
+        children: [texto, contador],
+      );
+    }
+    return Row(
+      spacing: 12,
+      children: [
+        Expanded(child: texto),
+        contador,
+      ],
     );
   }
 }

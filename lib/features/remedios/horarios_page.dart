@@ -13,7 +13,7 @@ class _Item {
     : this(h, h.minutoDoDia, h.unidadesPorDose, h.diasSemanaMascara);
   final Horario? original;
   int minuto;
-  int unidades;
+  double unidades;
   int mascara;
 }
 
@@ -160,28 +160,6 @@ class _HorariosPageState extends State<HorariosPage> {
   }
 
   Widget _card(_Item i, ThemeData tema, TextStyle? sm) {
-    final grande = textoGrande(context);
-    final unidades = Text('Unidades por dose', style: tema.textTheme.bodyLarge);
-    final contador = [
-      IconButton(
-        tooltip: 'Menos',
-        icon: const Icon(Icons.remove_circle_outline),
-        onPressed: i.unidades > 1 ? () => setState(() => i.unidades--) : null,
-      ),
-      ConstrainedBox(
-        constraints: const BoxConstraints(minWidth: 56),
-        child: Text(
-          '${i.unidades}',
-          textAlign: TextAlign.center,
-          style: tema.textTheme.headlineSmall,
-        ),
-      ),
-      IconButton(
-        tooltip: 'Mais',
-        icon: const Icon(Icons.add_circle_outline),
-        onPressed: () => setState(() => i.unidades++),
-      ),
-    ];
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -219,17 +197,16 @@ class _HorariosPageState extends State<HorariosPage> {
                 ),
               ],
             ),
-            if (grande) ...[
-              unidades,
-              Row(spacing: 12, children: contador),
-            ] else
-              Row(
-                spacing: 12,
-                children: [
-                  Expanded(child: unidades),
-                  ...contador,
-                ],
+            LinhaContador(
+              rotulo: 'Unidades por dose',
+              contador: Contador(
+                valor: numeroTexto(i.unidades),
+                onMenos: i.unidades > 1
+                    ? () => setState(() => i.unidades--)
+                    : null,
+                onMais: () => setState(() => i.unidades++),
               ),
+            ),
             Wrap(
               spacing: 12,
               runSpacing: 4,

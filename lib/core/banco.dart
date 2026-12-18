@@ -4,14 +4,25 @@ import 'package:drift_flutter/drift_flutter.dart';
 import 'doses.dart' show relogio;
 
 import 'banco.steps.dart';
+import 'tipo.dart';
 
 part 'banco.g.dart';
+
+extension TipoDoRemedio on Remedio {
+  Tipo get tipoRemedio => Tipo.de(tipo);
+}
 
 class Remedios extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get nome => text()();
   TextColumn get dosagem => text().nullable()();
-  TextColumn get forma => text().nullable()();
+  TextColumn get tipo => text().withDefault(const Constant('comprimido'))();
+  BoolColumn get podePartir => boolean().withDefault(const Constant(false))();
+  IntColumn get gotasPorMl => integer().withDefault(const Constant(20))();
+  BoolColumn get seNecessario => boolean().withDefault(const Constant(false))();
+  RealColumn get doseSeNecessario => real().withDefault(const Constant(1))();
+  IntColumn get intervaloMinHoras => integer().nullable()();
+  IntColumn get maxPorDia => integer().nullable()();
   TextColumn get codigoBarras => text().nullable()();
   TextColumn get fotoPath => text().nullable()();
 }
@@ -20,7 +31,10 @@ class Compras extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get remedioId =>
       integer().references(Remedios, #id, onDelete: KeyAction.cascade)();
-  IntColumn get quantidade => integer()();
+  RealColumn get quantidade => real()();
+  TextColumn get embalagem => text().withDefault(const Constant('caixa'))();
+  IntColumn get embalagens => integer().withDefault(const Constant(1))();
+  RealColumn get porEmbalagem => real().nullable()();
   IntColumn get valorCentavos => integer().nullable()();
   DateTimeColumn get data => dateTime()();
 }
@@ -30,7 +44,7 @@ class Horarios extends Table {
   IntColumn get remedioId =>
       integer().references(Remedios, #id, onDelete: KeyAction.cascade)();
   IntColumn get minutoDoDia => integer()();
-  IntColumn get unidadesPorDose => integer().withDefault(const Constant(1))();
+  RealColumn get unidadesPorDose => real().withDefault(const Constant(1))();
   IntColumn get diasSemanaMascara =>
       integer().withDefault(const Constant(127))();
   BoolColumn get ativo => boolean().withDefault(const Constant(true))();
@@ -44,7 +58,7 @@ class Doses extends Table {
   DateTimeColumn get previstaPara => dateTime()();
   DateTimeColumn get tomadaEm => dateTime().nullable()();
   BoolColumn get pulada => boolean().withDefault(const Constant(false))();
-  IntColumn get unidades => integer().withDefault(const Constant(1))();
+  RealColumn get unidades => real().withDefault(const Constant(1))();
 
   @override
   List<Set<Column>> get uniqueKeys => [
@@ -52,12 +66,31 @@ class Doses extends Table {
   ];
 }
 
-@DriftDatabase(tables: [Remedios, Compras, Horarios, Doses])
+class DosesExtras extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get remedioId =>
+      integer().references(Remedios, #id, onDelete: KeyAction.cascade)();
+  RealColumn get quantidade => real()();
+  DateTimeColumn get tomadaEm => dateTime()();
+  TextColumn get motivo => text().nullable()();
+}
+
+class AjustesEstoque extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get remedioId =>
+      integer().references(Remedios, #id, onDelete: KeyAction.cascade)();
+  RealColumn get diferenca => real()();
+  DateTimeColumn get data => dateTime()();
+}
+
+@DriftDatabase(
+  tables: [Remedios, Compras, Horarios, Doses, DosesExtras, AjustesEstoque],
+)
 class Banco extends _$Banco {
   Banco([QueryExecutor? e]) : super(e ?? driftDatabase(name: 'remeder'));
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -80,6 +113,52 @@ class Banco extends _$Banco {
           'UPDATE doses SET unidades = (SELECT unidades_por_dose FROM horarios '
           'WHERE horarios.id = doses.horario_id)',
         );
+      },
+      from2To3: (m, schema) async {
+        // Forma era texto livre; vira o tipo, que fixa a unidade.
+        await m.alterTable(
+          TableMigration(
+            schema.remedios,
+            columnTransformer: {
+              schema.remedios.tipo: const CustomExpression<String>(
+                "CASE WHEN forma LIKE '%psul%' THEN 'capsula' "
+                "WHEN forma LIKE '%sach%' THEN 'sache' "
+                "WHEN forma LIKE '%gota%' THEN 'gotas' "
+                "WHEN forma LIKE '%quid%' OR forma LIKE '%xarope%' "
+                "OR forma LIKE '%susp%' OR forma LIKE '%solu%' THEN 'liquido' "
+                "ELSE 'comprimido' END",
+              ),
+            },
+            newColumns: [
+              schema.remedios.tipo,
+              schema.remedios.podePartir,
+              schema.remedios.gotasPorMl,
+              schema.remedios.seNecessario,
+              schema.remedios.doseSeNecessario,
+              schema.remedios.intervaloMinHoras,
+              schema.remedios.maxPorDia,
+            ],
+          ),
+        );
+        await m.alterTable(
+          TableMigration(
+            schema.compras,
+            columnTransformer: {
+              schema.compras.porEmbalagem: const CustomExpression<double>(
+                'CAST(quantidade AS REAL)',
+              ),
+            },
+            newColumns: [
+              schema.compras.embalagem,
+              schema.compras.embalagens,
+              schema.compras.porEmbalagem,
+            ],
+          ),
+        );
+        await m.alterTable(TableMigration(schema.horarios));
+        await m.alterTable(TableMigration(schema.doses));
+        await m.createTable(schema.dosesExtras);
+        await m.createTable(schema.ajustesEstoque);
       },
     ),
     beforeOpen: (d) => customStatement('PRAGMA foreign_keys = ON'),

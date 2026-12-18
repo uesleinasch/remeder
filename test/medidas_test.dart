@@ -7,7 +7,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:remeder/app.dart';
 import 'package:remeder/core/banco.dart';
+import 'package:remeder/core/banco_scope.dart';
 import 'package:remeder/core/doses.dart';
+import 'package:remeder/core/tipo.dart';
 import 'package:remeder/core/widgets.dart';
 
 import 'widget_test.dart' show abrir, assentar, fechar;
@@ -37,11 +39,7 @@ Future<void> _carregarFontes() async {
 
 Future<void> _semear(Banco db) async {
   RemediosCompanion remedio(String nome, String dose) =>
-      RemediosCompanion.insert(
-        nome: nome,
-        dosagem: Value(dose),
-        forma: const Value('Comprimido'),
-      );
+      RemediosCompanion.insert(nome: nome, dosagem: Value(dose));
   final los = await db.into(db.remedios).insert(remedio('Losartana', '50 mg'));
   final met = await db
       .into(db.remedios)
@@ -58,12 +56,13 @@ Future<void> _semear(Banco db) async {
   final h8 = await horario(los, 8 * 60);
   final h20 = await horario(los, 20 * 60);
   final h12 = await horario(met, 12 * 60);
-  Future<void> compra(int qtd, int valor, DateTime data) => db
+  Future<void> compra(double qtd, int valor, DateTime data) => db
       .into(db.compras)
       .insert(
         ComprasCompanion.insert(
           remedioId: met,
           quantidade: qtd,
+          porEmbalagem: Value(qtd),
           valorCentavos: Value(valor),
           data: data,
         ),
@@ -150,6 +149,18 @@ final Map<String, (_Caminho, bool)> _telas = {
     },
     false,
   ),
+  'T5d': (
+    (t) async {
+      await _t3(t);
+      await _ir(t, 'Adicionar remédio');
+      await _ir(t, 'Comprimido');
+      await _ir(t, 'Gotas');
+      await _ir(t, 'Também uso quando preciso');
+      await t.drag(find.byType(Scrollable).first, const Offset(0, 1000));
+      await assentar(t);
+    },
+    false,
+  ),
   'T6': (
     (t) async {
       await _t4(t);
@@ -168,6 +179,28 @@ final Map<String, (_Caminho, bool)> _telas = {
     (t) async {
       await _ir(t, 'Compras');
       await _ir(t, '42 comprimidos');
+    },
+    false,
+  ),
+  'T7c': (
+    (t) async {
+      final banco = BancoScope.of(t.element(find.byType(Navegacao)));
+      await t.runAsync(
+        () => banco
+            .into(banco.remedios)
+            .insert(
+              RemediosCompanion.insert(
+                nome: 'Dipirona',
+                dosagem: const Value('500 mg/ml'),
+                tipo: const Value('gotas'),
+              ),
+            ),
+      );
+      await _t3(t);
+      await _ir(t, 'Dipirona');
+      await _ir(t, 'Comprar');
+      await t.enterText(find.byType(TextFormField).first, '20');
+      await assentar(t);
     },
     false,
   ),
@@ -193,7 +226,12 @@ void main() {
   Finder icone(Finder de) =>
       find.descendant(of: de, matching: find.byType(Icon)).first;
   // Campo do quadro (.tf): rótulo 14 a 9 acima da borda e 14 à direita; texto a 14 e 16; borda 54,25.
-  Rect campo(WidgetTester t, String rotulo) {
+  Rect campo(
+    WidgetTester t,
+    String rotulo, {
+    double x = 16,
+    double largura = 328,
+  }) {
     final texto = find.text(rotulo).last;
     final borda = r(
       t,
@@ -215,8 +253,8 @@ void main() {
       expect(r(t, digitado).left, borda.left + 14, reason: '$rotulo texto x');
       expect(r(t, digitado).top, borda.top + 16, reason: '$rotulo texto y');
     }
-    expect(borda.left, 16, reason: '$rotulo x');
-    expect(borda.width, 328, reason: '$rotulo largura');
+    expect(borda.left, x, reason: '$rotulo x');
+    expect(borda.width, largura, reason: '$rotulo largura');
     expect(borda.height, closeTo(54.25, 0.5), reason: '$rotulo altura');
     expect(l.left, borda.left + 14, reason: '$rotulo rótulo x');
     expect(l.top, closeTo(borda.top - 9, 0.5), reason: '$rotulo rótulo y');
@@ -224,6 +262,37 @@ void main() {
     expect(estilo(t, texto).color, _cor.onSurfaceVariant);
     // Topo da margem de 11, de onde o quadro conta o espaço do campo.
     return Rect.fromLTRB(borda.left, borda.top - 11, borda.right, borda.bottom);
+  }
+
+  Rect chave(WidgetTester t, String texto, double topo) {
+    final linha = r(
+      t,
+      find.ancestor(of: find.text(texto), matching: find.byType(InkWell)).first,
+    );
+    expect(linha.top, closeTo(topo, 0.5), reason: '$texto y');
+    expect(linha.left, 16);
+    expect(linha.width, 328);
+    expect(linha.height, 48);
+    final sw = r(
+      t,
+      find.descendant(
+        of: find
+            .ancestor(of: find.text(texto), matching: find.byType(InkWell))
+            .first,
+        matching: find.byType(Switch),
+      ),
+    );
+    expect(sw.right, 344, reason: '$texto chave à direita');
+    expect(sw.width, 52, reason: 'trilho de 52 encostado na direita');
+    expect(estilo(t, find.text(texto)).fontSize, 19);
+    return linha;
+  }
+
+  Rect dica(WidgetTester t, String texto, double topo) {
+    final d = r(t, find.textContaining(texto, findRichText: true).last);
+    expect(d.top, closeTo(topo, 0.5), reason: '$texto y');
+    expect(d.left, 16);
+    return d;
   }
 
   void rodape(WidgetTester t, Finder f, double altura) {
@@ -471,7 +540,7 @@ void main() {
         t.getSize(find.byIcon(Icons.schedule_outlined).first),
         const Size(28, 28),
       );
-      expect(r(t, find.text('1 un.').first).right, c2.right - 16);
+      expect(r(t, find.text('1 comp.').first).right, c2.right - 16);
       final mudar = r(t, find.widgetWithText(OutlinedButton, 'Mudar horários'));
       expect(mudar, Rect.fromLTWH(32, mudar.top, 296, 48));
       expect(c2.bottom, mudar.bottom + 16);
@@ -503,19 +572,90 @@ void main() {
       final ler = find.widgetWithText(OutlinedButton, 'Ler código da caixa');
       expect(r(t, ler), const Rect.fromLTWH(16, 80, 328, 56));
       expect(t.getSize(icone(ler)), const Size(28, 28));
-      expect(find.byType(TextFormField), findsNWidgets(3));
       final nome = campo(t, 'Nome');
-      expect(nome.top, r(t, ler).bottom + 16);
-      final dosagem = campo(t, 'Dosagem');
-      expect(dosagem.top, nome.bottom + 16);
-      final forma = campo(t, 'Forma');
-      expect(forma.top, dosagem.bottom + 16);
+      expect(nome.top, closeTo(r(t, ler).bottom + 16, 0.5));
+      final tipo = campo(t, 'Tipo');
+      expect(tipo.top, closeTo(nome.bottom + 16, 0.5));
+      expect(find.text('Comprimido'), findsWidgets);
+      final dosagem = campo(t, 'Dosagem', largura: 196);
+      final unidade = campo(t, 'Unidade', x: 224, largura: 120);
+      expect(dosagem.top, closeTo(tipo.bottom + 16, 0.5));
+      expect(unidade.top, dosagem.top);
+      expect(find.text('mg'), findsWidgets);
+      final partir = chave(t, 'Pode partir o comprimido?', unidade.bottom + 16);
+      final d1 = dica(t, 'revestido ou de liberação', partir.bottom + 12);
+      final sos = chave(t, 'Também uso quando preciso', d1.bottom + 16);
+      final d2 = dica(t, 'Para crise, dor', sos.bottom + 12);
+      final dicaSpan =
+          (t
+                          .renderObject<RenderParagraph>(
+                            find
+                                .textContaining(
+                                  'Para crise',
+                                  findRichText: true,
+                                )
+                                .last,
+                          )
+                          .text
+                      as TextSpan)
+                  .children!
+                  .first
+              as TextSpan;
+      expect(dicaSpan.style!.fontSize, 14);
+      expect(dicaSpan.style!.color, _cor.onSurfaceVariant);
       final foto = r(t, find.byType(FotoRemedio));
-      expect(foto.left, 16);
-      expect(foto.size, const Size(64, 64));
-      expect(foto.top, forma.bottom + 16);
+      expect(foto, Rect.fromLTWH(16, d2.bottom + 16, 64, 64));
       expect(r(t, find.text('Foto da caixa (opcional)')).left, foto.right + 12);
       rodape(t, find.widgetWithText(FilledButton, 'Salvar'), 64);
+      await fechar(t, db);
+    });
+
+    testWidgets('T5d gotas e uso quando preciso', (t) async {
+      final db = await ir(t, 'T5d');
+      final tipo = campo(t, 'Tipo');
+      expect(find.text('Gotas'), findsWidgets);
+      final dosagem = campo(t, 'Dosagem', largura: 196);
+      expect(dosagem.top, closeTo(tipo.bottom + 16, 0.5));
+      expect(find.text('mg/ml'), findsWidgets);
+      expect(find.text('Pode partir o comprimido?'), findsNothing);
+      final gotas = campo(t, 'Gotas por ml');
+      expect(gotas.top, closeTo(dosagem.bottom + 16, 0.5));
+      expect(find.text('20'), findsWidgets);
+      final d1 = dica(t, 'Muda de remédio para remédio', gotas.bottom + 12);
+      final sos = chave(t, 'Também uso quando preciso', d1.bottom + 16);
+      expect(
+        find.textContaining('Para crise', findRichText: true),
+        findsNothing,
+      );
+      final dose = r(t, find.text('Dose'));
+      final caixa = r(
+        t,
+        find
+            .ancestor(
+              of: find.text('1').last,
+              matching: find.byType(ConstrainedBox),
+            )
+            .first,
+      );
+      expect(caixa.width, 56);
+      expect(caixa.right, 344 - 48 - 12);
+      expect(dose.left, 16);
+      expect(dose.center.dy, closeTo(caixa.center.dy, 1));
+      final linhaDose = r(
+        t,
+        find.widgetWithIcon(IconButton, Icons.add_circle_outline),
+      );
+      expect(linhaDose.top, closeTo(sos.bottom + 16, 0.5));
+      await t.scrollUntilVisible(
+        find.textContaining('Use o que está na receita', findRichText: true),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await t.pump();
+      final intervalo = campo(t, 'Intervalo mínimo');
+      final maximo = campo(t, 'Máximo por dia');
+      expect(maximo.top, closeTo(intervalo.bottom + 16, 0.5));
+      dica(t, 'Use o que está na receita', maximo.bottom + 12);
       await fechar(t, db);
     });
 
@@ -523,7 +663,38 @@ void main() {
       final db = await ir(t, 'T5b');
       expect(find.text('Editar remédio'), findsOneWidget);
       expect(find.text('Ler código da caixa'), findsNothing);
-      expect(campo(t, 'Nome').top, 80);
+      final nome = campo(t, 'Nome');
+      expect(nome.top, 80);
+      final tipo = campo(t, 'Tipo');
+      expect(tipo.top, nome.bottom + 16);
+      final travado = t.widget<InputDecorator>(
+        find.descendant(
+          of: find.byType(DropdownButtonFormField<Tipo>),
+          matching: find.byType(InputDecorator),
+        ),
+      );
+      expect(travado.decoration.enabled, isFalse);
+      expect(
+        travado.decoration.disabledBorder?.borderSide.color ??
+            Theme.of(t.element(find.byType(DropdownButtonFormField<Tipo>)))
+                .inputDecorationTheme
+                .disabledBorder!
+                .borderSide
+                .color,
+        const Color(0xFFC0C9C1),
+      );
+      dica(t, 'Não dá para trocar', tipo.bottom + 12);
+      expect(
+        find.textContaining('Para crise', findRichText: true),
+        findsOneWidget,
+        reason: 'dica sempre que a chave está desligada',
+      );
+      await t.scrollUntilVisible(
+        find.text('Apagar remédio'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await t.pump(const Duration(seconds: 1));
       final apagar = find.widgetWithText(TextButton, 'Apagar remédio');
       expect(r(t, apagar).left, 16);
       expect(r(t, apagar).width, 328);
@@ -676,7 +847,13 @@ void main() {
         find.descendant(of: remedio, matching: find.text('Losartana')),
       );
       expect(escolhidoX.left, 30);
-      final seta = r(t, find.byIcon(Icons.arrow_drop_down));
+      final seta = r(
+        t,
+        find.descendant(
+          of: remedio,
+          matching: find.byIcon(Icons.arrow_drop_down),
+        ),
+      );
       final bordaRemedio = r(t, remedio);
       expect(seta, Rect.fromLTWH(306, bordaRemedio.top + 14, 28, 28));
       final escolhido = find.descendant(
@@ -685,14 +862,81 @@ void main() {
       );
       expect(estilo(t, escolhido).fontSize, 19);
       expect(estilo(t, escolhido).fontWeight, FontWeight.w400);
-      var acima = rRemedio;
-      for (final rotulo in ['Quantidade (comprimidos)', 'Valor pago', 'Data']) {
+      final emb = campo(t, 'Embalagem');
+      expect(emb.top, closeTo(rRemedio.bottom + 16, 0.5));
+      expect(find.text('Caixa'), findsWidgets);
+      final menos = r(
+        t,
+        find.widgetWithIcon(IconButton, Icons.remove_circle_outline),
+      );
+      expect(menos.top, closeTo(emb.bottom + 16, 0.5));
+      expect(menos.right, 344 - 48 - 12 - 56 - 12);
+      expect(
+        find.text('1'),
+        findsOneWidget,
+        reason: 'contador só com o número',
+      );
+      var acima = Rect.fromLTRB(16, menos.top, 344, menos.bottom);
+      for (final rotulo in ['Comprimidos por caixa', 'Valor pago', 'Data']) {
         final c = campo(t, rotulo);
-        expect(c.top, acima.bottom + 16, reason: rotulo);
+        expect(c.top, closeTo(acima.bottom + 16, 0.5), reason: rotulo);
         acima = c;
       }
       expect(find.text('17/12/2026'), findsOneWidget);
       rodape(t, find.widgetWithText(FilledButton, 'Salvar compra'), 64);
+      await fechar(t, db);
+    });
+  });
+
+  group('T7c Registrar compra em frasco', () {
+    testWidgets('medidas', (t) async {
+      final db = await ir(t, 'T7c');
+      final remedio = campo(t, 'Remédio');
+      final emb = campo(t, 'Embalagem');
+      expect(emb.top, remedio.bottom + 16);
+      expect(find.text('Frasco'), findsWidgets);
+      final qtd = r(t, find.text('Quantidade'));
+      expect(qtd.left, 16);
+      expect(estilo(t, find.text('Quantidade')).fontSize, 19);
+      final menos = r(
+        t,
+        find.widgetWithIcon(IconButton, Icons.remove_circle_outline),
+      );
+      expect(menos.size, const Size(48, 48));
+      expect(
+        t
+            .widget<IconButton>(
+              find.widgetWithIcon(IconButton, Icons.remove_circle_outline),
+            )
+            .onPressed,
+        isNull,
+        reason: '− desabilitado no valor mínimo',
+      );
+      expect(menos.top, closeTo(emb.bottom + 16, 0.5));
+      final ml = campo(t, 'ml por frasco');
+      expect(ml.top, closeTo(menos.bottom + 16, 0.5));
+      final info = find.textContaining('400 gotas', findRichText: true);
+      expect(info, findsOneWidget);
+      expect(
+        find.textContaining('20 ml × 20 gotas por ml', findRichText: true),
+        findsOneWidget,
+      );
+      final caixa = r(
+        t,
+        find.ancestor(of: info, matching: find.byType(Container)).first,
+      );
+      expect(caixa, Rect.fromLTWH(16, ml.bottom + 16, 328, caixa.height));
+      expect(r(t, info).left, 32);
+      expect(r(t, info).top, caixa.top + 12);
+      final span =
+          (t.renderObject<RenderParagraph>(info).text as TextSpan)
+                  .children!
+                  .first
+              as TextSpan;
+      expect(span.style!.fontSize, 17);
+      expect(span.style!.color, const Color(0xFF00210F));
+      final valor = campo(t, 'Valor pago');
+      expect(valor.top, caixa.bottom + 16);
       await fechar(t, db);
     });
   });

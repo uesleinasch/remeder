@@ -115,7 +115,10 @@ class _Lista extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(r.nome, style: tema.textTheme.titleMedium),
-                      Text(quantidadeTexto(c.quantidade, r.forma), style: sm),
+                      Text(
+                        quantidadeTexto(c.quantidade, r.tipoRemedio),
+                        style: sm,
+                      ),
                       Text(dataBr(c.data), style: sm),
                     ],
                   ),

@@ -56,8 +56,8 @@ class RemedioDetalhePage extends StatelessWidget {
                               alignment: Alignment.centerLeft,
                               child: Text(
                                 quantidadeTexto(
-                                  item.estoque < 0 ? 0 : item.estoque,
-                                  r.forma,
+                                  item.estoque < 0 ? 0.0 : item.estoque,
+                                  r.tipoRemedio,
                                 ),
                                 style: tema.textTheme.displaySmall,
                               ),
@@ -92,7 +92,7 @@ class RemedioDetalhePage extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            '${h.unidadesPorDose} un.',
+                            '${numeroTexto(h.unidadesPorDose)} ${r.tipoRemedio.abreviado}',
                             style: tema.textTheme.bodyLarge,
                           ),
                         ],

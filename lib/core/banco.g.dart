@@ -41,13 +41,90 @@ class $RemediosTable extends Remedios with TableInfo<$RemediosTable, Remedio> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _formaMeta = const VerificationMeta('forma');
+  static const VerificationMeta _tipoMeta = const VerificationMeta('tipo');
   @override
-  late final GeneratedColumn<String> forma = GeneratedColumn<String>(
-    'forma',
+  late final GeneratedColumn<String> tipo = GeneratedColumn<String>(
+    'tipo',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('comprimido'),
+  );
+  static const VerificationMeta _podePartirMeta = const VerificationMeta(
+    'podePartir',
+  );
+  @override
+  late final GeneratedColumn<bool> podePartir = GeneratedColumn<bool>(
+    'pode_partir',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("pode_partir" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _gotasPorMlMeta = const VerificationMeta(
+    'gotasPorMl',
+  );
+  @override
+  late final GeneratedColumn<int> gotasPorMl = GeneratedColumn<int>(
+    'gotas_por_ml',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(20),
+  );
+  static const VerificationMeta _seNecessarioMeta = const VerificationMeta(
+    'seNecessario',
+  );
+  @override
+  late final GeneratedColumn<bool> seNecessario = GeneratedColumn<bool>(
+    'se_necessario',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("se_necessario" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _doseSeNecessarioMeta = const VerificationMeta(
+    'doseSeNecessario',
+  );
+  @override
+  late final GeneratedColumn<double> doseSeNecessario = GeneratedColumn<double>(
+    'dose_se_necessario',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _intervaloMinHorasMeta = const VerificationMeta(
+    'intervaloMinHoras',
+  );
+  @override
+  late final GeneratedColumn<int> intervaloMinHoras = GeneratedColumn<int>(
+    'intervalo_min_horas',
     aliasedName,
     true,
-    type: DriftSqlType.string,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _maxPorDiaMeta = const VerificationMeta(
+    'maxPorDia',
+  );
+  @override
+  late final GeneratedColumn<int> maxPorDia = GeneratedColumn<int>(
+    'max_por_dia',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
   static const VerificationMeta _codigoBarrasMeta = const VerificationMeta(
@@ -77,7 +154,13 @@ class $RemediosTable extends Remedios with TableInfo<$RemediosTable, Remedio> {
     id,
     nome,
     dosagem,
-    forma,
+    tipo,
+    podePartir,
+    gotasPorMl,
+    seNecessario,
+    doseSeNecessario,
+    intervaloMinHoras,
+    maxPorDia,
     codigoBarras,
     fotoPath,
   ];
@@ -110,10 +193,58 @@ class $RemediosTable extends Remedios with TableInfo<$RemediosTable, Remedio> {
         dosagem.isAcceptableOrUnknown(data['dosagem']!, _dosagemMeta),
       );
     }
-    if (data.containsKey('forma')) {
+    if (data.containsKey('tipo')) {
       context.handle(
-        _formaMeta,
-        forma.isAcceptableOrUnknown(data['forma']!, _formaMeta),
+        _tipoMeta,
+        tipo.isAcceptableOrUnknown(data['tipo']!, _tipoMeta),
+      );
+    }
+    if (data.containsKey('pode_partir')) {
+      context.handle(
+        _podePartirMeta,
+        podePartir.isAcceptableOrUnknown(data['pode_partir']!, _podePartirMeta),
+      );
+    }
+    if (data.containsKey('gotas_por_ml')) {
+      context.handle(
+        _gotasPorMlMeta,
+        gotasPorMl.isAcceptableOrUnknown(
+          data['gotas_por_ml']!,
+          _gotasPorMlMeta,
+        ),
+      );
+    }
+    if (data.containsKey('se_necessario')) {
+      context.handle(
+        _seNecessarioMeta,
+        seNecessario.isAcceptableOrUnknown(
+          data['se_necessario']!,
+          _seNecessarioMeta,
+        ),
+      );
+    }
+    if (data.containsKey('dose_se_necessario')) {
+      context.handle(
+        _doseSeNecessarioMeta,
+        doseSeNecessario.isAcceptableOrUnknown(
+          data['dose_se_necessario']!,
+          _doseSeNecessarioMeta,
+        ),
+      );
+    }
+    if (data.containsKey('intervalo_min_horas')) {
+      context.handle(
+        _intervaloMinHorasMeta,
+        intervaloMinHoras.isAcceptableOrUnknown(
+          data['intervalo_min_horas']!,
+          _intervaloMinHorasMeta,
+        ),
+      );
+    }
+    if (data.containsKey('max_por_dia')) {
+      context.handle(
+        _maxPorDiaMeta,
+        maxPorDia.isAcceptableOrUnknown(data['max_por_dia']!, _maxPorDiaMeta),
       );
     }
     if (data.containsKey('codigo_barras')) {
@@ -152,9 +283,33 @@ class $RemediosTable extends Remedios with TableInfo<$RemediosTable, Remedio> {
         DriftSqlType.string,
         data['${effectivePrefix}dosagem'],
       ),
-      forma: attachedDatabase.typeMapping.read(
+      tipo: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}forma'],
+        data['${effectivePrefix}tipo'],
+      )!,
+      podePartir: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}pode_partir'],
+      )!,
+      gotasPorMl: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}gotas_por_ml'],
+      )!,
+      seNecessario: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}se_necessario'],
+      )!,
+      doseSeNecessario: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}dose_se_necessario'],
+      )!,
+      intervaloMinHoras: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}intervalo_min_horas'],
+      ),
+      maxPorDia: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}max_por_dia'],
       ),
       codigoBarras: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -177,14 +332,26 @@ class Remedio extends DataClass implements Insertable<Remedio> {
   final int id;
   final String nome;
   final String? dosagem;
-  final String? forma;
+  final String tipo;
+  final bool podePartir;
+  final int gotasPorMl;
+  final bool seNecessario;
+  final double doseSeNecessario;
+  final int? intervaloMinHoras;
+  final int? maxPorDia;
   final String? codigoBarras;
   final String? fotoPath;
   const Remedio({
     required this.id,
     required this.nome,
     this.dosagem,
-    this.forma,
+    required this.tipo,
+    required this.podePartir,
+    required this.gotasPorMl,
+    required this.seNecessario,
+    required this.doseSeNecessario,
+    this.intervaloMinHoras,
+    this.maxPorDia,
     this.codigoBarras,
     this.fotoPath,
   });
@@ -196,8 +363,16 @@ class Remedio extends DataClass implements Insertable<Remedio> {
     if (!nullToAbsent || dosagem != null) {
       map['dosagem'] = Variable<String>(dosagem);
     }
-    if (!nullToAbsent || forma != null) {
-      map['forma'] = Variable<String>(forma);
+    map['tipo'] = Variable<String>(tipo);
+    map['pode_partir'] = Variable<bool>(podePartir);
+    map['gotas_por_ml'] = Variable<int>(gotasPorMl);
+    map['se_necessario'] = Variable<bool>(seNecessario);
+    map['dose_se_necessario'] = Variable<double>(doseSeNecessario);
+    if (!nullToAbsent || intervaloMinHoras != null) {
+      map['intervalo_min_horas'] = Variable<int>(intervaloMinHoras);
+    }
+    if (!nullToAbsent || maxPorDia != null) {
+      map['max_por_dia'] = Variable<int>(maxPorDia);
     }
     if (!nullToAbsent || codigoBarras != null) {
       map['codigo_barras'] = Variable<String>(codigoBarras);
@@ -215,9 +390,17 @@ class Remedio extends DataClass implements Insertable<Remedio> {
       dosagem: dosagem == null && nullToAbsent
           ? const Value.absent()
           : Value(dosagem),
-      forma: forma == null && nullToAbsent
+      tipo: Value(tipo),
+      podePartir: Value(podePartir),
+      gotasPorMl: Value(gotasPorMl),
+      seNecessario: Value(seNecessario),
+      doseSeNecessario: Value(doseSeNecessario),
+      intervaloMinHoras: intervaloMinHoras == null && nullToAbsent
           ? const Value.absent()
-          : Value(forma),
+          : Value(intervaloMinHoras),
+      maxPorDia: maxPorDia == null && nullToAbsent
+          ? const Value.absent()
+          : Value(maxPorDia),
       codigoBarras: codigoBarras == null && nullToAbsent
           ? const Value.absent()
           : Value(codigoBarras),
@@ -236,7 +419,13 @@ class Remedio extends DataClass implements Insertable<Remedio> {
       id: serializer.fromJson<int>(json['id']),
       nome: serializer.fromJson<String>(json['nome']),
       dosagem: serializer.fromJson<String?>(json['dosagem']),
-      forma: serializer.fromJson<String?>(json['forma']),
+      tipo: serializer.fromJson<String>(json['tipo']),
+      podePartir: serializer.fromJson<bool>(json['podePartir']),
+      gotasPorMl: serializer.fromJson<int>(json['gotasPorMl']),
+      seNecessario: serializer.fromJson<bool>(json['seNecessario']),
+      doseSeNecessario: serializer.fromJson<double>(json['doseSeNecessario']),
+      intervaloMinHoras: serializer.fromJson<int?>(json['intervaloMinHoras']),
+      maxPorDia: serializer.fromJson<int?>(json['maxPorDia']),
       codigoBarras: serializer.fromJson<String?>(json['codigoBarras']),
       fotoPath: serializer.fromJson<String?>(json['fotoPath']),
     );
@@ -248,7 +437,13 @@ class Remedio extends DataClass implements Insertable<Remedio> {
       'id': serializer.toJson<int>(id),
       'nome': serializer.toJson<String>(nome),
       'dosagem': serializer.toJson<String?>(dosagem),
-      'forma': serializer.toJson<String?>(forma),
+      'tipo': serializer.toJson<String>(tipo),
+      'podePartir': serializer.toJson<bool>(podePartir),
+      'gotasPorMl': serializer.toJson<int>(gotasPorMl),
+      'seNecessario': serializer.toJson<bool>(seNecessario),
+      'doseSeNecessario': serializer.toJson<double>(doseSeNecessario),
+      'intervaloMinHoras': serializer.toJson<int?>(intervaloMinHoras),
+      'maxPorDia': serializer.toJson<int?>(maxPorDia),
       'codigoBarras': serializer.toJson<String?>(codigoBarras),
       'fotoPath': serializer.toJson<String?>(fotoPath),
     };
@@ -258,14 +453,28 @@ class Remedio extends DataClass implements Insertable<Remedio> {
     int? id,
     String? nome,
     Value<String?> dosagem = const Value.absent(),
-    Value<String?> forma = const Value.absent(),
+    String? tipo,
+    bool? podePartir,
+    int? gotasPorMl,
+    bool? seNecessario,
+    double? doseSeNecessario,
+    Value<int?> intervaloMinHoras = const Value.absent(),
+    Value<int?> maxPorDia = const Value.absent(),
     Value<String?> codigoBarras = const Value.absent(),
     Value<String?> fotoPath = const Value.absent(),
   }) => Remedio(
     id: id ?? this.id,
     nome: nome ?? this.nome,
     dosagem: dosagem.present ? dosagem.value : this.dosagem,
-    forma: forma.present ? forma.value : this.forma,
+    tipo: tipo ?? this.tipo,
+    podePartir: podePartir ?? this.podePartir,
+    gotasPorMl: gotasPorMl ?? this.gotasPorMl,
+    seNecessario: seNecessario ?? this.seNecessario,
+    doseSeNecessario: doseSeNecessario ?? this.doseSeNecessario,
+    intervaloMinHoras: intervaloMinHoras.present
+        ? intervaloMinHoras.value
+        : this.intervaloMinHoras,
+    maxPorDia: maxPorDia.present ? maxPorDia.value : this.maxPorDia,
     codigoBarras: codigoBarras.present ? codigoBarras.value : this.codigoBarras,
     fotoPath: fotoPath.present ? fotoPath.value : this.fotoPath,
   );
@@ -274,7 +483,23 @@ class Remedio extends DataClass implements Insertable<Remedio> {
       id: data.id.present ? data.id.value : this.id,
       nome: data.nome.present ? data.nome.value : this.nome,
       dosagem: data.dosagem.present ? data.dosagem.value : this.dosagem,
-      forma: data.forma.present ? data.forma.value : this.forma,
+      tipo: data.tipo.present ? data.tipo.value : this.tipo,
+      podePartir: data.podePartir.present
+          ? data.podePartir.value
+          : this.podePartir,
+      gotasPorMl: data.gotasPorMl.present
+          ? data.gotasPorMl.value
+          : this.gotasPorMl,
+      seNecessario: data.seNecessario.present
+          ? data.seNecessario.value
+          : this.seNecessario,
+      doseSeNecessario: data.doseSeNecessario.present
+          ? data.doseSeNecessario.value
+          : this.doseSeNecessario,
+      intervaloMinHoras: data.intervaloMinHoras.present
+          ? data.intervaloMinHoras.value
+          : this.intervaloMinHoras,
+      maxPorDia: data.maxPorDia.present ? data.maxPorDia.value : this.maxPorDia,
       codigoBarras: data.codigoBarras.present
           ? data.codigoBarras.value
           : this.codigoBarras,
@@ -288,7 +513,13 @@ class Remedio extends DataClass implements Insertable<Remedio> {
           ..write('id: $id, ')
           ..write('nome: $nome, ')
           ..write('dosagem: $dosagem, ')
-          ..write('forma: $forma, ')
+          ..write('tipo: $tipo, ')
+          ..write('podePartir: $podePartir, ')
+          ..write('gotasPorMl: $gotasPorMl, ')
+          ..write('seNecessario: $seNecessario, ')
+          ..write('doseSeNecessario: $doseSeNecessario, ')
+          ..write('intervaloMinHoras: $intervaloMinHoras, ')
+          ..write('maxPorDia: $maxPorDia, ')
           ..write('codigoBarras: $codigoBarras, ')
           ..write('fotoPath: $fotoPath')
           ..write(')'))
@@ -296,8 +527,20 @@ class Remedio extends DataClass implements Insertable<Remedio> {
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, nome, dosagem, forma, codigoBarras, fotoPath);
+  int get hashCode => Object.hash(
+    id,
+    nome,
+    dosagem,
+    tipo,
+    podePartir,
+    gotasPorMl,
+    seNecessario,
+    doseSeNecessario,
+    intervaloMinHoras,
+    maxPorDia,
+    codigoBarras,
+    fotoPath,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -305,7 +548,13 @@ class Remedio extends DataClass implements Insertable<Remedio> {
           other.id == this.id &&
           other.nome == this.nome &&
           other.dosagem == this.dosagem &&
-          other.forma == this.forma &&
+          other.tipo == this.tipo &&
+          other.podePartir == this.podePartir &&
+          other.gotasPorMl == this.gotasPorMl &&
+          other.seNecessario == this.seNecessario &&
+          other.doseSeNecessario == this.doseSeNecessario &&
+          other.intervaloMinHoras == this.intervaloMinHoras &&
+          other.maxPorDia == this.maxPorDia &&
           other.codigoBarras == this.codigoBarras &&
           other.fotoPath == this.fotoPath);
 }
@@ -314,14 +563,26 @@ class RemediosCompanion extends UpdateCompanion<Remedio> {
   final Value<int> id;
   final Value<String> nome;
   final Value<String?> dosagem;
-  final Value<String?> forma;
+  final Value<String> tipo;
+  final Value<bool> podePartir;
+  final Value<int> gotasPorMl;
+  final Value<bool> seNecessario;
+  final Value<double> doseSeNecessario;
+  final Value<int?> intervaloMinHoras;
+  final Value<int?> maxPorDia;
   final Value<String?> codigoBarras;
   final Value<String?> fotoPath;
   const RemediosCompanion({
     this.id = const Value.absent(),
     this.nome = const Value.absent(),
     this.dosagem = const Value.absent(),
-    this.forma = const Value.absent(),
+    this.tipo = const Value.absent(),
+    this.podePartir = const Value.absent(),
+    this.gotasPorMl = const Value.absent(),
+    this.seNecessario = const Value.absent(),
+    this.doseSeNecessario = const Value.absent(),
+    this.intervaloMinHoras = const Value.absent(),
+    this.maxPorDia = const Value.absent(),
     this.codigoBarras = const Value.absent(),
     this.fotoPath = const Value.absent(),
   });
@@ -329,7 +590,13 @@ class RemediosCompanion extends UpdateCompanion<Remedio> {
     this.id = const Value.absent(),
     required String nome,
     this.dosagem = const Value.absent(),
-    this.forma = const Value.absent(),
+    this.tipo = const Value.absent(),
+    this.podePartir = const Value.absent(),
+    this.gotasPorMl = const Value.absent(),
+    this.seNecessario = const Value.absent(),
+    this.doseSeNecessario = const Value.absent(),
+    this.intervaloMinHoras = const Value.absent(),
+    this.maxPorDia = const Value.absent(),
     this.codigoBarras = const Value.absent(),
     this.fotoPath = const Value.absent(),
   }) : nome = Value(nome);
@@ -337,7 +604,13 @@ class RemediosCompanion extends UpdateCompanion<Remedio> {
     Expression<int>? id,
     Expression<String>? nome,
     Expression<String>? dosagem,
-    Expression<String>? forma,
+    Expression<String>? tipo,
+    Expression<bool>? podePartir,
+    Expression<int>? gotasPorMl,
+    Expression<bool>? seNecessario,
+    Expression<double>? doseSeNecessario,
+    Expression<int>? intervaloMinHoras,
+    Expression<int>? maxPorDia,
     Expression<String>? codigoBarras,
     Expression<String>? fotoPath,
   }) {
@@ -345,7 +618,13 @@ class RemediosCompanion extends UpdateCompanion<Remedio> {
       if (id != null) 'id': id,
       if (nome != null) 'nome': nome,
       if (dosagem != null) 'dosagem': dosagem,
-      if (forma != null) 'forma': forma,
+      if (tipo != null) 'tipo': tipo,
+      if (podePartir != null) 'pode_partir': podePartir,
+      if (gotasPorMl != null) 'gotas_por_ml': gotasPorMl,
+      if (seNecessario != null) 'se_necessario': seNecessario,
+      if (doseSeNecessario != null) 'dose_se_necessario': doseSeNecessario,
+      if (intervaloMinHoras != null) 'intervalo_min_horas': intervaloMinHoras,
+      if (maxPorDia != null) 'max_por_dia': maxPorDia,
       if (codigoBarras != null) 'codigo_barras': codigoBarras,
       if (fotoPath != null) 'foto_path': fotoPath,
     });
@@ -355,7 +634,13 @@ class RemediosCompanion extends UpdateCompanion<Remedio> {
     Value<int>? id,
     Value<String>? nome,
     Value<String?>? dosagem,
-    Value<String?>? forma,
+    Value<String>? tipo,
+    Value<bool>? podePartir,
+    Value<int>? gotasPorMl,
+    Value<bool>? seNecessario,
+    Value<double>? doseSeNecessario,
+    Value<int?>? intervaloMinHoras,
+    Value<int?>? maxPorDia,
     Value<String?>? codigoBarras,
     Value<String?>? fotoPath,
   }) {
@@ -363,7 +648,13 @@ class RemediosCompanion extends UpdateCompanion<Remedio> {
       id: id ?? this.id,
       nome: nome ?? this.nome,
       dosagem: dosagem ?? this.dosagem,
-      forma: forma ?? this.forma,
+      tipo: tipo ?? this.tipo,
+      podePartir: podePartir ?? this.podePartir,
+      gotasPorMl: gotasPorMl ?? this.gotasPorMl,
+      seNecessario: seNecessario ?? this.seNecessario,
+      doseSeNecessario: doseSeNecessario ?? this.doseSeNecessario,
+      intervaloMinHoras: intervaloMinHoras ?? this.intervaloMinHoras,
+      maxPorDia: maxPorDia ?? this.maxPorDia,
       codigoBarras: codigoBarras ?? this.codigoBarras,
       fotoPath: fotoPath ?? this.fotoPath,
     );
@@ -381,8 +672,26 @@ class RemediosCompanion extends UpdateCompanion<Remedio> {
     if (dosagem.present) {
       map['dosagem'] = Variable<String>(dosagem.value);
     }
-    if (forma.present) {
-      map['forma'] = Variable<String>(forma.value);
+    if (tipo.present) {
+      map['tipo'] = Variable<String>(tipo.value);
+    }
+    if (podePartir.present) {
+      map['pode_partir'] = Variable<bool>(podePartir.value);
+    }
+    if (gotasPorMl.present) {
+      map['gotas_por_ml'] = Variable<int>(gotasPorMl.value);
+    }
+    if (seNecessario.present) {
+      map['se_necessario'] = Variable<bool>(seNecessario.value);
+    }
+    if (doseSeNecessario.present) {
+      map['dose_se_necessario'] = Variable<double>(doseSeNecessario.value);
+    }
+    if (intervaloMinHoras.present) {
+      map['intervalo_min_horas'] = Variable<int>(intervaloMinHoras.value);
+    }
+    if (maxPorDia.present) {
+      map['max_por_dia'] = Variable<int>(maxPorDia.value);
     }
     if (codigoBarras.present) {
       map['codigo_barras'] = Variable<String>(codigoBarras.value);
@@ -399,7 +708,13 @@ class RemediosCompanion extends UpdateCompanion<Remedio> {
           ..write('id: $id, ')
           ..write('nome: $nome, ')
           ..write('dosagem: $dosagem, ')
-          ..write('forma: $forma, ')
+          ..write('tipo: $tipo, ')
+          ..write('podePartir: $podePartir, ')
+          ..write('gotasPorMl: $gotasPorMl, ')
+          ..write('seNecessario: $seNecessario, ')
+          ..write('doseSeNecessario: $doseSeNecessario, ')
+          ..write('intervaloMinHoras: $intervaloMinHoras, ')
+          ..write('maxPorDia: $maxPorDia, ')
           ..write('codigoBarras: $codigoBarras, ')
           ..write('fotoPath: $fotoPath')
           ..write(')'))
@@ -443,12 +758,47 @@ class $ComprasTable extends Compras with TableInfo<$ComprasTable, Compra> {
     'quantidade',
   );
   @override
-  late final GeneratedColumn<int> quantidade = GeneratedColumn<int>(
+  late final GeneratedColumn<double> quantidade = GeneratedColumn<double>(
     'quantidade',
     aliasedName,
     false,
-    type: DriftSqlType.int,
+    type: DriftSqlType.double,
     requiredDuringInsert: true,
+  );
+  static const VerificationMeta _embalagemMeta = const VerificationMeta(
+    'embalagem',
+  );
+  @override
+  late final GeneratedColumn<String> embalagem = GeneratedColumn<String>(
+    'embalagem',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('caixa'),
+  );
+  static const VerificationMeta _embalagensMeta = const VerificationMeta(
+    'embalagens',
+  );
+  @override
+  late final GeneratedColumn<int> embalagens = GeneratedColumn<int>(
+    'embalagens',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _porEmbalagemMeta = const VerificationMeta(
+    'porEmbalagem',
+  );
+  @override
+  late final GeneratedColumn<double> porEmbalagem = GeneratedColumn<double>(
+    'por_embalagem',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
   );
   static const VerificationMeta _valorCentavosMeta = const VerificationMeta(
     'valorCentavos',
@@ -475,6 +825,9 @@ class $ComprasTable extends Compras with TableInfo<$ComprasTable, Compra> {
     id,
     remedioId,
     quantidade,
+    embalagem,
+    embalagens,
+    porEmbalagem,
     valorCentavos,
     data,
   ];
@@ -508,6 +861,27 @@ class $ComprasTable extends Compras with TableInfo<$ComprasTable, Compra> {
       );
     } else if (isInserting) {
       context.missing(_quantidadeMeta);
+    }
+    if (data.containsKey('embalagem')) {
+      context.handle(
+        _embalagemMeta,
+        embalagem.isAcceptableOrUnknown(data['embalagem']!, _embalagemMeta),
+      );
+    }
+    if (data.containsKey('embalagens')) {
+      context.handle(
+        _embalagensMeta,
+        embalagens.isAcceptableOrUnknown(data['embalagens']!, _embalagensMeta),
+      );
+    }
+    if (data.containsKey('por_embalagem')) {
+      context.handle(
+        _porEmbalagemMeta,
+        porEmbalagem.isAcceptableOrUnknown(
+          data['por_embalagem']!,
+          _porEmbalagemMeta,
+        ),
+      );
     }
     if (data.containsKey('valor_centavos')) {
       context.handle(
@@ -544,9 +918,21 @@ class $ComprasTable extends Compras with TableInfo<$ComprasTable, Compra> {
         data['${effectivePrefix}remedio_id'],
       )!,
       quantidade: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
+        DriftSqlType.double,
         data['${effectivePrefix}quantidade'],
       )!,
+      embalagem: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}embalagem'],
+      )!,
+      embalagens: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}embalagens'],
+      )!,
+      porEmbalagem: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}por_embalagem'],
+      ),
       valorCentavos: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}valor_centavos'],
@@ -567,13 +953,19 @@ class $ComprasTable extends Compras with TableInfo<$ComprasTable, Compra> {
 class Compra extends DataClass implements Insertable<Compra> {
   final int id;
   final int remedioId;
-  final int quantidade;
+  final double quantidade;
+  final String embalagem;
+  final int embalagens;
+  final double? porEmbalagem;
   final int? valorCentavos;
   final DateTime data;
   const Compra({
     required this.id,
     required this.remedioId,
     required this.quantidade,
+    required this.embalagem,
+    required this.embalagens,
+    this.porEmbalagem,
     this.valorCentavos,
     required this.data,
   });
@@ -582,7 +974,12 @@ class Compra extends DataClass implements Insertable<Compra> {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
     map['remedio_id'] = Variable<int>(remedioId);
-    map['quantidade'] = Variable<int>(quantidade);
+    map['quantidade'] = Variable<double>(quantidade);
+    map['embalagem'] = Variable<String>(embalagem);
+    map['embalagens'] = Variable<int>(embalagens);
+    if (!nullToAbsent || porEmbalagem != null) {
+      map['por_embalagem'] = Variable<double>(porEmbalagem);
+    }
     if (!nullToAbsent || valorCentavos != null) {
       map['valor_centavos'] = Variable<int>(valorCentavos);
     }
@@ -595,6 +992,11 @@ class Compra extends DataClass implements Insertable<Compra> {
       id: Value(id),
       remedioId: Value(remedioId),
       quantidade: Value(quantidade),
+      embalagem: Value(embalagem),
+      embalagens: Value(embalagens),
+      porEmbalagem: porEmbalagem == null && nullToAbsent
+          ? const Value.absent()
+          : Value(porEmbalagem),
       valorCentavos: valorCentavos == null && nullToAbsent
           ? const Value.absent()
           : Value(valorCentavos),
@@ -610,7 +1012,10 @@ class Compra extends DataClass implements Insertable<Compra> {
     return Compra(
       id: serializer.fromJson<int>(json['id']),
       remedioId: serializer.fromJson<int>(json['remedioId']),
-      quantidade: serializer.fromJson<int>(json['quantidade']),
+      quantidade: serializer.fromJson<double>(json['quantidade']),
+      embalagem: serializer.fromJson<String>(json['embalagem']),
+      embalagens: serializer.fromJson<int>(json['embalagens']),
+      porEmbalagem: serializer.fromJson<double?>(json['porEmbalagem']),
       valorCentavos: serializer.fromJson<int?>(json['valorCentavos']),
       data: serializer.fromJson<DateTime>(json['data']),
     );
@@ -621,7 +1026,10 @@ class Compra extends DataClass implements Insertable<Compra> {
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
       'remedioId': serializer.toJson<int>(remedioId),
-      'quantidade': serializer.toJson<int>(quantidade),
+      'quantidade': serializer.toJson<double>(quantidade),
+      'embalagem': serializer.toJson<String>(embalagem),
+      'embalagens': serializer.toJson<int>(embalagens),
+      'porEmbalagem': serializer.toJson<double?>(porEmbalagem),
       'valorCentavos': serializer.toJson<int?>(valorCentavos),
       'data': serializer.toJson<DateTime>(data),
     };
@@ -630,13 +1038,19 @@ class Compra extends DataClass implements Insertable<Compra> {
   Compra copyWith({
     int? id,
     int? remedioId,
-    int? quantidade,
+    double? quantidade,
+    String? embalagem,
+    int? embalagens,
+    Value<double?> porEmbalagem = const Value.absent(),
     Value<int?> valorCentavos = const Value.absent(),
     DateTime? data,
   }) => Compra(
     id: id ?? this.id,
     remedioId: remedioId ?? this.remedioId,
     quantidade: quantidade ?? this.quantidade,
+    embalagem: embalagem ?? this.embalagem,
+    embalagens: embalagens ?? this.embalagens,
+    porEmbalagem: porEmbalagem.present ? porEmbalagem.value : this.porEmbalagem,
     valorCentavos: valorCentavos.present
         ? valorCentavos.value
         : this.valorCentavos,
@@ -649,6 +1063,13 @@ class Compra extends DataClass implements Insertable<Compra> {
       quantidade: data.quantidade.present
           ? data.quantidade.value
           : this.quantidade,
+      embalagem: data.embalagem.present ? data.embalagem.value : this.embalagem,
+      embalagens: data.embalagens.present
+          ? data.embalagens.value
+          : this.embalagens,
+      porEmbalagem: data.porEmbalagem.present
+          ? data.porEmbalagem.value
+          : this.porEmbalagem,
       valorCentavos: data.valorCentavos.present
           ? data.valorCentavos.value
           : this.valorCentavos,
@@ -662,6 +1083,9 @@ class Compra extends DataClass implements Insertable<Compra> {
           ..write('id: $id, ')
           ..write('remedioId: $remedioId, ')
           ..write('quantidade: $quantidade, ')
+          ..write('embalagem: $embalagem, ')
+          ..write('embalagens: $embalagens, ')
+          ..write('porEmbalagem: $porEmbalagem, ')
           ..write('valorCentavos: $valorCentavos, ')
           ..write('data: $data')
           ..write(')'))
@@ -669,8 +1093,16 @@ class Compra extends DataClass implements Insertable<Compra> {
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, remedioId, quantidade, valorCentavos, data);
+  int get hashCode => Object.hash(
+    id,
+    remedioId,
+    quantidade,
+    embalagem,
+    embalagens,
+    porEmbalagem,
+    valorCentavos,
+    data,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -678,6 +1110,9 @@ class Compra extends DataClass implements Insertable<Compra> {
           other.id == this.id &&
           other.remedioId == this.remedioId &&
           other.quantidade == this.quantidade &&
+          other.embalagem == this.embalagem &&
+          other.embalagens == this.embalagens &&
+          other.porEmbalagem == this.porEmbalagem &&
           other.valorCentavos == this.valorCentavos &&
           other.data == this.data);
 }
@@ -685,20 +1120,29 @@ class Compra extends DataClass implements Insertable<Compra> {
 class ComprasCompanion extends UpdateCompanion<Compra> {
   final Value<int> id;
   final Value<int> remedioId;
-  final Value<int> quantidade;
+  final Value<double> quantidade;
+  final Value<String> embalagem;
+  final Value<int> embalagens;
+  final Value<double?> porEmbalagem;
   final Value<int?> valorCentavos;
   final Value<DateTime> data;
   const ComprasCompanion({
     this.id = const Value.absent(),
     this.remedioId = const Value.absent(),
     this.quantidade = const Value.absent(),
+    this.embalagem = const Value.absent(),
+    this.embalagens = const Value.absent(),
+    this.porEmbalagem = const Value.absent(),
     this.valorCentavos = const Value.absent(),
     this.data = const Value.absent(),
   });
   ComprasCompanion.insert({
     this.id = const Value.absent(),
     required int remedioId,
-    required int quantidade,
+    required double quantidade,
+    this.embalagem = const Value.absent(),
+    this.embalagens = const Value.absent(),
+    this.porEmbalagem = const Value.absent(),
     this.valorCentavos = const Value.absent(),
     required DateTime data,
   }) : remedioId = Value(remedioId),
@@ -707,7 +1151,10 @@ class ComprasCompanion extends UpdateCompanion<Compra> {
   static Insertable<Compra> custom({
     Expression<int>? id,
     Expression<int>? remedioId,
-    Expression<int>? quantidade,
+    Expression<double>? quantidade,
+    Expression<String>? embalagem,
+    Expression<int>? embalagens,
+    Expression<double>? porEmbalagem,
     Expression<int>? valorCentavos,
     Expression<DateTime>? data,
   }) {
@@ -715,6 +1162,9 @@ class ComprasCompanion extends UpdateCompanion<Compra> {
       if (id != null) 'id': id,
       if (remedioId != null) 'remedio_id': remedioId,
       if (quantidade != null) 'quantidade': quantidade,
+      if (embalagem != null) 'embalagem': embalagem,
+      if (embalagens != null) 'embalagens': embalagens,
+      if (porEmbalagem != null) 'por_embalagem': porEmbalagem,
       if (valorCentavos != null) 'valor_centavos': valorCentavos,
       if (data != null) 'data': data,
     });
@@ -723,7 +1173,10 @@ class ComprasCompanion extends UpdateCompanion<Compra> {
   ComprasCompanion copyWith({
     Value<int>? id,
     Value<int>? remedioId,
-    Value<int>? quantidade,
+    Value<double>? quantidade,
+    Value<String>? embalagem,
+    Value<int>? embalagens,
+    Value<double?>? porEmbalagem,
     Value<int?>? valorCentavos,
     Value<DateTime>? data,
   }) {
@@ -731,6 +1184,9 @@ class ComprasCompanion extends UpdateCompanion<Compra> {
       id: id ?? this.id,
       remedioId: remedioId ?? this.remedioId,
       quantidade: quantidade ?? this.quantidade,
+      embalagem: embalagem ?? this.embalagem,
+      embalagens: embalagens ?? this.embalagens,
+      porEmbalagem: porEmbalagem ?? this.porEmbalagem,
       valorCentavos: valorCentavos ?? this.valorCentavos,
       data: data ?? this.data,
     );
@@ -746,7 +1202,16 @@ class ComprasCompanion extends UpdateCompanion<Compra> {
       map['remedio_id'] = Variable<int>(remedioId.value);
     }
     if (quantidade.present) {
-      map['quantidade'] = Variable<int>(quantidade.value);
+      map['quantidade'] = Variable<double>(quantidade.value);
+    }
+    if (embalagem.present) {
+      map['embalagem'] = Variable<String>(embalagem.value);
+    }
+    if (embalagens.present) {
+      map['embalagens'] = Variable<int>(embalagens.value);
+    }
+    if (porEmbalagem.present) {
+      map['por_embalagem'] = Variable<double>(porEmbalagem.value);
     }
     if (valorCentavos.present) {
       map['valor_centavos'] = Variable<int>(valorCentavos.value);
@@ -763,6 +1228,9 @@ class ComprasCompanion extends UpdateCompanion<Compra> {
           ..write('id: $id, ')
           ..write('remedioId: $remedioId, ')
           ..write('quantidade: $quantidade, ')
+          ..write('embalagem: $embalagem, ')
+          ..write('embalagens: $embalagens, ')
+          ..write('porEmbalagem: $porEmbalagem, ')
           ..write('valorCentavos: $valorCentavos, ')
           ..write('data: $data')
           ..write(')'))
@@ -817,11 +1285,11 @@ class $HorariosTable extends Horarios with TableInfo<$HorariosTable, Horario> {
     'unidadesPorDose',
   );
   @override
-  late final GeneratedColumn<int> unidadesPorDose = GeneratedColumn<int>(
+  late final GeneratedColumn<double> unidadesPorDose = GeneratedColumn<double>(
     'unidades_por_dose',
     aliasedName,
     false,
-    type: DriftSqlType.int,
+    type: DriftSqlType.double,
     requiredDuringInsert: false,
     defaultValue: const Constant(1),
   );
@@ -961,7 +1429,7 @@ class $HorariosTable extends Horarios with TableInfo<$HorariosTable, Horario> {
         data['${effectivePrefix}minuto_do_dia'],
       )!,
       unidadesPorDose: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
+        DriftSqlType.double,
         data['${effectivePrefix}unidades_por_dose'],
       )!,
       diasSemanaMascara: attachedDatabase.typeMapping.read(
@@ -989,7 +1457,7 @@ class Horario extends DataClass implements Insertable<Horario> {
   final int id;
   final int remedioId;
   final int minutoDoDia;
-  final int unidadesPorDose;
+  final double unidadesPorDose;
   final int diasSemanaMascara;
   final bool ativo;
   final DateTime validoDesde;
@@ -1008,7 +1476,7 @@ class Horario extends DataClass implements Insertable<Horario> {
     map['id'] = Variable<int>(id);
     map['remedio_id'] = Variable<int>(remedioId);
     map['minuto_do_dia'] = Variable<int>(minutoDoDia);
-    map['unidades_por_dose'] = Variable<int>(unidadesPorDose);
+    map['unidades_por_dose'] = Variable<double>(unidadesPorDose);
     map['dias_semana_mascara'] = Variable<int>(diasSemanaMascara);
     map['ativo'] = Variable<bool>(ativo);
     map['valido_desde'] = Variable<DateTime>(validoDesde);
@@ -1036,7 +1504,7 @@ class Horario extends DataClass implements Insertable<Horario> {
       id: serializer.fromJson<int>(json['id']),
       remedioId: serializer.fromJson<int>(json['remedioId']),
       minutoDoDia: serializer.fromJson<int>(json['minutoDoDia']),
-      unidadesPorDose: serializer.fromJson<int>(json['unidadesPorDose']),
+      unidadesPorDose: serializer.fromJson<double>(json['unidadesPorDose']),
       diasSemanaMascara: serializer.fromJson<int>(json['diasSemanaMascara']),
       ativo: serializer.fromJson<bool>(json['ativo']),
       validoDesde: serializer.fromJson<DateTime>(json['validoDesde']),
@@ -1049,7 +1517,7 @@ class Horario extends DataClass implements Insertable<Horario> {
       'id': serializer.toJson<int>(id),
       'remedioId': serializer.toJson<int>(remedioId),
       'minutoDoDia': serializer.toJson<int>(minutoDoDia),
-      'unidadesPorDose': serializer.toJson<int>(unidadesPorDose),
+      'unidadesPorDose': serializer.toJson<double>(unidadesPorDose),
       'diasSemanaMascara': serializer.toJson<int>(diasSemanaMascara),
       'ativo': serializer.toJson<bool>(ativo),
       'validoDesde': serializer.toJson<DateTime>(validoDesde),
@@ -1060,7 +1528,7 @@ class Horario extends DataClass implements Insertable<Horario> {
     int? id,
     int? remedioId,
     int? minutoDoDia,
-    int? unidadesPorDose,
+    double? unidadesPorDose,
     int? diasSemanaMascara,
     bool? ativo,
     DateTime? validoDesde,
@@ -1134,7 +1602,7 @@ class HorariosCompanion extends UpdateCompanion<Horario> {
   final Value<int> id;
   final Value<int> remedioId;
   final Value<int> minutoDoDia;
-  final Value<int> unidadesPorDose;
+  final Value<double> unidadesPorDose;
   final Value<int> diasSemanaMascara;
   final Value<bool> ativo;
   final Value<DateTime> validoDesde;
@@ -1161,7 +1629,7 @@ class HorariosCompanion extends UpdateCompanion<Horario> {
     Expression<int>? id,
     Expression<int>? remedioId,
     Expression<int>? minutoDoDia,
-    Expression<int>? unidadesPorDose,
+    Expression<double>? unidadesPorDose,
     Expression<int>? diasSemanaMascara,
     Expression<bool>? ativo,
     Expression<DateTime>? validoDesde,
@@ -1181,7 +1649,7 @@ class HorariosCompanion extends UpdateCompanion<Horario> {
     Value<int>? id,
     Value<int>? remedioId,
     Value<int>? minutoDoDia,
-    Value<int>? unidadesPorDose,
+    Value<double>? unidadesPorDose,
     Value<int>? diasSemanaMascara,
     Value<bool>? ativo,
     Value<DateTime>? validoDesde,
@@ -1210,7 +1678,7 @@ class HorariosCompanion extends UpdateCompanion<Horario> {
       map['minuto_do_dia'] = Variable<int>(minutoDoDia.value);
     }
     if (unidadesPorDose.present) {
-      map['unidades_por_dose'] = Variable<int>(unidadesPorDose.value);
+      map['unidades_por_dose'] = Variable<double>(unidadesPorDose.value);
     }
     if (diasSemanaMascara.present) {
       map['dias_semana_mascara'] = Variable<int>(diasSemanaMascara.value);
@@ -1310,11 +1778,11 @@ class $DosesTable extends Doses with TableInfo<$DosesTable, Dose> {
     'unidades',
   );
   @override
-  late final GeneratedColumn<int> unidades = GeneratedColumn<int>(
+  late final GeneratedColumn<double> unidades = GeneratedColumn<double>(
     'unidades',
     aliasedName,
     false,
-    type: DriftSqlType.int,
+    type: DriftSqlType.double,
     requiredDuringInsert: false,
     defaultValue: const Constant(1),
   );
@@ -1413,7 +1881,7 @@ class $DosesTable extends Doses with TableInfo<$DosesTable, Dose> {
         data['${effectivePrefix}pulada'],
       )!,
       unidades: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
+        DriftSqlType.double,
         data['${effectivePrefix}unidades'],
       )!,
     );
@@ -1431,7 +1899,7 @@ class Dose extends DataClass implements Insertable<Dose> {
   final DateTime previstaPara;
   final DateTime? tomadaEm;
   final bool pulada;
-  final int unidades;
+  final double unidades;
   const Dose({
     required this.id,
     required this.horarioId,
@@ -1450,7 +1918,7 @@ class Dose extends DataClass implements Insertable<Dose> {
       map['tomada_em'] = Variable<DateTime>(tomadaEm);
     }
     map['pulada'] = Variable<bool>(pulada);
-    map['unidades'] = Variable<int>(unidades);
+    map['unidades'] = Variable<double>(unidades);
     return map;
   }
 
@@ -1478,7 +1946,7 @@ class Dose extends DataClass implements Insertable<Dose> {
       previstaPara: serializer.fromJson<DateTime>(json['previstaPara']),
       tomadaEm: serializer.fromJson<DateTime?>(json['tomadaEm']),
       pulada: serializer.fromJson<bool>(json['pulada']),
-      unidades: serializer.fromJson<int>(json['unidades']),
+      unidades: serializer.fromJson<double>(json['unidades']),
     );
   }
   @override
@@ -1490,7 +1958,7 @@ class Dose extends DataClass implements Insertable<Dose> {
       'previstaPara': serializer.toJson<DateTime>(previstaPara),
       'tomadaEm': serializer.toJson<DateTime?>(tomadaEm),
       'pulada': serializer.toJson<bool>(pulada),
-      'unidades': serializer.toJson<int>(unidades),
+      'unidades': serializer.toJson<double>(unidades),
     };
   }
 
@@ -1500,7 +1968,7 @@ class Dose extends DataClass implements Insertable<Dose> {
     DateTime? previstaPara,
     Value<DateTime?> tomadaEm = const Value.absent(),
     bool? pulada,
-    int? unidades,
+    double? unidades,
   }) => Dose(
     id: id ?? this.id,
     horarioId: horarioId ?? this.horarioId,
@@ -1556,7 +2024,7 @@ class DosesCompanion extends UpdateCompanion<Dose> {
   final Value<DateTime> previstaPara;
   final Value<DateTime?> tomadaEm;
   final Value<bool> pulada;
-  final Value<int> unidades;
+  final Value<double> unidades;
   const DosesCompanion({
     this.id = const Value.absent(),
     this.horarioId = const Value.absent(),
@@ -1580,7 +2048,7 @@ class DosesCompanion extends UpdateCompanion<Dose> {
     Expression<DateTime>? previstaPara,
     Expression<DateTime>? tomadaEm,
     Expression<bool>? pulada,
-    Expression<int>? unidades,
+    Expression<double>? unidades,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1598,7 +2066,7 @@ class DosesCompanion extends UpdateCompanion<Dose> {
     Value<DateTime>? previstaPara,
     Value<DateTime?>? tomadaEm,
     Value<bool>? pulada,
-    Value<int>? unidades,
+    Value<double>? unidades,
   }) {
     return DosesCompanion(
       id: id ?? this.id,
@@ -1629,7 +2097,7 @@ class DosesCompanion extends UpdateCompanion<Dose> {
       map['pulada'] = Variable<bool>(pulada.value);
     }
     if (unidades.present) {
-      map['unidades'] = Variable<int>(unidades.value);
+      map['unidades'] = Variable<double>(unidades.value);
     }
     return map;
   }
@@ -1648,6 +2116,664 @@ class DosesCompanion extends UpdateCompanion<Dose> {
   }
 }
 
+class $DosesExtrasTable extends DosesExtras
+    with TableInfo<$DosesExtrasTable, DosesExtra> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DosesExtrasTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _remedioIdMeta = const VerificationMeta(
+    'remedioId',
+  );
+  @override
+  late final GeneratedColumn<int> remedioId = GeneratedColumn<int>(
+    'remedio_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES remedios (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _quantidadeMeta = const VerificationMeta(
+    'quantidade',
+  );
+  @override
+  late final GeneratedColumn<double> quantidade = GeneratedColumn<double>(
+    'quantidade',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _tomadaEmMeta = const VerificationMeta(
+    'tomadaEm',
+  );
+  @override
+  late final GeneratedColumn<DateTime> tomadaEm = GeneratedColumn<DateTime>(
+    'tomada_em',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _motivoMeta = const VerificationMeta('motivo');
+  @override
+  late final GeneratedColumn<String> motivo = GeneratedColumn<String>(
+    'motivo',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    remedioId,
+    quantidade,
+    tomadaEm,
+    motivo,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'doses_extras';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DosesExtra> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('remedio_id')) {
+      context.handle(
+        _remedioIdMeta,
+        remedioId.isAcceptableOrUnknown(data['remedio_id']!, _remedioIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_remedioIdMeta);
+    }
+    if (data.containsKey('quantidade')) {
+      context.handle(
+        _quantidadeMeta,
+        quantidade.isAcceptableOrUnknown(data['quantidade']!, _quantidadeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_quantidadeMeta);
+    }
+    if (data.containsKey('tomada_em')) {
+      context.handle(
+        _tomadaEmMeta,
+        tomadaEm.isAcceptableOrUnknown(data['tomada_em']!, _tomadaEmMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_tomadaEmMeta);
+    }
+    if (data.containsKey('motivo')) {
+      context.handle(
+        _motivoMeta,
+        motivo.isAcceptableOrUnknown(data['motivo']!, _motivoMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  DosesExtra map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DosesExtra(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      remedioId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}remedio_id'],
+      )!,
+      quantidade: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}quantidade'],
+      )!,
+      tomadaEm: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}tomada_em'],
+      )!,
+      motivo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}motivo'],
+      ),
+    );
+  }
+
+  @override
+  $DosesExtrasTable createAlias(String alias) {
+    return $DosesExtrasTable(attachedDatabase, alias);
+  }
+}
+
+class DosesExtra extends DataClass implements Insertable<DosesExtra> {
+  final int id;
+  final int remedioId;
+  final double quantidade;
+  final DateTime tomadaEm;
+  final String? motivo;
+  const DosesExtra({
+    required this.id,
+    required this.remedioId,
+    required this.quantidade,
+    required this.tomadaEm,
+    this.motivo,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['remedio_id'] = Variable<int>(remedioId);
+    map['quantidade'] = Variable<double>(quantidade);
+    map['tomada_em'] = Variable<DateTime>(tomadaEm);
+    if (!nullToAbsent || motivo != null) {
+      map['motivo'] = Variable<String>(motivo);
+    }
+    return map;
+  }
+
+  DosesExtrasCompanion toCompanion(bool nullToAbsent) {
+    return DosesExtrasCompanion(
+      id: Value(id),
+      remedioId: Value(remedioId),
+      quantidade: Value(quantidade),
+      tomadaEm: Value(tomadaEm),
+      motivo: motivo == null && nullToAbsent
+          ? const Value.absent()
+          : Value(motivo),
+    );
+  }
+
+  factory DosesExtra.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DosesExtra(
+      id: serializer.fromJson<int>(json['id']),
+      remedioId: serializer.fromJson<int>(json['remedioId']),
+      quantidade: serializer.fromJson<double>(json['quantidade']),
+      tomadaEm: serializer.fromJson<DateTime>(json['tomadaEm']),
+      motivo: serializer.fromJson<String?>(json['motivo']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'remedioId': serializer.toJson<int>(remedioId),
+      'quantidade': serializer.toJson<double>(quantidade),
+      'tomadaEm': serializer.toJson<DateTime>(tomadaEm),
+      'motivo': serializer.toJson<String?>(motivo),
+    };
+  }
+
+  DosesExtra copyWith({
+    int? id,
+    int? remedioId,
+    double? quantidade,
+    DateTime? tomadaEm,
+    Value<String?> motivo = const Value.absent(),
+  }) => DosesExtra(
+    id: id ?? this.id,
+    remedioId: remedioId ?? this.remedioId,
+    quantidade: quantidade ?? this.quantidade,
+    tomadaEm: tomadaEm ?? this.tomadaEm,
+    motivo: motivo.present ? motivo.value : this.motivo,
+  );
+  DosesExtra copyWithCompanion(DosesExtrasCompanion data) {
+    return DosesExtra(
+      id: data.id.present ? data.id.value : this.id,
+      remedioId: data.remedioId.present ? data.remedioId.value : this.remedioId,
+      quantidade: data.quantidade.present
+          ? data.quantidade.value
+          : this.quantidade,
+      tomadaEm: data.tomadaEm.present ? data.tomadaEm.value : this.tomadaEm,
+      motivo: data.motivo.present ? data.motivo.value : this.motivo,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DosesExtra(')
+          ..write('id: $id, ')
+          ..write('remedioId: $remedioId, ')
+          ..write('quantidade: $quantidade, ')
+          ..write('tomadaEm: $tomadaEm, ')
+          ..write('motivo: $motivo')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, remedioId, quantidade, tomadaEm, motivo);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DosesExtra &&
+          other.id == this.id &&
+          other.remedioId == this.remedioId &&
+          other.quantidade == this.quantidade &&
+          other.tomadaEm == this.tomadaEm &&
+          other.motivo == this.motivo);
+}
+
+class DosesExtrasCompanion extends UpdateCompanion<DosesExtra> {
+  final Value<int> id;
+  final Value<int> remedioId;
+  final Value<double> quantidade;
+  final Value<DateTime> tomadaEm;
+  final Value<String?> motivo;
+  const DosesExtrasCompanion({
+    this.id = const Value.absent(),
+    this.remedioId = const Value.absent(),
+    this.quantidade = const Value.absent(),
+    this.tomadaEm = const Value.absent(),
+    this.motivo = const Value.absent(),
+  });
+  DosesExtrasCompanion.insert({
+    this.id = const Value.absent(),
+    required int remedioId,
+    required double quantidade,
+    required DateTime tomadaEm,
+    this.motivo = const Value.absent(),
+  }) : remedioId = Value(remedioId),
+       quantidade = Value(quantidade),
+       tomadaEm = Value(tomadaEm);
+  static Insertable<DosesExtra> custom({
+    Expression<int>? id,
+    Expression<int>? remedioId,
+    Expression<double>? quantidade,
+    Expression<DateTime>? tomadaEm,
+    Expression<String>? motivo,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (remedioId != null) 'remedio_id': remedioId,
+      if (quantidade != null) 'quantidade': quantidade,
+      if (tomadaEm != null) 'tomada_em': tomadaEm,
+      if (motivo != null) 'motivo': motivo,
+    });
+  }
+
+  DosesExtrasCompanion copyWith({
+    Value<int>? id,
+    Value<int>? remedioId,
+    Value<double>? quantidade,
+    Value<DateTime>? tomadaEm,
+    Value<String?>? motivo,
+  }) {
+    return DosesExtrasCompanion(
+      id: id ?? this.id,
+      remedioId: remedioId ?? this.remedioId,
+      quantidade: quantidade ?? this.quantidade,
+      tomadaEm: tomadaEm ?? this.tomadaEm,
+      motivo: motivo ?? this.motivo,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (remedioId.present) {
+      map['remedio_id'] = Variable<int>(remedioId.value);
+    }
+    if (quantidade.present) {
+      map['quantidade'] = Variable<double>(quantidade.value);
+    }
+    if (tomadaEm.present) {
+      map['tomada_em'] = Variable<DateTime>(tomadaEm.value);
+    }
+    if (motivo.present) {
+      map['motivo'] = Variable<String>(motivo.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DosesExtrasCompanion(')
+          ..write('id: $id, ')
+          ..write('remedioId: $remedioId, ')
+          ..write('quantidade: $quantidade, ')
+          ..write('tomadaEm: $tomadaEm, ')
+          ..write('motivo: $motivo')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $AjustesEstoqueTable extends AjustesEstoque
+    with TableInfo<$AjustesEstoqueTable, AjustesEstoqueData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AjustesEstoqueTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _remedioIdMeta = const VerificationMeta(
+    'remedioId',
+  );
+  @override
+  late final GeneratedColumn<int> remedioId = GeneratedColumn<int>(
+    'remedio_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES remedios (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _diferencaMeta = const VerificationMeta(
+    'diferenca',
+  );
+  @override
+  late final GeneratedColumn<double> diferenca = GeneratedColumn<double>(
+    'diferenca',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _dataMeta = const VerificationMeta('data');
+  @override
+  late final GeneratedColumn<DateTime> data = GeneratedColumn<DateTime>(
+    'data',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, remedioId, diferenca, data];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'ajustes_estoque';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AjustesEstoqueData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('remedio_id')) {
+      context.handle(
+        _remedioIdMeta,
+        remedioId.isAcceptableOrUnknown(data['remedio_id']!, _remedioIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_remedioIdMeta);
+    }
+    if (data.containsKey('diferenca')) {
+      context.handle(
+        _diferencaMeta,
+        diferenca.isAcceptableOrUnknown(data['diferenca']!, _diferencaMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_diferencaMeta);
+    }
+    if (data.containsKey('data')) {
+      context.handle(
+        _dataMeta,
+        this.data.isAcceptableOrUnknown(data['data']!, _dataMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dataMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  AjustesEstoqueData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AjustesEstoqueData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      remedioId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}remedio_id'],
+      )!,
+      diferenca: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}diferenca'],
+      )!,
+      data: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}data'],
+      )!,
+    );
+  }
+
+  @override
+  $AjustesEstoqueTable createAlias(String alias) {
+    return $AjustesEstoqueTable(attachedDatabase, alias);
+  }
+}
+
+class AjustesEstoqueData extends DataClass
+    implements Insertable<AjustesEstoqueData> {
+  final int id;
+  final int remedioId;
+  final double diferenca;
+  final DateTime data;
+  const AjustesEstoqueData({
+    required this.id,
+    required this.remedioId,
+    required this.diferenca,
+    required this.data,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['remedio_id'] = Variable<int>(remedioId);
+    map['diferenca'] = Variable<double>(diferenca);
+    map['data'] = Variable<DateTime>(data);
+    return map;
+  }
+
+  AjustesEstoqueCompanion toCompanion(bool nullToAbsent) {
+    return AjustesEstoqueCompanion(
+      id: Value(id),
+      remedioId: Value(remedioId),
+      diferenca: Value(diferenca),
+      data: Value(data),
+    );
+  }
+
+  factory AjustesEstoqueData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AjustesEstoqueData(
+      id: serializer.fromJson<int>(json['id']),
+      remedioId: serializer.fromJson<int>(json['remedioId']),
+      diferenca: serializer.fromJson<double>(json['diferenca']),
+      data: serializer.fromJson<DateTime>(json['data']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'remedioId': serializer.toJson<int>(remedioId),
+      'diferenca': serializer.toJson<double>(diferenca),
+      'data': serializer.toJson<DateTime>(data),
+    };
+  }
+
+  AjustesEstoqueData copyWith({
+    int? id,
+    int? remedioId,
+    double? diferenca,
+    DateTime? data,
+  }) => AjustesEstoqueData(
+    id: id ?? this.id,
+    remedioId: remedioId ?? this.remedioId,
+    diferenca: diferenca ?? this.diferenca,
+    data: data ?? this.data,
+  );
+  AjustesEstoqueData copyWithCompanion(AjustesEstoqueCompanion data) {
+    return AjustesEstoqueData(
+      id: data.id.present ? data.id.value : this.id,
+      remedioId: data.remedioId.present ? data.remedioId.value : this.remedioId,
+      diferenca: data.diferenca.present ? data.diferenca.value : this.diferenca,
+      data: data.data.present ? data.data.value : this.data,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AjustesEstoqueData(')
+          ..write('id: $id, ')
+          ..write('remedioId: $remedioId, ')
+          ..write('diferenca: $diferenca, ')
+          ..write('data: $data')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, remedioId, diferenca, data);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AjustesEstoqueData &&
+          other.id == this.id &&
+          other.remedioId == this.remedioId &&
+          other.diferenca == this.diferenca &&
+          other.data == this.data);
+}
+
+class AjustesEstoqueCompanion extends UpdateCompanion<AjustesEstoqueData> {
+  final Value<int> id;
+  final Value<int> remedioId;
+  final Value<double> diferenca;
+  final Value<DateTime> data;
+  const AjustesEstoqueCompanion({
+    this.id = const Value.absent(),
+    this.remedioId = const Value.absent(),
+    this.diferenca = const Value.absent(),
+    this.data = const Value.absent(),
+  });
+  AjustesEstoqueCompanion.insert({
+    this.id = const Value.absent(),
+    required int remedioId,
+    required double diferenca,
+    required DateTime data,
+  }) : remedioId = Value(remedioId),
+       diferenca = Value(diferenca),
+       data = Value(data);
+  static Insertable<AjustesEstoqueData> custom({
+    Expression<int>? id,
+    Expression<int>? remedioId,
+    Expression<double>? diferenca,
+    Expression<DateTime>? data,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (remedioId != null) 'remedio_id': remedioId,
+      if (diferenca != null) 'diferenca': diferenca,
+      if (data != null) 'data': data,
+    });
+  }
+
+  AjustesEstoqueCompanion copyWith({
+    Value<int>? id,
+    Value<int>? remedioId,
+    Value<double>? diferenca,
+    Value<DateTime>? data,
+  }) {
+    return AjustesEstoqueCompanion(
+      id: id ?? this.id,
+      remedioId: remedioId ?? this.remedioId,
+      diferenca: diferenca ?? this.diferenca,
+      data: data ?? this.data,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (remedioId.present) {
+      map['remedio_id'] = Variable<int>(remedioId.value);
+    }
+    if (diferenca.present) {
+      map['diferenca'] = Variable<double>(diferenca.value);
+    }
+    if (data.present) {
+      map['data'] = Variable<DateTime>(data.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AjustesEstoqueCompanion(')
+          ..write('id: $id, ')
+          ..write('remedioId: $remedioId, ')
+          ..write('diferenca: $diferenca, ')
+          ..write('data: $data')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$Banco extends GeneratedDatabase {
   _$Banco(QueryExecutor e) : super(e);
   $BancoManager get managers => $BancoManager(this);
@@ -1655,6 +2781,8 @@ abstract class _$Banco extends GeneratedDatabase {
   late final $ComprasTable compras = $ComprasTable(this);
   late final $HorariosTable horarios = $HorariosTable(this);
   late final $DosesTable doses = $DosesTable(this);
+  late final $DosesExtrasTable dosesExtras = $DosesExtrasTable(this);
+  late final $AjustesEstoqueTable ajustesEstoque = $AjustesEstoqueTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -1664,6 +2792,8 @@ abstract class _$Banco extends GeneratedDatabase {
     compras,
     horarios,
     doses,
+    dosesExtras,
+    ajustesEstoque,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -1688,6 +2818,20 @@ abstract class _$Banco extends GeneratedDatabase {
       ),
       result: [TableUpdate('doses', kind: UpdateKind.delete)],
     ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'remedios',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('doses_extras', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'remedios',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('ajustes_estoque', kind: UpdateKind.delete)],
+    ),
   ]);
 }
 
@@ -1695,7 +2839,13 @@ typedef $$RemediosTableCreateCompanionBuilder = RemediosCompanion Function({
   Value<int> id,
   required String nome,
   Value<String?> dosagem,
-  Value<String?> forma,
+  Value<String> tipo,
+  Value<bool> podePartir,
+  Value<int> gotasPorMl,
+  Value<bool> seNecessario,
+  Value<double> doseSeNecessario,
+  Value<int?> intervaloMinHoras,
+  Value<int?> maxPorDia,
   Value<String?> codigoBarras,
   Value<String?> fotoPath,
 });
@@ -1703,7 +2853,13 @@ typedef $$RemediosTableUpdateCompanionBuilder = RemediosCompanion Function({
   Value<int> id,
   Value<String> nome,
   Value<String?> dosagem,
-  Value<String?> forma,
+  Value<String> tipo,
+  Value<bool> podePartir,
+  Value<int> gotasPorMl,
+  Value<bool> seNecessario,
+  Value<double> doseSeNecessario,
+  Value<int?> intervaloMinHoras,
+  Value<int?> maxPorDia,
   Value<String?> codigoBarras,
   Value<String?> fotoPath,
 });
@@ -1749,6 +2905,42 @@ final class $$RemediosTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$DosesExtrasTable, List<DosesExtra>>
+  _dosesExtrasRefsTable(_$Banco db) => MultiTypedResultKey.fromTable(
+    db.dosesExtras,
+    aliasName: 'remedios__id__doses_extras__remedio_id',
+  );
+
+  $$DosesExtrasTableProcessedTableManager get dosesExtrasRefs {
+    final manager = $$DosesExtrasTableTableManager(
+      $_db,
+      $_db.dosesExtras,
+    ).filter((f) => f.remedioId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_dosesExtrasRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$AjustesEstoqueTable, List<AjustesEstoqueData>>
+  _ajustesEstoqueRefsTable(_$Banco db) => MultiTypedResultKey.fromTable(
+    db.ajustesEstoque,
+    aliasName: 'remedios__id__ajustes_estoque__remedio_id',
+  );
+
+  $$AjustesEstoqueTableProcessedTableManager get ajustesEstoqueRefs {
+    final manager = $$AjustesEstoqueTableTableManager(
+      $_db,
+      $_db.ajustesEstoque,
+    ).filter((f) => f.remedioId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_ajustesEstoqueRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$RemediosTableFilterComposer extends Composer<_$Banco, $RemediosTable> {
@@ -1774,8 +2966,38 @@ class $$RemediosTableFilterComposer extends Composer<_$Banco, $RemediosTable> {
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get forma => $composableBuilder(
-    column: $table.forma,
+  ColumnFilters<String> get tipo => $composableBuilder(
+    column: $table.tipo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get podePartir => $composableBuilder(
+    column: $table.podePartir,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get gotasPorMl => $composableBuilder(
+    column: $table.gotasPorMl,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get seNecessario => $composableBuilder(
+    column: $table.seNecessario,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get doseSeNecessario => $composableBuilder(
+    column: $table.doseSeNecessario,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get intervaloMinHoras => $composableBuilder(
+    column: $table.intervaloMinHoras,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get maxPorDia => $composableBuilder(
+    column: $table.maxPorDia,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1838,6 +3060,56 @@ class $$RemediosTableFilterComposer extends Composer<_$Banco, $RemediosTable> {
     );
     return f(composer);
   }
+
+  Expression<bool> dosesExtrasRefs(
+    Expression<bool> Function($$DosesExtrasTableFilterComposer f) f,
+  ) {
+    final $$DosesExtrasTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.dosesExtras,
+      getReferencedColumn: (t) => t.remedioId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DosesExtrasTableFilterComposer(
+            $db: $db,
+            $table: $db.dosesExtras,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> ajustesEstoqueRefs(
+    Expression<bool> Function($$AjustesEstoqueTableFilterComposer f) f,
+  ) {
+    final $$AjustesEstoqueTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.ajustesEstoque,
+      getReferencedColumn: (t) => t.remedioId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AjustesEstoqueTableFilterComposer(
+            $db: $db,
+            $table: $db.ajustesEstoque,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$RemediosTableOrderingComposer
@@ -1864,8 +3136,38 @@ class $$RemediosTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get forma => $composableBuilder(
-    column: $table.forma,
+  ColumnOrderings<String> get tipo => $composableBuilder(
+    column: $table.tipo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get podePartir => $composableBuilder(
+    column: $table.podePartir,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get gotasPorMl => $composableBuilder(
+    column: $table.gotasPorMl,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get seNecessario => $composableBuilder(
+    column: $table.seNecessario,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get doseSeNecessario => $composableBuilder(
+    column: $table.doseSeNecessario,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get intervaloMinHoras => $composableBuilder(
+    column: $table.intervaloMinHoras,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get maxPorDia => $composableBuilder(
+    column: $table.maxPorDia,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -1898,8 +3200,36 @@ class $$RemediosTableAnnotationComposer
   GeneratedColumn<String> get dosagem =>
       $composableBuilder(column: $table.dosagem, builder: (column) => column);
 
-  GeneratedColumn<String> get forma =>
-      $composableBuilder(column: $table.forma, builder: (column) => column);
+  GeneratedColumn<String> get tipo =>
+      $composableBuilder(column: $table.tipo, builder: (column) => column);
+
+  GeneratedColumn<bool> get podePartir => $composableBuilder(
+    column: $table.podePartir,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get gotasPorMl => $composableBuilder(
+    column: $table.gotasPorMl,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get seNecessario => $composableBuilder(
+    column: $table.seNecessario,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get doseSeNecessario => $composableBuilder(
+    column: $table.doseSeNecessario,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get intervaloMinHoras => $composableBuilder(
+    column: $table.intervaloMinHoras,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get maxPorDia =>
+      $composableBuilder(column: $table.maxPorDia, builder: (column) => column);
 
   GeneratedColumn<String> get codigoBarras => $composableBuilder(
     column: $table.codigoBarras,
@@ -1958,6 +3288,56 @@ class $$RemediosTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> dosesExtrasRefs<T extends Object>(
+    Expression<T> Function($$DosesExtrasTableAnnotationComposer a) f,
+  ) {
+    final $$DosesExtrasTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.dosesExtras,
+      getReferencedColumn: (t) => t.remedioId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DosesExtrasTableAnnotationComposer(
+            $db: $db,
+            $table: $db.dosesExtras,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> ajustesEstoqueRefs<T extends Object>(
+    Expression<T> Function($$AjustesEstoqueTableAnnotationComposer a) f,
+  ) {
+    final $$AjustesEstoqueTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.ajustesEstoque,
+      getReferencedColumn: (t) => t.remedioId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AjustesEstoqueTableAnnotationComposer(
+            $db: $db,
+            $table: $db.ajustesEstoque,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$RemediosTableTableManager
@@ -1973,7 +3353,12 @@ class $$RemediosTableTableManager
           $$RemediosTableUpdateCompanionBuilder,
           (Remedio, $$RemediosTableReferences),
           Remedio,
-          PrefetchHooks Function({bool comprasRefs, bool horariosRefs})
+          PrefetchHooks Function({
+            bool comprasRefs,
+            bool horariosRefs,
+            bool dosesExtrasRefs,
+            bool ajustesEstoqueRefs,
+          })
         > {
   $$RemediosTableTableManager(_$Banco db, $RemediosTable table)
     : super(
@@ -1991,14 +3376,26 @@ class $$RemediosTableTableManager
                 Value<int> id = const Value.absent(),
                 Value<String> nome = const Value.absent(),
                 Value<String?> dosagem = const Value.absent(),
-                Value<String?> forma = const Value.absent(),
+                Value<String> tipo = const Value.absent(),
+                Value<bool> podePartir = const Value.absent(),
+                Value<int> gotasPorMl = const Value.absent(),
+                Value<bool> seNecessario = const Value.absent(),
+                Value<double> doseSeNecessario = const Value.absent(),
+                Value<int?> intervaloMinHoras = const Value.absent(),
+                Value<int?> maxPorDia = const Value.absent(),
                 Value<String?> codigoBarras = const Value.absent(),
                 Value<String?> fotoPath = const Value.absent(),
               }) => RemediosCompanion(
                 id: id,
                 nome: nome,
                 dosagem: dosagem,
-                forma: forma,
+                tipo: tipo,
+                podePartir: podePartir,
+                gotasPorMl: gotasPorMl,
+                seNecessario: seNecessario,
+                doseSeNecessario: doseSeNecessario,
+                intervaloMinHoras: intervaloMinHoras,
+                maxPorDia: maxPorDia,
                 codigoBarras: codigoBarras,
                 fotoPath: fotoPath,
               ),
@@ -2007,14 +3404,26 @@ class $$RemediosTableTableManager
                 Value<int> id = const Value.absent(),
                 required String nome,
                 Value<String?> dosagem = const Value.absent(),
-                Value<String?> forma = const Value.absent(),
+                Value<String> tipo = const Value.absent(),
+                Value<bool> podePartir = const Value.absent(),
+                Value<int> gotasPorMl = const Value.absent(),
+                Value<bool> seNecessario = const Value.absent(),
+                Value<double> doseSeNecessario = const Value.absent(),
+                Value<int?> intervaloMinHoras = const Value.absent(),
+                Value<int?> maxPorDia = const Value.absent(),
                 Value<String?> codigoBarras = const Value.absent(),
                 Value<String?> fotoPath = const Value.absent(),
               }) => RemediosCompanion.insert(
                 id: id,
                 nome: nome,
                 dosagem: dosagem,
-                forma: forma,
+                tipo: tipo,
+                podePartir: podePartir,
+                gotasPorMl: gotasPorMl,
+                seNecessario: seNecessario,
+                doseSeNecessario: doseSeNecessario,
+                intervaloMinHoras: intervaloMinHoras,
+                maxPorDia: maxPorDia,
                 codigoBarras: codigoBarras,
                 fotoPath: fotoPath,
               ),
@@ -2026,52 +3435,108 @@ class $$RemediosTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({comprasRefs = false, horariosRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [
-                if (comprasRefs) db.compras,
-                if (horariosRefs) db.horarios,
-              ],
-              addJoins: null,
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (comprasRefs)
-                    await $_getPrefetchedDataByColumns<
-                      Remedio,
-                      $RemediosTable,
-                      Compra,
-                      $ComprasTable
-                    >(
-                      currentTable: table,
-                      referencedTable: $$RemediosTableReferences
-                          ._comprasRefsTable(db),
-                      managerFromTypedResult: (p0) =>
-                          $$RemediosTableReferences(db, table, p0).comprasRefs,
-                      currentColumn: 'id',
-                      referencedColumn: 'remedio_id',
-                      typedResults: items,
-                    ),
-                  if (horariosRefs)
-                    await $_getPrefetchedDataByColumns<
-                      Remedio,
-                      $RemediosTable,
-                      Horario,
-                      $HorariosTable
-                    >(
-                      currentTable: table,
-                      referencedTable: $$RemediosTableReferences
-                          ._horariosRefsTable(db),
-                      managerFromTypedResult: (p0) =>
-                          $$RemediosTableReferences(db, table, p0).horariosRefs,
-                      currentColumn: 'id',
-                      referencedColumn: 'remedio_id',
-                      typedResults: items,
-                    ),
-                ];
+          prefetchHooksCallback:
+              ({
+                comprasRefs = false,
+                horariosRefs = false,
+                dosesExtrasRefs = false,
+                ajustesEstoqueRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (comprasRefs) db.compras,
+                    if (horariosRefs) db.horarios,
+                    if (dosesExtrasRefs) db.dosesExtras,
+                    if (ajustesEstoqueRefs) db.ajustesEstoque,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (comprasRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Remedio,
+                          $RemediosTable,
+                          Compra,
+                          $ComprasTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$RemediosTableReferences
+                              ._comprasRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$RemediosTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).comprasRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'remedio_id',
+                          typedResults: items,
+                        ),
+                      if (horariosRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Remedio,
+                          $RemediosTable,
+                          Horario,
+                          $HorariosTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$RemediosTableReferences
+                              ._horariosRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$RemediosTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).horariosRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'remedio_id',
+                          typedResults: items,
+                        ),
+                      if (dosesExtrasRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Remedio,
+                          $RemediosTable,
+                          DosesExtra,
+                          $DosesExtrasTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$RemediosTableReferences
+                              ._dosesExtrasRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$RemediosTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).dosesExtrasRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'remedio_id',
+                          typedResults: items,
+                        ),
+                      if (ajustesEstoqueRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Remedio,
+                          $RemediosTable,
+                          AjustesEstoqueData,
+                          $AjustesEstoqueTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$RemediosTableReferences
+                              ._ajustesEstoqueRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$RemediosTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).ajustesEstoqueRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'remedio_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -2088,19 +3553,30 @@ typedef $$RemediosTableProcessedTableManager =
       $$RemediosTableUpdateCompanionBuilder,
       (Remedio, $$RemediosTableReferences),
       Remedio,
-      PrefetchHooks Function({bool comprasRefs, bool horariosRefs})
+      PrefetchHooks Function({
+        bool comprasRefs,
+        bool horariosRefs,
+        bool dosesExtrasRefs,
+        bool ajustesEstoqueRefs,
+      })
     >;
 typedef $$ComprasTableCreateCompanionBuilder = ComprasCompanion Function({
   Value<int> id,
   required int remedioId,
-  required int quantidade,
+  required double quantidade,
+  Value<String> embalagem,
+  Value<int> embalagens,
+  Value<double?> porEmbalagem,
   Value<int?> valorCentavos,
   required DateTime data,
 });
 typedef $$ComprasTableUpdateCompanionBuilder = ComprasCompanion Function({
   Value<int> id,
   Value<int> remedioId,
-  Value<int> quantidade,
+  Value<double> quantidade,
+  Value<String> embalagem,
+  Value<int> embalagens,
+  Value<double?> porEmbalagem,
   Value<int?> valorCentavos,
   Value<DateTime> data,
 });
@@ -2140,8 +3616,23 @@ class $$ComprasTableFilterComposer extends Composer<_$Banco, $ComprasTable> {
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<int> get quantidade => $composableBuilder(
+  ColumnFilters<double> get quantidade => $composableBuilder(
     column: $table.quantidade,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get embalagem => $composableBuilder(
+    column: $table.embalagem,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get embalagens => $composableBuilder(
+    column: $table.embalagens,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get porEmbalagem => $composableBuilder(
+    column: $table.porEmbalagem,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2192,8 +3683,23 @@ class $$ComprasTableOrderingComposer extends Composer<_$Banco, $ComprasTable> {
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<int> get quantidade => $composableBuilder(
+  ColumnOrderings<double> get quantidade => $composableBuilder(
     column: $table.quantidade,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get embalagem => $composableBuilder(
+    column: $table.embalagem,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get embalagens => $composableBuilder(
+    column: $table.embalagens,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get porEmbalagem => $composableBuilder(
+    column: $table.porEmbalagem,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -2243,8 +3749,21 @@ class $$ComprasTableAnnotationComposer
   GeneratedColumn<int> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<int> get quantidade => $composableBuilder(
+  GeneratedColumn<double> get quantidade => $composableBuilder(
     column: $table.quantidade,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get embalagem =>
+      $composableBuilder(column: $table.embalagem, builder: (column) => column);
+
+  GeneratedColumn<int> get embalagens => $composableBuilder(
+    column: $table.embalagens,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get porEmbalagem => $composableBuilder(
+    column: $table.porEmbalagem,
     builder: (column) => column,
   );
 
@@ -2310,13 +3829,19 @@ class $$ComprasTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 Value<int> remedioId = const Value.absent(),
-                Value<int> quantidade = const Value.absent(),
+                Value<double> quantidade = const Value.absent(),
+                Value<String> embalagem = const Value.absent(),
+                Value<int> embalagens = const Value.absent(),
+                Value<double?> porEmbalagem = const Value.absent(),
                 Value<int?> valorCentavos = const Value.absent(),
                 Value<DateTime> data = const Value.absent(),
               }) => ComprasCompanion(
                 id: id,
                 remedioId: remedioId,
                 quantidade: quantidade,
+                embalagem: embalagem,
+                embalagens: embalagens,
+                porEmbalagem: porEmbalagem,
                 valorCentavos: valorCentavos,
                 data: data,
               ),
@@ -2324,13 +3849,19 @@ class $$ComprasTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 required int remedioId,
-                required int quantidade,
+                required double quantidade,
+                Value<String> embalagem = const Value.absent(),
+                Value<int> embalagens = const Value.absent(),
+                Value<double?> porEmbalagem = const Value.absent(),
                 Value<int?> valorCentavos = const Value.absent(),
                 required DateTime data,
               }) => ComprasCompanion.insert(
                 id: id,
                 remedioId: remedioId,
                 quantidade: quantidade,
+                embalagem: embalagem,
+                embalagens: embalagens,
+                porEmbalagem: porEmbalagem,
                 valorCentavos: valorCentavos,
                 data: data,
               ),
@@ -2403,7 +3934,7 @@ typedef $$HorariosTableCreateCompanionBuilder = HorariosCompanion Function({
   Value<int> id,
   required int remedioId,
   required int minutoDoDia,
-  Value<int> unidadesPorDose,
+  Value<double> unidadesPorDose,
   Value<int> diasSemanaMascara,
   Value<bool> ativo,
   Value<DateTime> validoDesde,
@@ -2412,7 +3943,7 @@ typedef $$HorariosTableUpdateCompanionBuilder = HorariosCompanion Function({
   Value<int> id,
   Value<int> remedioId,
   Value<int> minutoDoDia,
-  Value<int> unidadesPorDose,
+  Value<double> unidadesPorDose,
   Value<int> diasSemanaMascara,
   Value<bool> ativo,
   Value<DateTime> validoDesde,
@@ -2477,7 +4008,7 @@ class $$HorariosTableFilterComposer extends Composer<_$Banco, $HorariosTable> {
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<int> get unidadesPorDose => $composableBuilder(
+  ColumnFilters<double> get unidadesPorDose => $composableBuilder(
     column: $table.unidadesPorDose,
     builder: (column) => ColumnFilters(column),
   );
@@ -2565,7 +4096,7 @@ class $$HorariosTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<int> get unidadesPorDose => $composableBuilder(
+  ColumnOrderings<double> get unidadesPorDose => $composableBuilder(
     column: $table.unidadesPorDose,
     builder: (column) => ColumnOrderings(column),
   );
@@ -2626,7 +4157,7 @@ class $$HorariosTableAnnotationComposer
     builder: (column) => column,
   );
 
-  GeneratedColumn<int> get unidadesPorDose => $composableBuilder(
+  GeneratedColumn<double> get unidadesPorDose => $composableBuilder(
     column: $table.unidadesPorDose,
     builder: (column) => column,
   );
@@ -2724,7 +4255,7 @@ class $$HorariosTableTableManager
                 Value<int> id = const Value.absent(),
                 Value<int> remedioId = const Value.absent(),
                 Value<int> minutoDoDia = const Value.absent(),
-                Value<int> unidadesPorDose = const Value.absent(),
+                Value<double> unidadesPorDose = const Value.absent(),
                 Value<int> diasSemanaMascara = const Value.absent(),
                 Value<bool> ativo = const Value.absent(),
                 Value<DateTime> validoDesde = const Value.absent(),
@@ -2742,7 +4273,7 @@ class $$HorariosTableTableManager
                 Value<int> id = const Value.absent(),
                 required int remedioId,
                 required int minutoDoDia,
-                Value<int> unidadesPorDose = const Value.absent(),
+                Value<double> unidadesPorDose = const Value.absent(),
                 Value<int> diasSemanaMascara = const Value.absent(),
                 Value<bool> ativo = const Value.absent(),
                 Value<DateTime> validoDesde = const Value.absent(),
@@ -2843,7 +4374,7 @@ typedef $$DosesTableCreateCompanionBuilder = DosesCompanion Function({
   required DateTime previstaPara,
   Value<DateTime?> tomadaEm,
   Value<bool> pulada,
-  Value<int> unidades,
+  Value<double> unidades,
 });
 typedef $$DosesTableUpdateCompanionBuilder = DosesCompanion Function({
   Value<int> id,
@@ -2851,7 +4382,7 @@ typedef $$DosesTableUpdateCompanionBuilder = DosesCompanion Function({
   Value<DateTime> previstaPara,
   Value<DateTime?> tomadaEm,
   Value<bool> pulada,
-  Value<int> unidades,
+  Value<double> unidades,
 });
 
 final class $$DosesTableReferences
@@ -2904,7 +4435,7 @@ class $$DosesTableFilterComposer extends Composer<_$Banco, $DosesTable> {
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<int> get unidades => $composableBuilder(
+  ColumnFilters<double> get unidades => $composableBuilder(
     column: $table.unidades,
     builder: (column) => ColumnFilters(column),
   );
@@ -2961,7 +4492,7 @@ class $$DosesTableOrderingComposer extends Composer<_$Banco, $DosesTable> {
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<int> get unidades => $composableBuilder(
+  ColumnOrderings<double> get unidades => $composableBuilder(
     column: $table.unidades,
     builder: (column) => ColumnOrderings(column),
   );
@@ -3012,7 +4543,7 @@ class $$DosesTableAnnotationComposer extends Composer<_$Banco, $DosesTable> {
   GeneratedColumn<bool> get pulada =>
       $composableBuilder(column: $table.pulada, builder: (column) => column);
 
-  GeneratedColumn<int> get unidades =>
+  GeneratedColumn<double> get unidades =>
       $composableBuilder(column: $table.unidades, builder: (column) => column);
 
   $$HorariosTableAnnotationComposer get horarioId {
@@ -3072,7 +4603,7 @@ class $$DosesTableTableManager
                 Value<DateTime> previstaPara = const Value.absent(),
                 Value<DateTime?> tomadaEm = const Value.absent(),
                 Value<bool> pulada = const Value.absent(),
-                Value<int> unidades = const Value.absent(),
+                Value<double> unidades = const Value.absent(),
               }) => DosesCompanion(
                 id: id,
                 horarioId: horarioId,
@@ -3088,7 +4619,7 @@ class $$DosesTableTableManager
                 required DateTime previstaPara,
                 Value<DateTime?> tomadaEm = const Value.absent(),
                 Value<bool> pulada = const Value.absent(),
-                Value<int> unidades = const Value.absent(),
+                Value<double> unidades = const Value.absent(),
               }) => DosesCompanion.insert(
                 id: id,
                 horarioId: horarioId,
@@ -3163,6 +4694,611 @@ typedef $$DosesTableProcessedTableManager =
       Dose,
       PrefetchHooks Function({bool horarioId})
     >;
+typedef $$DosesExtrasTableCreateCompanionBuilder =
+    DosesExtrasCompanion Function({
+      Value<int> id,
+      required int remedioId,
+      required double quantidade,
+      required DateTime tomadaEm,
+      Value<String?> motivo,
+    });
+typedef $$DosesExtrasTableUpdateCompanionBuilder =
+    DosesExtrasCompanion Function({
+      Value<int> id,
+      Value<int> remedioId,
+      Value<double> quantidade,
+      Value<DateTime> tomadaEm,
+      Value<String?> motivo,
+    });
+
+final class $$DosesExtrasTableReferences
+    extends BaseReferences<_$Banco, $DosesExtrasTable, DosesExtra> {
+  $$DosesExtrasTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $RemediosTable _remedioIdTable(_$Banco db) =>
+      db.remedios.createAlias('doses_extras__remedio_id__remedios__id');
+
+  $$RemediosTableProcessedTableManager get remedioId {
+    final $_column = $_itemColumn<int>('remedio_id')!;
+
+    final manager = $$RemediosTableTableManager(
+      $_db,
+      $_db.remedios,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_remedioIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$DosesExtrasTableFilterComposer
+    extends Composer<_$Banco, $DosesExtrasTable> {
+  $$DosesExtrasTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get quantidade => $composableBuilder(
+    column: $table.quantidade,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get tomadaEm => $composableBuilder(
+    column: $table.tomadaEm,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get motivo => $composableBuilder(
+    column: $table.motivo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$RemediosTableFilterComposer get remedioId {
+    final $$RemediosTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.remedioId,
+      referencedTable: $db.remedios,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RemediosTableFilterComposer(
+            $db: $db,
+            $table: $db.remedios,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$DosesExtrasTableOrderingComposer
+    extends Composer<_$Banco, $DosesExtrasTable> {
+  $$DosesExtrasTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get quantidade => $composableBuilder(
+    column: $table.quantidade,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get tomadaEm => $composableBuilder(
+    column: $table.tomadaEm,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get motivo => $composableBuilder(
+    column: $table.motivo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$RemediosTableOrderingComposer get remedioId {
+    final $$RemediosTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.remedioId,
+      referencedTable: $db.remedios,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RemediosTableOrderingComposer(
+            $db: $db,
+            $table: $db.remedios,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$DosesExtrasTableAnnotationComposer
+    extends Composer<_$Banco, $DosesExtrasTable> {
+  $$DosesExtrasTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<double> get quantidade => $composableBuilder(
+    column: $table.quantidade,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get tomadaEm =>
+      $composableBuilder(column: $table.tomadaEm, builder: (column) => column);
+
+  GeneratedColumn<String> get motivo =>
+      $composableBuilder(column: $table.motivo, builder: (column) => column);
+
+  $$RemediosTableAnnotationComposer get remedioId {
+    final $$RemediosTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.remedioId,
+      referencedTable: $db.remedios,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RemediosTableAnnotationComposer(
+            $db: $db,
+            $table: $db.remedios,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$DosesExtrasTableTableManager
+    extends
+        RootTableManager<
+          _$Banco,
+          $DosesExtrasTable,
+          DosesExtra,
+          $$DosesExtrasTableFilterComposer,
+          $$DosesExtrasTableOrderingComposer,
+          $$DosesExtrasTableAnnotationComposer,
+          $$DosesExtrasTableCreateCompanionBuilder,
+          $$DosesExtrasTableUpdateCompanionBuilder,
+          (DosesExtra, $$DosesExtrasTableReferences),
+          DosesExtra,
+          PrefetchHooks Function({bool remedioId})
+        > {
+  $$DosesExtrasTableTableManager(_$Banco db, $DosesExtrasTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DosesExtrasTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$DosesExtrasTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$DosesExtrasTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> remedioId = const Value.absent(),
+                Value<double> quantidade = const Value.absent(),
+                Value<DateTime> tomadaEm = const Value.absent(),
+                Value<String?> motivo = const Value.absent(),
+              }) => DosesExtrasCompanion(
+                id: id,
+                remedioId: remedioId,
+                quantidade: quantidade,
+                tomadaEm: tomadaEm,
+                motivo: motivo,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int remedioId,
+                required double quantidade,
+                required DateTime tomadaEm,
+                Value<String?> motivo = const Value.absent(),
+              }) => DosesExtrasCompanion.insert(
+                id: id,
+                remedioId: remedioId,
+                quantidade: quantidade,
+                tomadaEm: tomadaEm,
+                motivo: motivo,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$DosesExtrasTable, DosesExtra>(table),
+                  $$DosesExtrasTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({remedioId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (remedioId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.remedioId,
+                        referencedTable: $$DosesExtrasTableReferences
+                            ._remedioIdTable(db),
+                        referencedColumn: $$DosesExtrasTableReferences
+                            ._remedioIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$DosesExtrasTableProcessedTableManager =
+    ProcessedTableManager<
+      _$Banco,
+      $DosesExtrasTable,
+      DosesExtra,
+      $$DosesExtrasTableFilterComposer,
+      $$DosesExtrasTableOrderingComposer,
+      $$DosesExtrasTableAnnotationComposer,
+      $$DosesExtrasTableCreateCompanionBuilder,
+      $$DosesExtrasTableUpdateCompanionBuilder,
+      (DosesExtra, $$DosesExtrasTableReferences),
+      DosesExtra,
+      PrefetchHooks Function({bool remedioId})
+    >;
+typedef $$AjustesEstoqueTableCreateCompanionBuilder =
+    AjustesEstoqueCompanion Function({
+      Value<int> id,
+      required int remedioId,
+      required double diferenca,
+      required DateTime data,
+    });
+typedef $$AjustesEstoqueTableUpdateCompanionBuilder =
+    AjustesEstoqueCompanion Function({
+      Value<int> id,
+      Value<int> remedioId,
+      Value<double> diferenca,
+      Value<DateTime> data,
+    });
+
+final class $$AjustesEstoqueTableReferences
+    extends BaseReferences<_$Banco, $AjustesEstoqueTable, AjustesEstoqueData> {
+  $$AjustesEstoqueTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $RemediosTable _remedioIdTable(_$Banco db) =>
+      db.remedios.createAlias('ajustes_estoque__remedio_id__remedios__id');
+
+  $$RemediosTableProcessedTableManager get remedioId {
+    final $_column = $_itemColumn<int>('remedio_id')!;
+
+    final manager = $$RemediosTableTableManager(
+      $_db,
+      $_db.remedios,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_remedioIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$AjustesEstoqueTableFilterComposer
+    extends Composer<_$Banco, $AjustesEstoqueTable> {
+  $$AjustesEstoqueTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get diferenca => $composableBuilder(
+    column: $table.diferenca,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get data => $composableBuilder(
+    column: $table.data,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$RemediosTableFilterComposer get remedioId {
+    final $$RemediosTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.remedioId,
+      referencedTable: $db.remedios,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RemediosTableFilterComposer(
+            $db: $db,
+            $table: $db.remedios,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AjustesEstoqueTableOrderingComposer
+    extends Composer<_$Banco, $AjustesEstoqueTable> {
+  $$AjustesEstoqueTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get diferenca => $composableBuilder(
+    column: $table.diferenca,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get data => $composableBuilder(
+    column: $table.data,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$RemediosTableOrderingComposer get remedioId {
+    final $$RemediosTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.remedioId,
+      referencedTable: $db.remedios,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RemediosTableOrderingComposer(
+            $db: $db,
+            $table: $db.remedios,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AjustesEstoqueTableAnnotationComposer
+    extends Composer<_$Banco, $AjustesEstoqueTable> {
+  $$AjustesEstoqueTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<double> get diferenca =>
+      $composableBuilder(column: $table.diferenca, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get data =>
+      $composableBuilder(column: $table.data, builder: (column) => column);
+
+  $$RemediosTableAnnotationComposer get remedioId {
+    final $$RemediosTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.remedioId,
+      referencedTable: $db.remedios,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RemediosTableAnnotationComposer(
+            $db: $db,
+            $table: $db.remedios,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AjustesEstoqueTableTableManager
+    extends
+        RootTableManager<
+          _$Banco,
+          $AjustesEstoqueTable,
+          AjustesEstoqueData,
+          $$AjustesEstoqueTableFilterComposer,
+          $$AjustesEstoqueTableOrderingComposer,
+          $$AjustesEstoqueTableAnnotationComposer,
+          $$AjustesEstoqueTableCreateCompanionBuilder,
+          $$AjustesEstoqueTableUpdateCompanionBuilder,
+          (AjustesEstoqueData, $$AjustesEstoqueTableReferences),
+          AjustesEstoqueData,
+          PrefetchHooks Function({bool remedioId})
+        > {
+  $$AjustesEstoqueTableTableManager(_$Banco db, $AjustesEstoqueTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AjustesEstoqueTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AjustesEstoqueTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AjustesEstoqueTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> remedioId = const Value.absent(),
+                Value<double> diferenca = const Value.absent(),
+                Value<DateTime> data = const Value.absent(),
+              }) => AjustesEstoqueCompanion(
+                id: id,
+                remedioId: remedioId,
+                diferenca: diferenca,
+                data: data,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int remedioId,
+                required double diferenca,
+                required DateTime data,
+              }) => AjustesEstoqueCompanion.insert(
+                id: id,
+                remedioId: remedioId,
+                diferenca: diferenca,
+                data: data,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$AjustesEstoqueTable, AjustesEstoqueData>(table),
+                  $$AjustesEstoqueTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({remedioId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (remedioId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.remedioId,
+                        referencedTable: $$AjustesEstoqueTableReferences
+                            ._remedioIdTable(db),
+                        referencedColumn: $$AjustesEstoqueTableReferences
+                            ._remedioIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$AjustesEstoqueTableProcessedTableManager =
+    ProcessedTableManager<
+      _$Banco,
+      $AjustesEstoqueTable,
+      AjustesEstoqueData,
+      $$AjustesEstoqueTableFilterComposer,
+      $$AjustesEstoqueTableOrderingComposer,
+      $$AjustesEstoqueTableAnnotationComposer,
+      $$AjustesEstoqueTableCreateCompanionBuilder,
+      $$AjustesEstoqueTableUpdateCompanionBuilder,
+      (AjustesEstoqueData, $$AjustesEstoqueTableReferences),
+      AjustesEstoqueData,
+      PrefetchHooks Function({bool remedioId})
+    >;
 
 class $BancoManager {
   final _$Banco _db;
@@ -3175,4 +5311,8 @@ class $BancoManager {
       $$HorariosTableTableManager(_db, _db.horarios);
   $$DosesTableTableManager get doses =>
       $$DosesTableTableManager(_db, _db.doses);
+  $$DosesExtrasTableTableManager get dosesExtras =>
+      $$DosesExtrasTableTableManager(_db, _db.dosesExtras);
+  $$AjustesEstoqueTableTableManager get ajustesEstoque =>
+      $$AjustesEstoqueTableTableManager(_db, _db.ajustesEstoque);
 }

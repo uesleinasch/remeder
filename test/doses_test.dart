@@ -16,7 +16,15 @@ DoseDoDia _dose(DateTime previsto, {DateTime? tomadaEm, bool pulada = false}) =>
         ativo: true,
         validoDesde: DateTime(2026),
       ),
-      const Remedio(id: 1, nome: 'Losartana'),
+      const Remedio(
+        id: 1,
+        nome: 'Losartana',
+        tipo: 'comprimido',
+        podePartir: false,
+        gotasPorMl: 20,
+        seNecessario: false,
+        doseSeNecessario: 1,
+      ),
       previsto,
       tomadaEm == null && !pulada
           ? null
@@ -87,12 +95,13 @@ void main() {
       await db.close();
     });
 
-    HorariosCompanion novo(int minuto, [int unidades = 1]) => HorariosCompanion(
-      remedioId: Value(remedio),
-      minutoDoDia: Value(minuto),
-      unidadesPorDose: Value(unidades),
-      diasSemanaMascara: const Value(127),
-    );
+    HorariosCompanion novo(int minuto, [double unidades = 1]) =>
+        HorariosCompanion(
+          remedioId: Value(remedio),
+          minutoDoDia: Value(minuto),
+          unidadesPorDose: Value(unidades),
+          diasSemanaMascara: const Value(127),
+        );
 
     test('sem dose registrada, altera no lugar', () async {
       await db.salvarHorario(antigo, novo(510));
@@ -212,7 +221,15 @@ void main() {
       expect(
         DoseDoDia(
           (await db.select(db.horarios).get()).single,
-          const Remedio(id: 1, nome: 'Losartana'),
+          const Remedio(
+            id: 1,
+            nome: 'Losartana',
+            tipo: 'comprimido',
+            podePartir: false,
+            gotasPorMl: 20,
+            seNecessario: false,
+            doseSeNecessario: 1,
+          ),
           doses.first.previstaPara,
           doses.first,
         ).estado(relogio()),

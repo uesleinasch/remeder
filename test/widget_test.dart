@@ -3,7 +3,12 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:flutter/material.dart'
-    show BackButton, DropdownButtonFormField, SizedBox, TextFormField;
+    show
+        BackButton,
+        DropdownButtonFormField,
+        Scrollable,
+        SizedBox,
+        TextFormField;
 import 'package:remeder/app.dart';
 import 'package:remeder/core/banco.dart';
 import 'package:remeder/core/widgets.dart';
@@ -70,17 +75,24 @@ void main() {
     await t.tap(find.text('Salvar'));
     await assentar(t);
     expect(find.text('Losartana'), findsOneWidget);
-    expect(find.text('0 unidades'), findsOneWidget);
+    expect(find.text('0 comprimidos'), findsOneWidget);
 
     await t.tap(find.text('Losartana'));
     await assentar(t);
     await t.tap(find.text('Comprar'));
     await assentar(t);
-    await t.enterText(_campo('Quantidade (unidades)'), '30');
+    await t.tap(find.byTooltip('Mais'));
+    await t.enterText(_campo('Comprimidos por caixa'), '15');
+    await assentar(t);
+    expect(
+      find.textContaining('30 comprimidos', findRichText: true),
+      findsOneWidget,
+      reason: '2 × 15',
+    );
     await t.enterText(_campo('Valor pago'), '24,90');
     await t.tap(find.text('Salvar compra'));
     await assentar(t);
-    expect(find.text('30 unidades'), findsOneWidget);
+    expect(find.text('30 comprimidos'), findsOneWidget);
 
     await t.tap(find.byType(BackButton));
     await assentar(t);
@@ -113,6 +125,11 @@ void doseTests() {
     await t.tap(find.text('Editar remédio'));
     await assentar(t);
     expect(find.text('Ler código da caixa'), findsNothing);
+    await t.scrollUntilVisible(
+      find.text('Apagar remédio'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await t.tap(find.text('Apagar remédio'));
     await assentar(t);
     expect(find.text('Apagar Losartana?'), findsOneWidget);
@@ -150,7 +167,7 @@ void doseTests() {
     await t.tap(find.text('Salvar'));
     await assentar(t);
     expect(find.text('08:00 · seg, ter, qua, qui, sex'), findsOneWidget);
-    expect(find.text('2 un.'), findsOneWidget);
+    expect(find.text('2 comp.'), findsOneWidget);
     await fechar(t, db);
   });
 
@@ -171,6 +188,7 @@ void doseTests() {
                 ComprasCompanion.insert(
                   remedioId: r,
                   quantidade: 30,
+                  porEmbalagem: const Value(30),
                   data: DateTime(2026),
                 ),
               );
@@ -181,7 +199,7 @@ void doseTests() {
               );
         },
       );
-      Future<int> estoque() => t
+      Future<double> estoque() => t
           .runAsync(
             () async =>
                 (await db.watchRemediosComEstoque().first).single.estoque,
@@ -381,20 +399,21 @@ void doseTests() {
               ComprasCompanion.insert(
                 remedioId: r,
                 quantidade: 30,
+                porEmbalagem: const Value(30),
                 valorCentavos: const Value(2490),
                 data: DateTime(2026, 12, 2),
               ),
             );
       },
     );
-    Future<int> estoque() => t
+    Future<double> estoque() => t
         .runAsync(
           () async => (await db.watchRemediosComEstoque().first).single.estoque,
         )
         .then((v) => v!);
     await t.tap(find.text('Compras'));
     await assentar(t);
-    await t.tap(find.text('30 unidades'));
+    await t.tap(find.text('30 comprimidos'));
     await assentar(t);
     expect(find.text('Editar compra'), findsOneWidget);
     expect(find.text('24,90'), findsOneWidget);
@@ -409,8 +428,13 @@ void doseTests() {
       2490,
     );
 
-    await t.tap(find.text('20 unidades'));
+    await t.tap(find.text('20 comprimidos'));
     await assentar(t);
+    await t.scrollUntilVisible(
+      find.text('Apagar compra'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await t.tap(find.text('Apagar compra'));
     await assentar(t);
     expect(find.text('Apagar a compra de 02/12?'), findsOneWidget);
@@ -435,6 +459,7 @@ void doseTests() {
               ComprasCompanion.insert(
                 remedioId: r,
                 quantidade: 30,
+                porEmbalagem: const Value(30),
                 data: DateTime(2026, 12, 2),
               ),
             );
@@ -442,7 +467,7 @@ void doseTests() {
     );
     await t.tap(find.text('Compras'));
     await assentar(t);
-    await t.tap(find.text('30 unidades'));
+    await t.tap(find.text('30 comprimidos'));
     await assentar(t);
     expect(t.takeException(), isNull);
     final campo = t.getRect(find.byType(DropdownButtonFormField<int>));
