@@ -2,29 +2,49 @@ import 'package:drift/drift.dart';
 
 import 'banco.dart';
 import 'doses.dart';
+import 'estoque.dart';
 import 'formato.dart';
 
 const diasDeLembrete = 14;
 const adiarPor = Duration(minutes: 15);
 const maxAdiamentos = 3;
+const repetirACada = Duration(minutes: 30);
+const repeticoes = 4;
+const horaDaRecompra = 9;
 
 class Lembrete {
   const Lembrete({
-    required this.horarioId,
-    required this.previstaPara,
+    this.horarioId,
+    this.previstaPara,
+    this.remedioId,
     required this.quando,
     required this.titulo,
     required this.corpo,
     this.podeAdiar = true,
+    this.somePor,
   });
-  final int horarioId;
-  final DateTime previstaPara;
+  final int? horarioId;
+  final DateTime? previstaPara;
+  final int? remedioId;
   final DateTime quando;
   final String titulo;
   final String corpo;
   final bool podeAdiar;
+  final Duration? somePor;
 
-  String get payload => '$horarioId|${previstaPara.toIso8601String()}';
+  bool get ehDose => horarioId != null;
+
+  String get payload => ehDose
+      ? '$horarioId|${previstaPara!.toIso8601String()}'
+      : 'remedio|$remedioId';
+
+  static int? doRemedio(String? payload) {
+    final partes = payload?.split('|');
+    if (partes == null || partes.length != 2 || partes[0] != 'remedio') {
+      return null;
+    }
+    return int.tryParse(partes[1]);
+  }
 
   static (int, DateTime)? daDose(String? payload) {
     final partes = payload?.split('|');
@@ -51,33 +71,65 @@ List<Lembrete> proximosLembretes(
         continue;
       }
       final previsto = previstoNo(dia, h.minutoDoDia);
-      final adiado = adiados[(h.id, previsto)];
-      final quando = adiado?.ate ?? previsto;
-      if (!quando.isAfter(agora) ||
-          previsto.isBefore(h.validoDesde) ||
+      if (previsto.isBefore(h.validoDesde) ||
           registradas.contains((h.id, previsto))) {
         continue;
       }
-      lista.add(
-        Lembrete(
-          horarioId: h.id,
-          previstaPara: previsto,
-          quando: quando,
-          titulo: 'Hora do remédio: ${r.nome}',
-          corpo:
-              '${detalheDose(DoseDoDia(h, r, previsto, null))} · ${horaDe(previsto)}',
-          podeAdiar: (adiado?.vezes ?? 0) < maxAdiamentos,
-        ),
-      );
+      final adiado = adiados[(h.id, previsto)];
+      final inicio = adiado?.ate ?? previsto;
+      // Sem registro, a dose volta a avisar; cada aviso some quando vem o seguinte.
+      for (var k = 0; k <= repeticoes; k++) {
+        final quando = inicio.add(repetirACada * k);
+        if (!quando.isAfter(agora)) continue;
+        lista.add(
+          Lembrete(
+            horarioId: h.id,
+            previstaPara: previsto,
+            quando: quando,
+            titulo: 'Hora do remédio: ${r.nome}',
+            corpo:
+                '${detalheDose(DoseDoDia(h, r, previsto, null))} · ${horaDe(previsto)}',
+            podeAdiar: (adiado?.vezes ?? 0) < maxAdiamentos,
+            somePor: k < repeticoes ? repetirACada : null,
+          ),
+        );
+      }
     }
   }
   return lista..sort((a, b) => a.quando.compareTo(b.quando));
 }
 
+Lembrete? lembreteDeRecompra(Remedio r, Previsao p, DateTime agora) {
+  final dias = p.diasRestantes;
+  if (dias == null) return null;
+  final quando = DateTime(
+    agora.year,
+    agora.month,
+    agora.day + dias - p.diasAviso,
+    horaDaRecompra,
+  );
+  if (!quando.isAfter(agora)) return null;
+  return Lembrete(
+    remedioId: r.id,
+    quando: quando,
+    titulo: 'Hora de comprar: ${r.nome}',
+    corpo: p.diasAviso == 1 ? 'Acaba em 1 dia' : 'Acaba em ${p.diasAviso} dias',
+  );
+}
+
 extension LembretesQueries on Banco {
   Stream<List<Lembrete>> watchLembretes() => customSelect(
     'SELECT 1',
-    readsFrom: {horarios, remedios, doses, adiamentos},
+    readsFrom: {
+      horarios,
+      remedios,
+      doses,
+      adiamentos,
+      compras,
+      ajustesEstoque,
+      dosesExtras,
+      preferencias,
+    },
   ).watch().asyncMap((_) => lembretes());
 
   Future<List<Lembrete>> lembretes() async {
@@ -92,12 +144,19 @@ extension LembretesQueries on Banco {
     final as = await (select(
       adiamentos,
     )..where((a) => a.previstaPara.isBiggerOrEqualValue(hoje))).get();
-    return proximosLembretes(
-      [for (final r in hs) (r.readTable(horarios), r.readTable(remedios))],
-      {for (final d in ds) (d.horarioId, d.previstaPara)},
-      agora,
-      adiados: {for (final a in as) (a.horarioId, a.previstaPara): a},
-    );
+    final recompra = [
+      for (final r in await select(remedios).get())
+        ?lembreteDeRecompra(r, await previsao(r.id), agora),
+    ];
+    return [
+      ...proximosLembretes(
+        [for (final r in hs) (r.readTable(horarios), r.readTable(remedios))],
+        {for (final d in ds) (d.horarioId, d.previstaPara)},
+        agora,
+        adiados: {for (final a in as) (a.horarioId, a.previstaPara): a},
+      ),
+      ...recompra,
+    ]..sort((a, b) => a.quando.compareTo(b.quando));
   }
 
   SimpleSelectStatement<$AdiamentosTable, Adiamento> _adiamento(
