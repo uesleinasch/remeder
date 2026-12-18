@@ -34,7 +34,8 @@ primary 0B6E4F, onPrimary FFFFFF, primaryContainer B2F0CF, onPrimaryContainer 00
 - Campo de texto: borda 2 `outline`, raio 8, padding 14x12, texto 19, rótulo 14 `onSurfaceVariant`, margem de cima 8 (com o gap 12 do corpo, 20 entre campos; primeiro campo a 80 do topo da tela).
 - Área dos botões no rodapé: padding 16, espaço 12, botões com largura total.
 - Snackbar: fundo `inverseSurface`, raio 8, padding 14x16, margem 0 16 12, acima da barra de navegação.
-- Alvo de ícone tocável (stepper de T6): caixa 48x48 em volta do ícone de 28.
+- Alvo de ícone tocável (stepper e lixeira de T6): caixa 48x48 em volta do ícone de 28.
+- Chip de dia (T6): altura 40 (alvo 48), padding 0 12, raio 8, texto 17. Desmarcado: borda 2 `outline`, peso 500, `onSurfaceVariant`. Marcado: fundo `primaryContainer`, sem borda, peso 700, `onPrimaryContainer`. Sem ícone de check: a diferença é fundo + peso + borda. Chips com 8 entre eles, quebrando linha.
 - Switch (T10): trilho 52x32 raio 16; ligado: trilho `primary`, polegar 24 `onPrimary`, a 4 da borda; desligado: trilho `surface` com borda 2 `outline`, polegar 16 `outline`. Linha inteira é o alvo.
 - Caixa de seleção (T13, T14): ícone 28 `check_box` preenchido em `primary` (marcada) ou `check_box_outline_blank` em `onSurfaceVariant` (desmarcada); linha inteira é o alvo, altura mínima 48.
 - Status com ícone (T15): ícone 18 + texto 16 `onSurfaceVariant`, espaço 4; "Ativada" com `check_circle` `primary`, "Desativada" com `warning` `error`.

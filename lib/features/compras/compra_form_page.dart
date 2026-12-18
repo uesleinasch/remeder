@@ -8,8 +8,9 @@ import '../../core/formato.dart';
 import '../../core/widgets.dart';
 
 class CompraFormPage extends StatefulWidget {
-  const CompraFormPage({super.key, this.remedioId});
+  const CompraFormPage({super.key, this.remedioId, this.compra});
   final int? remedioId;
+  final Compra? compra;
 
   @override
   State<CompraFormPage> createState() => _CompraFormPageState();
@@ -17,11 +18,18 @@ class CompraFormPage extends StatefulWidget {
 
 class _CompraFormPageState extends State<CompraFormPage> {
   final _chave = GlobalKey<FormState>();
-  final _qtd = TextEditingController();
-  final _valor = TextEditingController();
+  late final _qtd = TextEditingController(
+    text: widget.compra?.quantidade.toString(),
+  );
+  late final _valor = TextEditingController(
+    text: switch (widget.compra?.valorCentavos) {
+      final c? => moeda(c).replaceAll(RegExp(r'[^\d,.]'), ''),
+      null => null,
+    },
+  );
   late final _dataTexto = TextEditingController(text: dataBr(_data));
-  late int? _remedioId = widget.remedioId;
-  DateTime _data = relogio();
+  late int? _remedioId = widget.compra?.remedioId ?? widget.remedioId;
+  late DateTime _data = widget.compra?.data ?? relogio();
 
   @override
   void dispose() {
@@ -49,16 +57,34 @@ class _CompraFormPageState extends State<CompraFormPage> {
     if (_salvando || !_chave.currentState!.validate()) return;
     _salvando = true;
     final banco = BancoScope.of(context);
-    await banco
-        .into(banco.compras)
-        .insert(
-          ComprasCompanion(
-            remedioId: Value(_remedioId!),
-            quantidade: Value(int.parse(_qtd.text.trim())),
-            valorCentavos: Value(centavosDe(_valor.text)),
-            data: Value(_data),
-          ),
-        );
+    final c = ComprasCompanion(
+      remedioId: Value(_remedioId!),
+      quantidade: Value(int.parse(_qtd.text.trim())),
+      valorCentavos: Value(centavosDe(_valor.text)),
+      data: Value(_data),
+    );
+    final compra = widget.compra;
+    if (compra == null) {
+      await banco.into(banco.compras).insert(c);
+    } else {
+      await (banco.update(
+        banco.compras,
+      )..where((t) => t.id.equals(compra.id))).write(c);
+    }
+    if (mounted) Navigator.of(context).pop();
+  }
+
+  Future<void> _apagar(Compra compra) async {
+    final banco = BancoScope.of(context);
+    final ok = await confirmarApagar(
+      context,
+      titulo: 'Apagar a compra de ${dataBr(compra.data).substring(0, 5)}?',
+      texto: 'O estoque e o gasto do mês diminuem.',
+    );
+    if (!ok) return;
+    await (banco.delete(
+      banco.compras,
+    )..where((t) => t.id.equals(compra.id))).go();
     if (mounted) Navigator.of(context).pop();
   }
 
@@ -66,7 +92,11 @@ class _CompraFormPageState extends State<CompraFormPage> {
   Widget build(BuildContext context) {
     final banco = BancoScope.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Registrar compra')),
+      appBar: AppBar(
+        title: Text(
+          widget.compra == null ? 'Registrar compra' : 'Editar compra',
+        ),
+      ),
       body: Form(
         key: _chave,
         child: StreamBuilder<List<Remedio>>(
@@ -121,6 +151,15 @@ class _CompraFormPageState extends State<CompraFormPage> {
                   decoration: const InputDecoration(labelText: 'Data'),
                   onTap: _escolherData,
                 ).campo,
+                if (widget.compra case final compra?)
+                  TextButton.icon(
+                    style: TextButton.styleFrom(
+                      foregroundColor: Theme.of(context).colorScheme.error,
+                    ),
+                    icon: const Icon(Icons.delete_outline),
+                    label: const Text('Apagar compra'),
+                    onPressed: () => _apagar(compra),
+                  ),
               ].separados(),
             );
           },
