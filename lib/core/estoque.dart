@@ -14,7 +14,7 @@ extension EstoqueQueries on Banco {
       '''
 SELECT r.id AS id,
   COALESCE((SELECT SUM(c.quantidade) FROM compras c WHERE c.remedio_id = r.id), 0)
-  - COALESCE((SELECT SUM(h.unidades_por_dose) FROM doses d JOIN horarios h ON h.id = d.horario_id
+  - COALESCE((SELECT SUM(d.unidades) FROM doses d JOIN horarios h ON h.id = d.horario_id
       WHERE h.remedio_id = r.id AND d.tomada_em IS NOT NULL), 0) AS estoque
 FROM remedios r
 ''',

@@ -47,7 +47,13 @@ Future<void> _semear(Banco db) async {
       .insert(remedio('Metformina', '850 mg'));
   Future<int> horario(int r, int minuto) => db
       .into(db.horarios)
-      .insert(HorariosCompanion.insert(remedioId: r, minutoDoDia: minuto));
+      .insert(
+        HorariosCompanion.insert(
+          remedioId: r,
+          minutoDoDia: minuto,
+          validoDesde: Value(DateTime(2026, 12, 16)),
+        ),
+      );
   final h8 = await horario(los, 8 * 60);
   final h20 = await horario(los, 20 * 60);
   final h12 = await horario(met, 12 * 60);

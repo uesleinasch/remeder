@@ -850,6 +850,18 @@ class $HorariosTable extends Horarios with TableInfo<$HorariosTable, Horario> {
     ),
     defaultValue: const Constant(true),
   );
+  static const VerificationMeta _validoDesdeMeta = const VerificationMeta(
+    'validoDesde',
+  );
+  @override
+  late final GeneratedColumn<DateTime> validoDesde = GeneratedColumn<DateTime>(
+    'valido_desde',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    clientDefault: () => relogio(),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -858,6 +870,7 @@ class $HorariosTable extends Horarios with TableInfo<$HorariosTable, Horario> {
     unidadesPorDose,
     diasSemanaMascara,
     ativo,
+    validoDesde,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -917,6 +930,15 @@ class $HorariosTable extends Horarios with TableInfo<$HorariosTable, Horario> {
         ativo.isAcceptableOrUnknown(data['ativo']!, _ativoMeta),
       );
     }
+    if (data.containsKey('valido_desde')) {
+      context.handle(
+        _validoDesdeMeta,
+        validoDesde.isAcceptableOrUnknown(
+          data['valido_desde']!,
+          _validoDesdeMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -950,6 +972,10 @@ class $HorariosTable extends Horarios with TableInfo<$HorariosTable, Horario> {
         DriftSqlType.bool,
         data['${effectivePrefix}ativo'],
       )!,
+      validoDesde: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}valido_desde'],
+      )!,
     );
   }
 
@@ -966,6 +992,7 @@ class Horario extends DataClass implements Insertable<Horario> {
   final int unidadesPorDose;
   final int diasSemanaMascara;
   final bool ativo;
+  final DateTime validoDesde;
   const Horario({
     required this.id,
     required this.remedioId,
@@ -973,6 +1000,7 @@ class Horario extends DataClass implements Insertable<Horario> {
     required this.unidadesPorDose,
     required this.diasSemanaMascara,
     required this.ativo,
+    required this.validoDesde,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -983,6 +1011,7 @@ class Horario extends DataClass implements Insertable<Horario> {
     map['unidades_por_dose'] = Variable<int>(unidadesPorDose);
     map['dias_semana_mascara'] = Variable<int>(diasSemanaMascara);
     map['ativo'] = Variable<bool>(ativo);
+    map['valido_desde'] = Variable<DateTime>(validoDesde);
     return map;
   }
 
@@ -994,6 +1023,7 @@ class Horario extends DataClass implements Insertable<Horario> {
       unidadesPorDose: Value(unidadesPorDose),
       diasSemanaMascara: Value(diasSemanaMascara),
       ativo: Value(ativo),
+      validoDesde: Value(validoDesde),
     );
   }
 
@@ -1009,6 +1039,7 @@ class Horario extends DataClass implements Insertable<Horario> {
       unidadesPorDose: serializer.fromJson<int>(json['unidadesPorDose']),
       diasSemanaMascara: serializer.fromJson<int>(json['diasSemanaMascara']),
       ativo: serializer.fromJson<bool>(json['ativo']),
+      validoDesde: serializer.fromJson<DateTime>(json['validoDesde']),
     );
   }
   @override
@@ -1021,6 +1052,7 @@ class Horario extends DataClass implements Insertable<Horario> {
       'unidadesPorDose': serializer.toJson<int>(unidadesPorDose),
       'diasSemanaMascara': serializer.toJson<int>(diasSemanaMascara),
       'ativo': serializer.toJson<bool>(ativo),
+      'validoDesde': serializer.toJson<DateTime>(validoDesde),
     };
   }
 
@@ -1031,6 +1063,7 @@ class Horario extends DataClass implements Insertable<Horario> {
     int? unidadesPorDose,
     int? diasSemanaMascara,
     bool? ativo,
+    DateTime? validoDesde,
   }) => Horario(
     id: id ?? this.id,
     remedioId: remedioId ?? this.remedioId,
@@ -1038,6 +1071,7 @@ class Horario extends DataClass implements Insertable<Horario> {
     unidadesPorDose: unidadesPorDose ?? this.unidadesPorDose,
     diasSemanaMascara: diasSemanaMascara ?? this.diasSemanaMascara,
     ativo: ativo ?? this.ativo,
+    validoDesde: validoDesde ?? this.validoDesde,
   );
   Horario copyWithCompanion(HorariosCompanion data) {
     return Horario(
@@ -1053,6 +1087,9 @@ class Horario extends DataClass implements Insertable<Horario> {
           ? data.diasSemanaMascara.value
           : this.diasSemanaMascara,
       ativo: data.ativo.present ? data.ativo.value : this.ativo,
+      validoDesde: data.validoDesde.present
+          ? data.validoDesde.value
+          : this.validoDesde,
     );
   }
 
@@ -1064,7 +1101,8 @@ class Horario extends DataClass implements Insertable<Horario> {
           ..write('minutoDoDia: $minutoDoDia, ')
           ..write('unidadesPorDose: $unidadesPorDose, ')
           ..write('diasSemanaMascara: $diasSemanaMascara, ')
-          ..write('ativo: $ativo')
+          ..write('ativo: $ativo, ')
+          ..write('validoDesde: $validoDesde')
           ..write(')'))
         .toString();
   }
@@ -1077,6 +1115,7 @@ class Horario extends DataClass implements Insertable<Horario> {
     unidadesPorDose,
     diasSemanaMascara,
     ativo,
+    validoDesde,
   );
   @override
   bool operator ==(Object other) =>
@@ -1087,7 +1126,8 @@ class Horario extends DataClass implements Insertable<Horario> {
           other.minutoDoDia == this.minutoDoDia &&
           other.unidadesPorDose == this.unidadesPorDose &&
           other.diasSemanaMascara == this.diasSemanaMascara &&
-          other.ativo == this.ativo);
+          other.ativo == this.ativo &&
+          other.validoDesde == this.validoDesde);
 }
 
 class HorariosCompanion extends UpdateCompanion<Horario> {
@@ -1097,6 +1137,7 @@ class HorariosCompanion extends UpdateCompanion<Horario> {
   final Value<int> unidadesPorDose;
   final Value<int> diasSemanaMascara;
   final Value<bool> ativo;
+  final Value<DateTime> validoDesde;
   const HorariosCompanion({
     this.id = const Value.absent(),
     this.remedioId = const Value.absent(),
@@ -1104,6 +1145,7 @@ class HorariosCompanion extends UpdateCompanion<Horario> {
     this.unidadesPorDose = const Value.absent(),
     this.diasSemanaMascara = const Value.absent(),
     this.ativo = const Value.absent(),
+    this.validoDesde = const Value.absent(),
   });
   HorariosCompanion.insert({
     this.id = const Value.absent(),
@@ -1112,6 +1154,7 @@ class HorariosCompanion extends UpdateCompanion<Horario> {
     this.unidadesPorDose = const Value.absent(),
     this.diasSemanaMascara = const Value.absent(),
     this.ativo = const Value.absent(),
+    this.validoDesde = const Value.absent(),
   }) : remedioId = Value(remedioId),
        minutoDoDia = Value(minutoDoDia);
   static Insertable<Horario> custom({
@@ -1121,6 +1164,7 @@ class HorariosCompanion extends UpdateCompanion<Horario> {
     Expression<int>? unidadesPorDose,
     Expression<int>? diasSemanaMascara,
     Expression<bool>? ativo,
+    Expression<DateTime>? validoDesde,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1129,6 +1173,7 @@ class HorariosCompanion extends UpdateCompanion<Horario> {
       if (unidadesPorDose != null) 'unidades_por_dose': unidadesPorDose,
       if (diasSemanaMascara != null) 'dias_semana_mascara': diasSemanaMascara,
       if (ativo != null) 'ativo': ativo,
+      if (validoDesde != null) 'valido_desde': validoDesde,
     });
   }
 
@@ -1139,6 +1184,7 @@ class HorariosCompanion extends UpdateCompanion<Horario> {
     Value<int>? unidadesPorDose,
     Value<int>? diasSemanaMascara,
     Value<bool>? ativo,
+    Value<DateTime>? validoDesde,
   }) {
     return HorariosCompanion(
       id: id ?? this.id,
@@ -1147,6 +1193,7 @@ class HorariosCompanion extends UpdateCompanion<Horario> {
       unidadesPorDose: unidadesPorDose ?? this.unidadesPorDose,
       diasSemanaMascara: diasSemanaMascara ?? this.diasSemanaMascara,
       ativo: ativo ?? this.ativo,
+      validoDesde: validoDesde ?? this.validoDesde,
     );
   }
 
@@ -1171,6 +1218,9 @@ class HorariosCompanion extends UpdateCompanion<Horario> {
     if (ativo.present) {
       map['ativo'] = Variable<bool>(ativo.value);
     }
+    if (validoDesde.present) {
+      map['valido_desde'] = Variable<DateTime>(validoDesde.value);
+    }
     return map;
   }
 
@@ -1182,7 +1232,8 @@ class HorariosCompanion extends UpdateCompanion<Horario> {
           ..write('minutoDoDia: $minutoDoDia, ')
           ..write('unidadesPorDose: $unidadesPorDose, ')
           ..write('diasSemanaMascara: $diasSemanaMascara, ')
-          ..write('ativo: $ativo')
+          ..write('ativo: $ativo, ')
+          ..write('validoDesde: $validoDesde')
           ..write(')'))
         .toString();
   }
@@ -1255,6 +1306,18 @@ class $DosesTable extends Doses with TableInfo<$DosesTable, Dose> {
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _unidadesMeta = const VerificationMeta(
+    'unidades',
+  );
+  @override
+  late final GeneratedColumn<int> unidades = GeneratedColumn<int>(
+    'unidades',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1262,6 +1325,7 @@ class $DosesTable extends Doses with TableInfo<$DosesTable, Dose> {
     previstaPara,
     tomadaEm,
     pulada,
+    unidades,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1309,6 +1373,12 @@ class $DosesTable extends Doses with TableInfo<$DosesTable, Dose> {
         pulada.isAcceptableOrUnknown(data['pulada']!, _puladaMeta),
       );
     }
+    if (data.containsKey('unidades')) {
+      context.handle(
+        _unidadesMeta,
+        unidades.isAcceptableOrUnknown(data['unidades']!, _unidadesMeta),
+      );
+    }
     return context;
   }
 
@@ -1342,6 +1412,10 @@ class $DosesTable extends Doses with TableInfo<$DosesTable, Dose> {
         DriftSqlType.bool,
         data['${effectivePrefix}pulada'],
       )!,
+      unidades: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}unidades'],
+      )!,
     );
   }
 
@@ -1357,12 +1431,14 @@ class Dose extends DataClass implements Insertable<Dose> {
   final DateTime previstaPara;
   final DateTime? tomadaEm;
   final bool pulada;
+  final int unidades;
   const Dose({
     required this.id,
     required this.horarioId,
     required this.previstaPara,
     this.tomadaEm,
     required this.pulada,
+    required this.unidades,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1374,6 +1450,7 @@ class Dose extends DataClass implements Insertable<Dose> {
       map['tomada_em'] = Variable<DateTime>(tomadaEm);
     }
     map['pulada'] = Variable<bool>(pulada);
+    map['unidades'] = Variable<int>(unidades);
     return map;
   }
 
@@ -1386,6 +1463,7 @@ class Dose extends DataClass implements Insertable<Dose> {
           ? const Value.absent()
           : Value(tomadaEm),
       pulada: Value(pulada),
+      unidades: Value(unidades),
     );
   }
 
@@ -1400,6 +1478,7 @@ class Dose extends DataClass implements Insertable<Dose> {
       previstaPara: serializer.fromJson<DateTime>(json['previstaPara']),
       tomadaEm: serializer.fromJson<DateTime?>(json['tomadaEm']),
       pulada: serializer.fromJson<bool>(json['pulada']),
+      unidades: serializer.fromJson<int>(json['unidades']),
     );
   }
   @override
@@ -1411,6 +1490,7 @@ class Dose extends DataClass implements Insertable<Dose> {
       'previstaPara': serializer.toJson<DateTime>(previstaPara),
       'tomadaEm': serializer.toJson<DateTime?>(tomadaEm),
       'pulada': serializer.toJson<bool>(pulada),
+      'unidades': serializer.toJson<int>(unidades),
     };
   }
 
@@ -1420,12 +1500,14 @@ class Dose extends DataClass implements Insertable<Dose> {
     DateTime? previstaPara,
     Value<DateTime?> tomadaEm = const Value.absent(),
     bool? pulada,
+    int? unidades,
   }) => Dose(
     id: id ?? this.id,
     horarioId: horarioId ?? this.horarioId,
     previstaPara: previstaPara ?? this.previstaPara,
     tomadaEm: tomadaEm.present ? tomadaEm.value : this.tomadaEm,
     pulada: pulada ?? this.pulada,
+    unidades: unidades ?? this.unidades,
   );
   Dose copyWithCompanion(DosesCompanion data) {
     return Dose(
@@ -1436,6 +1518,7 @@ class Dose extends DataClass implements Insertable<Dose> {
           : this.previstaPara,
       tomadaEm: data.tomadaEm.present ? data.tomadaEm.value : this.tomadaEm,
       pulada: data.pulada.present ? data.pulada.value : this.pulada,
+      unidades: data.unidades.present ? data.unidades.value : this.unidades,
     );
   }
 
@@ -1446,14 +1529,15 @@ class Dose extends DataClass implements Insertable<Dose> {
           ..write('horarioId: $horarioId, ')
           ..write('previstaPara: $previstaPara, ')
           ..write('tomadaEm: $tomadaEm, ')
-          ..write('pulada: $pulada')
+          ..write('pulada: $pulada, ')
+          ..write('unidades: $unidades')
           ..write(')'))
         .toString();
   }
 
   @override
   int get hashCode =>
-      Object.hash(id, horarioId, previstaPara, tomadaEm, pulada);
+      Object.hash(id, horarioId, previstaPara, tomadaEm, pulada, unidades);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1462,7 +1546,8 @@ class Dose extends DataClass implements Insertable<Dose> {
           other.horarioId == this.horarioId &&
           other.previstaPara == this.previstaPara &&
           other.tomadaEm == this.tomadaEm &&
-          other.pulada == this.pulada);
+          other.pulada == this.pulada &&
+          other.unidades == this.unidades);
 }
 
 class DosesCompanion extends UpdateCompanion<Dose> {
@@ -1471,12 +1556,14 @@ class DosesCompanion extends UpdateCompanion<Dose> {
   final Value<DateTime> previstaPara;
   final Value<DateTime?> tomadaEm;
   final Value<bool> pulada;
+  final Value<int> unidades;
   const DosesCompanion({
     this.id = const Value.absent(),
     this.horarioId = const Value.absent(),
     this.previstaPara = const Value.absent(),
     this.tomadaEm = const Value.absent(),
     this.pulada = const Value.absent(),
+    this.unidades = const Value.absent(),
   });
   DosesCompanion.insert({
     this.id = const Value.absent(),
@@ -1484,6 +1571,7 @@ class DosesCompanion extends UpdateCompanion<Dose> {
     required DateTime previstaPara,
     this.tomadaEm = const Value.absent(),
     this.pulada = const Value.absent(),
+    this.unidades = const Value.absent(),
   }) : horarioId = Value(horarioId),
        previstaPara = Value(previstaPara);
   static Insertable<Dose> custom({
@@ -1492,6 +1580,7 @@ class DosesCompanion extends UpdateCompanion<Dose> {
     Expression<DateTime>? previstaPara,
     Expression<DateTime>? tomadaEm,
     Expression<bool>? pulada,
+    Expression<int>? unidades,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1499,6 +1588,7 @@ class DosesCompanion extends UpdateCompanion<Dose> {
       if (previstaPara != null) 'prevista_para': previstaPara,
       if (tomadaEm != null) 'tomada_em': tomadaEm,
       if (pulada != null) 'pulada': pulada,
+      if (unidades != null) 'unidades': unidades,
     });
   }
 
@@ -1508,6 +1598,7 @@ class DosesCompanion extends UpdateCompanion<Dose> {
     Value<DateTime>? previstaPara,
     Value<DateTime?>? tomadaEm,
     Value<bool>? pulada,
+    Value<int>? unidades,
   }) {
     return DosesCompanion(
       id: id ?? this.id,
@@ -1515,6 +1606,7 @@ class DosesCompanion extends UpdateCompanion<Dose> {
       previstaPara: previstaPara ?? this.previstaPara,
       tomadaEm: tomadaEm ?? this.tomadaEm,
       pulada: pulada ?? this.pulada,
+      unidades: unidades ?? this.unidades,
     );
   }
 
@@ -1536,6 +1628,9 @@ class DosesCompanion extends UpdateCompanion<Dose> {
     if (pulada.present) {
       map['pulada'] = Variable<bool>(pulada.value);
     }
+    if (unidades.present) {
+      map['unidades'] = Variable<int>(unidades.value);
+    }
     return map;
   }
 
@@ -1546,7 +1641,8 @@ class DosesCompanion extends UpdateCompanion<Dose> {
           ..write('horarioId: $horarioId, ')
           ..write('previstaPara: $previstaPara, ')
           ..write('tomadaEm: $tomadaEm, ')
-          ..write('pulada: $pulada')
+          ..write('pulada: $pulada, ')
+          ..write('unidades: $unidades')
           ..write(')'))
         .toString();
   }
@@ -2310,6 +2406,7 @@ typedef $$HorariosTableCreateCompanionBuilder = HorariosCompanion Function({
   Value<int> unidadesPorDose,
   Value<int> diasSemanaMascara,
   Value<bool> ativo,
+  Value<DateTime> validoDesde,
 });
 typedef $$HorariosTableUpdateCompanionBuilder = HorariosCompanion Function({
   Value<int> id,
@@ -2318,6 +2415,7 @@ typedef $$HorariosTableUpdateCompanionBuilder = HorariosCompanion Function({
   Value<int> unidadesPorDose,
   Value<int> diasSemanaMascara,
   Value<bool> ativo,
+  Value<DateTime> validoDesde,
 });
 
 final class $$HorariosTableReferences
@@ -2391,6 +2489,11 @@ class $$HorariosTableFilterComposer extends Composer<_$Banco, $HorariosTable> {
 
   ColumnFilters<bool> get ativo => $composableBuilder(
     column: $table.ativo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get validoDesde => $composableBuilder(
+    column: $table.validoDesde,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2477,6 +2580,11 @@ class $$HorariosTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<DateTime> get validoDesde => $composableBuilder(
+    column: $table.validoDesde,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$RemediosTableOrderingComposer get remedioId {
     final $$RemediosTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -2530,6 +2638,11 @@ class $$HorariosTableAnnotationComposer
 
   GeneratedColumn<bool> get ativo =>
       $composableBuilder(column: $table.ativo, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get validoDesde => $composableBuilder(
+    column: $table.validoDesde,
+    builder: (column) => column,
+  );
 
   $$RemediosTableAnnotationComposer get remedioId {
     final $$RemediosTableAnnotationComposer composer = $composerBuilder(
@@ -2614,6 +2727,7 @@ class $$HorariosTableTableManager
                 Value<int> unidadesPorDose = const Value.absent(),
                 Value<int> diasSemanaMascara = const Value.absent(),
                 Value<bool> ativo = const Value.absent(),
+                Value<DateTime> validoDesde = const Value.absent(),
               }) => HorariosCompanion(
                 id: id,
                 remedioId: remedioId,
@@ -2621,6 +2735,7 @@ class $$HorariosTableTableManager
                 unidadesPorDose: unidadesPorDose,
                 diasSemanaMascara: diasSemanaMascara,
                 ativo: ativo,
+                validoDesde: validoDesde,
               ),
           createCompanionCallback:
               ({
@@ -2630,6 +2745,7 @@ class $$HorariosTableTableManager
                 Value<int> unidadesPorDose = const Value.absent(),
                 Value<int> diasSemanaMascara = const Value.absent(),
                 Value<bool> ativo = const Value.absent(),
+                Value<DateTime> validoDesde = const Value.absent(),
               }) => HorariosCompanion.insert(
                 id: id,
                 remedioId: remedioId,
@@ -2637,6 +2753,7 @@ class $$HorariosTableTableManager
                 unidadesPorDose: unidadesPorDose,
                 diasSemanaMascara: diasSemanaMascara,
                 ativo: ativo,
+                validoDesde: validoDesde,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -2726,6 +2843,7 @@ typedef $$DosesTableCreateCompanionBuilder = DosesCompanion Function({
   required DateTime previstaPara,
   Value<DateTime?> tomadaEm,
   Value<bool> pulada,
+  Value<int> unidades,
 });
 typedef $$DosesTableUpdateCompanionBuilder = DosesCompanion Function({
   Value<int> id,
@@ -2733,6 +2851,7 @@ typedef $$DosesTableUpdateCompanionBuilder = DosesCompanion Function({
   Value<DateTime> previstaPara,
   Value<DateTime?> tomadaEm,
   Value<bool> pulada,
+  Value<int> unidades,
 });
 
 final class $$DosesTableReferences
@@ -2782,6 +2901,11 @@ class $$DosesTableFilterComposer extends Composer<_$Banco, $DosesTable> {
 
   ColumnFilters<bool> get pulada => $composableBuilder(
     column: $table.pulada,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get unidades => $composableBuilder(
+    column: $table.unidades,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2837,6 +2961,11 @@ class $$DosesTableOrderingComposer extends Composer<_$Banco, $DosesTable> {
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get unidades => $composableBuilder(
+    column: $table.unidades,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$HorariosTableOrderingComposer get horarioId {
     final $$HorariosTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -2882,6 +3011,9 @@ class $$DosesTableAnnotationComposer extends Composer<_$Banco, $DosesTable> {
 
   GeneratedColumn<bool> get pulada =>
       $composableBuilder(column: $table.pulada, builder: (column) => column);
+
+  GeneratedColumn<int> get unidades =>
+      $composableBuilder(column: $table.unidades, builder: (column) => column);
 
   $$HorariosTableAnnotationComposer get horarioId {
     final $$HorariosTableAnnotationComposer composer = $composerBuilder(
@@ -2940,12 +3072,14 @@ class $$DosesTableTableManager
                 Value<DateTime> previstaPara = const Value.absent(),
                 Value<DateTime?> tomadaEm = const Value.absent(),
                 Value<bool> pulada = const Value.absent(),
+                Value<int> unidades = const Value.absent(),
               }) => DosesCompanion(
                 id: id,
                 horarioId: horarioId,
                 previstaPara: previstaPara,
                 tomadaEm: tomadaEm,
                 pulada: pulada,
+                unidades: unidades,
               ),
           createCompanionCallback:
               ({
@@ -2954,12 +3088,14 @@ class $$DosesTableTableManager
                 required DateTime previstaPara,
                 Value<DateTime?> tomadaEm = const Value.absent(),
                 Value<bool> pulada = const Value.absent(),
+                Value<int> unidades = const Value.absent(),
               }) => DosesCompanion.insert(
                 id: id,
                 horarioId: horarioId,
                 previstaPara: previstaPara,
                 tomadaEm: tomadaEm,
                 pulada: pulada,
+                unidades: unidades,
               ),
           withReferenceMapper: (p0) => p0
               .map(

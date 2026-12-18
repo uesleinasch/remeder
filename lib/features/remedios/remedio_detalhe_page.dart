@@ -118,23 +118,7 @@ class RemedioDetalhePage extends StatelessWidget {
                       Text('Histórico', style: tema.textTheme.titleMedium),
                       if (itens.isEmpty)
                         Text('Nenhuma dose registrada', style: sm),
-                      for (final (d, _) in itens)
-                        LinhaAdaptavel(
-                          inicio: d.tomadaEm != null
-                              ? Icon(
-                                  Icons.check_circle,
-                                  color: tema.colorScheme.primary,
-                                )
-                              : Icon(
-                                  Icons.skip_next_outlined,
-                                  color: tema.colorScheme.onSurfaceVariant,
-                                ),
-                          meio: Text(
-                            d.tomadaEm != null ? 'Tomada' : 'Pulada',
-                            style: tema.textTheme.bodyLarge,
-                          ),
-                          fim: Text(diaHoraCurto(d.previstaPara), style: sm),
-                        ),
+                      for (final (d, _) in itens) _LinhaHistorico(d),
                     ],
                   );
                 },
@@ -184,4 +168,28 @@ class _Cartao extends StatelessWidget {
       ),
     ),
   );
+}
+
+class _LinhaHistorico extends StatelessWidget {
+  const _LinhaHistorico(this.dose);
+  final Dose dose;
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    final c = tema.colorScheme;
+    final (icone, cor, texto) = dose.tomadaEm != null
+        ? (Icons.check_circle, c.primary, 'Tomada')
+        : dose.pulada
+        ? (Icons.skip_next_outlined, c.onSurfaceVariant, 'Pulada')
+        : (Icons.cancel_outlined, c.error, 'Esquecida');
+    return LinhaAdaptavel(
+      inicio: Icon(icone, color: cor),
+      meio: Text(texto, style: tema.textTheme.bodyLarge),
+      fim: Text(
+        diaHoraCurto(dose.previstaPara),
+        style: tema.textTheme.bodyMedium?.copyWith(color: c.onSurfaceVariant),
+      ),
+    );
+  }
 }
