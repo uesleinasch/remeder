@@ -57,31 +57,12 @@ class _RemedioFormPageState extends State<RemedioFormPage> {
 
   Future<void> _apagar(Remedio r) async {
     final banco = BancoScope.of(context);
-    final erro = Theme.of(context).colorScheme.error;
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: Text('Apagar ${r.nome}?'),
-        content: const Text(
-          'Os horários e o histórico deste remédio também serão apagados.',
-        ),
-        actions: [
-          TextButton(
-            style: botaoDeDialogo,
-            onPressed: () => Navigator.pop(c, false),
-            child: const Text('Cancelar'),
-          ),
-          TextButton(
-            style: botaoDeDialogo.copyWith(
-              foregroundColor: WidgetStatePropertyAll(erro),
-            ),
-            onPressed: () => Navigator.pop(c, true),
-            child: const Text('Apagar'),
-          ),
-        ],
-      ),
+    final ok = await confirmarApagar(
+      context,
+      titulo: 'Apagar ${r.nome}?',
+      texto: 'Os horários e o histórico deste remédio também serão apagados.',
     );
-    if (ok != true) return;
+    if (!ok) return;
     await (banco.delete(banco.remedios)..where((t) => t.id.equals(r.id))).go();
     if (mounted) Navigator.of(context).popUntil((rota) => rota.isFirst);
   }
@@ -112,16 +93,16 @@ class _RemedioFormPageState extends State<RemedioFormPage> {
               textCapitalization: TextCapitalization.sentences,
               validator: (v) =>
                   (v == null || v.trim().isEmpty) ? 'Digite o nome' : null,
-            ),
+            ).campo,
             TextFormField(
               controller: _dosagem,
               decoration: const InputDecoration(labelText: 'Dosagem'),
-            ),
+            ).campo,
             TextFormField(
               controller: _forma,
               decoration: const InputDecoration(labelText: 'Forma'),
               textCapitalization: TextCapitalization.sentences,
-            ),
+            ).campo,
             Row(
               spacing: 12,
               children: [

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'tema.dart';
+
 class FotoRemedio extends StatelessWidget {
   const FotoRemedio({
     super.key,
@@ -121,6 +123,84 @@ extension Separados on List<Widget> {
       this[i],
     ],
   ];
+}
+
+extension Campo on Widget {
+  Widget get campo =>
+      Padding(padding: const EdgeInsets.only(top: 8), child: this);
+}
+
+Future<bool> confirmarApagar(
+  BuildContext context, {
+  required String titulo,
+  String? texto,
+}) async {
+  final erro = Theme.of(context).colorScheme.error;
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (c) => AlertDialog(
+      titlePadding: EdgeInsets.fromLTRB(24, 24, 24, texto == null ? 16 : 0),
+      contentPadding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
+      title: Text(titulo),
+      content: texto == null ? null : Text(texto),
+      actions: [
+        TextButton(
+          style: botaoDeDialogo,
+          onPressed: () => Navigator.pop(c, false),
+          child: const Text('Cancelar'),
+        ),
+        TextButton(
+          style: botaoDeDialogo.copyWith(
+            foregroundColor: WidgetStatePropertyAll(erro),
+          ),
+          onPressed: () => Navigator.pop(c, true),
+          child: const Text('Apagar'),
+        ),
+      ],
+    ),
+  );
+  return ok == true;
+}
+
+void avisarComDesfazer(
+  BuildContext context,
+  String texto,
+  Future<void> Function() desfazer,
+) {
+  final msg = ScaffoldMessenger.of(context);
+  final tema = Theme.of(context);
+  msg.hideCurrentSnackBar();
+  msg.showSnackBar(
+    SnackBar(
+      duration: const Duration(seconds: 10),
+      padding: const EdgeInsets.only(left: 16),
+      content: Row(
+        children: [
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              child: Text(texto),
+            ),
+          ),
+          TextButton(
+            style: TextButton.styleFrom(
+              foregroundColor: tema.colorScheme.inversePrimary,
+              textStyle: tema.textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+              minimumSize: const Size(48, 48),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+            ),
+            onPressed: () {
+              msg.hideCurrentSnackBar(reason: SnackBarClosedReason.action);
+              desfazer();
+            },
+            child: const Text('Desfazer'),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 class BotaoCriar extends StatelessWidget {

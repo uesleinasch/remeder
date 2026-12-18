@@ -79,6 +79,7 @@ class _CompraFormPageState extends State<CompraFormPage> {
               children: [
                 DropdownButtonFormField<int>(
                   initialValue: _remedioId,
+                  style: Theme.of(context).textTheme.bodyLarge,
                   decoration: const InputDecoration(labelText: 'Remédio'),
                   items: [
                     for (final r in remedios)
@@ -86,7 +87,7 @@ class _CompraFormPageState extends State<CompraFormPage> {
                   ],
                   onChanged: (v) => setState(() => _remedioId = v),
                   validator: (v) => v == null ? 'Escolha o remédio' : null,
-                ),
+                ).campo,
                 TextFormField(
                   controller: _qtd,
                   keyboardType: TextInputType.number,
@@ -96,7 +97,7 @@ class _CompraFormPageState extends State<CompraFormPage> {
                   validator: (v) => (int.tryParse(v?.trim() ?? '') ?? 0) > 0
                       ? null
                       : 'Digite a quantidade',
-                ),
+                ).campo,
                 TextFormField(
                   controller: _valor,
                   keyboardType: const TextInputType.numberWithOptions(
@@ -106,13 +107,13 @@ class _CompraFormPageState extends State<CompraFormPage> {
                     labelText: 'Valor pago',
                     prefixText: r'R$ ',
                   ),
-                ),
+                ).campo,
                 TextFormField(
                   controller: _dataTexto,
                   readOnly: true,
                   decoration: const InputDecoration(labelText: 'Data'),
                   onTap: _escolherData,
-                ),
+                ).campo,
               ].separados(),
             );
           },
