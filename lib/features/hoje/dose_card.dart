@@ -109,29 +109,24 @@ class DoseCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 12,
             children: [
-              Row(
-                spacing: 12,
-                children: [
-                  const FotoRemedio(),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(r.nome, style: tema.textTheme.titleMedium),
-                        Text(
-                          detalhe,
-                          style: tema.textTheme.bodyMedium?.copyWith(
-                            color: tema.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
+              LinhaAdaptavel(
+                inicio: const FotoRemedio(),
+                meio: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(r.nome, style: tema.textTheme.titleMedium),
+                    Text(
+                      detalhe,
+                      style: tema.textTheme.bodyMedium?.copyWith(
+                        color: tema.colorScheme.onSurfaceVariant,
+                      ),
                     ),
-                  ),
-                  Text(
-                    horaTexto(dose.horario.minutoDoDia),
-                    style: tema.textTheme.titleMedium,
-                  ),
-                ],
+                  ],
+                ),
+                fim: Text(
+                  horaTexto(dose.horario.minutoDoDia),
+                  style: tema.textTheme.titleMedium,
+                ),
               ),
               ChipEstado(estado),
               if (!dose.registrada)

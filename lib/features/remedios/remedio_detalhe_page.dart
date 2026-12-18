@@ -51,12 +51,16 @@ class RemedioDetalhePage extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text('Estoque', style: sm),
-                            Text(
-                              quantidadeTexto(
-                                item.estoque < 0 ? 0 : item.estoque,
-                                r.forma,
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                quantidadeTexto(
+                                  item.estoque < 0 ? 0 : item.estoque,
+                                  r.forma,
+                                ),
+                                style: tema.textTheme.displaySmall,
                               ),
-                              style: tema.textTheme.displaySmall,
                             ),
                           ],
                         ),
@@ -115,26 +119,21 @@ class RemedioDetalhePage extends StatelessWidget {
                       if (itens.isEmpty)
                         Text('Nenhuma dose registrada', style: sm),
                       for (final (d, _) in itens)
-                        Row(
-                          spacing: 12,
-                          children: [
-                            d.tomadaEm != null
-                                ? Icon(
-                                    Icons.check_circle,
-                                    color: tema.colorScheme.primary,
-                                  )
-                                : Icon(
-                                    Icons.skip_next,
-                                    color: tema.colorScheme.onSurfaceVariant,
-                                  ),
-                            Expanded(
-                              child: Text(
-                                d.tomadaEm != null ? 'Tomada' : 'Pulada',
-                                style: tema.textTheme.bodyLarge,
-                              ),
-                            ),
-                            Text(diaHoraCurto(d.previstaPara), style: sm),
-                          ],
+                        LinhaAdaptavel(
+                          inicio: d.tomadaEm != null
+                              ? Icon(
+                                  Icons.check_circle,
+                                  color: tema.colorScheme.primary,
+                                )
+                              : Icon(
+                                  Icons.skip_next,
+                                  color: tema.colorScheme.onSurfaceVariant,
+                                ),
+                          meio: Text(
+                            d.tomadaEm != null ? 'Tomada' : 'Pulada',
+                            style: tema.textTheme.bodyLarge,
+                          ),
+                          fim: Text(diaHoraCurto(d.previstaPara), style: sm),
                         ),
                     ],
                   );

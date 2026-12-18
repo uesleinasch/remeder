@@ -102,25 +102,20 @@ class _Lista extends StatelessWidget {
           Card(
             child: Padding(
               padding: const EdgeInsets.all(16),
-              child: Row(
-                spacing: 12,
-                children: [
-                  const FotoRemedio(),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(r.nome, style: tema.textTheme.titleMedium),
-                        Text(quantidadeTexto(c.quantidade, r.forma), style: sm),
-                        Text(dataBr(c.data), style: sm),
-                      ],
-                    ),
-                  ),
-                  Text(
-                    c.valorCentavos == null ? '—' : moeda(c.valorCentavos!),
-                    style: tema.textTheme.titleMedium,
-                  ),
-                ],
+              child: LinhaAdaptavel(
+                inicio: const FotoRemedio(),
+                meio: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(r.nome, style: tema.textTheme.titleMedium),
+                    Text(quantidadeTexto(c.quantidade, r.forma), style: sm),
+                    Text(dataBr(c.data), style: sm),
+                  ],
+                ),
+                fim: Text(
+                  c.valorCentavos == null ? '—' : moeda(c.valorCentavos!),
+                  style: tema.textTheme.titleMedium,
+                ),
               ),
             ),
           ),

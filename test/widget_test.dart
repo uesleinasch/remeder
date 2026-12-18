@@ -185,9 +185,12 @@ void doseTests() {
               );
         },
       );
-      Future<int> estoque() => t.runAsync(
-        () async => (await db.watchRemediosComEstoque().first).single.estoque,
-      ).then((v) => v!);
+      Future<int> estoque() => t
+          .runAsync(
+            () async =>
+                (await db.watchRemediosComEstoque().first).single.estoque,
+          )
+          .then((v) => v!);
       expect(find.text('Losartana'), findsOneWidget);
       expect(find.text('Pendente'), findsOneWidget);
       expect(find.text('Depois'), findsOneWidget);

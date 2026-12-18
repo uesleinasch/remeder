@@ -41,6 +41,18 @@ class DoseDetalhePage extends StatelessWidget {
         }
         final agora = relogio();
         final tema = Theme.of(context);
+        final textos = Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(d.remedio.nome, style: tema.textTheme.headlineSmall),
+            Text(
+              detalheDose(d),
+              style: tema.textTheme.bodyMedium?.copyWith(
+                color: tema.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+        );
         return Scaffold(
           appBar: appBar,
           body: ListView(
@@ -53,29 +65,22 @@ class DoseDetalhePage extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     spacing: 12,
                     children: [
-                      Row(
-                        spacing: 12,
-                        children: [
-                          const FotoRemedio(tamanho: 96),
-                          Expanded(
-                            child: Column(
+                      textoGrande(context)
+                          ? Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
+                              spacing: 12,
                               children: [
-                                Text(
-                                  d.remedio.nome,
-                                  style: tema.textTheme.headlineSmall,
-                                ),
-                                Text(
-                                  detalheDose(d),
-                                  style: tema.textTheme.bodyMedium?.copyWith(
-                                    color: tema.colorScheme.onSurfaceVariant,
-                                  ),
-                                ),
+                                const FotoRemedio(tamanho: 96),
+                                textos,
+                              ],
+                            )
+                          : Row(
+                              spacing: 12,
+                              children: [
+                                const FotoRemedio(tamanho: 96),
+                                Expanded(child: textos),
                               ],
                             ),
-                          ),
-                        ],
-                      ),
                       Row(
                         spacing: 12,
                         children: [
