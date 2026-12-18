@@ -86,4 +86,37 @@ void main() {
     expect(l.first.titulo, 'Hora do remédio: Losartana');
     expect(l.first.corpo, '50 mg · 1 comprimido · 08:00');
   });
+
+  test('adiar 15 min até 3 vezes; dose tomada some da agenda', () async {
+    final r = await db
+        .into(db.remedios)
+        .insert(RemediosCompanion.insert(nome: 'Losartana'));
+    final h8 = await horario(r, 8 * 60);
+    final dose = DateTime(2026, 12, 17, 8);
+
+    Future<Lembrete?> deHoje() async =>
+        (await db.lembretes()).where((l) => l.previstaPara == dose).firstOrNull;
+
+    expect(await deHoje(), isNull, reason: '08:00 já passou');
+    expect(await db.adiar(h8, dose), DateTime(2026, 12, 17, 12, 20));
+    var l = await deHoje();
+    expect(l!.quando, DateTime(2026, 12, 17, 12, 20));
+    expect(l.corpo, endsWith('· 08:00'), reason: 'mostra o horário da dose');
+    expect(l.podeAdiar, isTrue);
+    expect(Lembrete.daDose(l.payload), (h8, dose));
+
+    await db.adiar(h8, dose);
+    await db.adiar(h8, dose);
+    expect((await deHoje())!.podeAdiar, isFalse, reason: '3 adiamentos');
+    expect(await db.adiar(h8, dose), isNull);
+
+    final antes = await db.adiamentoDe(h8, dose);
+    await db.voltarAdiamento(h8, dose, null);
+    expect(await deHoje(), isNull);
+    await db.voltarAdiamento(h8, dose, antes);
+    expect((await db.adiamentoDe(h8, dose))!.vezes, 3);
+
+    await db.registrarDose(h8, dose);
+    expect(await deHoje(), isNull, reason: 'tomada');
+  });
 }

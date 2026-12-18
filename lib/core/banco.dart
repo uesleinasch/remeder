@@ -83,6 +83,20 @@ class AjustesEstoque extends Table {
   DateTimeColumn get data => dateTime()();
 }
 
+class Adiamentos extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get horarioId =>
+      integer().references(Horarios, #id, onDelete: KeyAction.cascade)();
+  DateTimeColumn get previstaPara => dateTime()();
+  IntColumn get vezes => integer()();
+  DateTimeColumn get ate => dateTime()();
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {horarioId, previstaPara},
+  ];
+}
+
 class Preferencias extends Table {
   IntColumn get id => integer().withDefault(const Constant(1))();
   IntColumn get diasAvisoRecompra => integer().withDefault(const Constant(7))();
@@ -100,13 +114,14 @@ class Preferencias extends Table {
     DosesExtras,
     AjustesEstoque,
     Preferencias,
+    Adiamentos,
   ],
 )
 class Banco extends _$Banco {
   Banco([QueryExecutor? e]) : super(e ?? driftDatabase(name: 'remeder'));
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -177,6 +192,7 @@ class Banco extends _$Banco {
         await m.createTable(schema.ajustesEstoque);
       },
       from3To4: (m, schema) => m.createTable(schema.preferencias),
+      from4To5: (m, schema) => m.createTable(schema.adiamentos),
     ),
     beforeOpen: (d) => customStatement('PRAGMA foreign_keys = ON'),
   );

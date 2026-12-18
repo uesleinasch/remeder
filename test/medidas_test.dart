@@ -711,6 +711,15 @@ void main() {
 
       rodape(t, find.widgetWithText(FilledButton, 'Tomei'), 64);
       rodape(t, find.widgetWithText(OutlinedButton, 'Adiar 15 min'), 56);
+      expect(
+        t
+            .widget<OutlinedButton>(
+              find.widgetWithText(OutlinedButton, 'Adiar 15 min'),
+            )
+            .onPressed,
+        isNotNull,
+      );
+      expect(estilo(t, find.text('Adiar 15 min')).color, _cor.primary);
       final pular = find.widgetWithText(TextButton, 'Pular dose');
       rodape(t, pular, 56);
       expect(r(t, pular).bottom, 720 - 16);

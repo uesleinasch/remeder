@@ -5,6 +5,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:flutter/material.dart'
     show
         BackButton,
+        OutlinedButton,
         DropdownButtonFormField,
         Scrollable,
         SizedBox,
@@ -248,6 +249,44 @@ void doseTests() {
       await fechar(t, db);
     },
   );
+
+  testWidgets('T2: Adiar 15 min avisa, desfaz e para na 3ª vez', (t) async {
+    relogio = () => DateTime(2026, 12, 17, 12, 5);
+    addTearDown(() => relogio = DateTime.now);
+    final db = await abrir(
+      t,
+      semear: (db) async {
+        final r = await db
+            .into(db.remedios)
+            .insert(RemediosCompanion.insert(nome: 'Losartana'));
+        await db
+            .into(db.horarios)
+            .insert(
+              HorariosCompanion.insert(remedioId: r, minutoDoDia: 20 * 60),
+            );
+      },
+    );
+    Future<int> vezes() => t
+        .runAsync(() => db.select(db.adiamentos).get())
+        .then((v) => v!.isEmpty ? 0 : v.single.vezes);
+    await t.tap(find.text('Losartana'));
+    await assentar(t);
+    final adiar = find.widgetWithText(OutlinedButton, 'Adiar 15 min');
+    await t.tap(adiar);
+    await assentar(t);
+    expect(find.text('Lembrete às 12:20'), findsOneWidget);
+    expect(await vezes(), 1);
+    await t.tap(find.text('Desfazer'));
+    await assentar(t);
+    expect(await vezes(), 0);
+    for (var i = 0; i < 3; i++) {
+      await t.tap(adiar);
+      await assentar(t);
+    }
+    expect(await vezes(), 3);
+    expect(t.widget<OutlinedButton>(adiar).onPressed, isNull);
+    await fechar(t, db);
+  });
 
   testWidgets('T2: Pular e Desfazer registro avisam com Desfazer', (t) async {
     relogio = () => DateTime(2026, 12, 17, 12, 5);
