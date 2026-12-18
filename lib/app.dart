@@ -4,8 +4,19 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'core/tema.dart';
 import 'features/ajustes/ajustes_page.dart';
 import 'features/compras/compras_page.dart';
+import 'features/hoje/dose_detalhe_page.dart';
 import 'features/hoje/hoje_page.dart';
 import 'features/remedios/remedios_page.dart';
+
+final navegador = GlobalKey<NavigatorState>();
+
+void abrirDose(int horarioId, DateTime previstaPara) =>
+    navegador.currentState?.push(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            DoseDetalhePage(horarioId: horarioId, previstaPara: previstaPara),
+      ),
+    );
 
 class RemederApp extends StatelessWidget {
   const RemederApp({super.key});
@@ -13,6 +24,7 @@ class RemederApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MaterialApp(
     title: 'Remeder',
+    navigatorKey: navegador,
     debugShowCheckedModeBanner: false,
     locale: const Locale('pt', 'BR'),
     supportedLocales: const [Locale('pt', 'BR')],

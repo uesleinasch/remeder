@@ -16,6 +16,7 @@ import 'package:remeder/core/widgets.dart';
 import 'package:remeder/core/banco_scope.dart';
 import 'package:remeder/core/doses.dart';
 import 'package:remeder/core/estoque.dart';
+import 'package:remeder/core/lembretes.dart';
 
 Future<void> assentar(WidgetTester t) async {
   for (var i = 0; i < 4; i++) {
@@ -249,6 +250,42 @@ void doseTests() {
       await fechar(t, db);
     },
   );
+
+  testWidgets('toque na notificação abre o T2 da dose certa', (t) async {
+    relogio = () => DateTime(2026, 12, 17, 12, 5);
+    addTearDown(() => relogio = DateTime.now);
+    late int h20;
+    final db = await abrir(
+      t,
+      semear: (db) async {
+        final r = await db
+            .into(db.remedios)
+            .insert(RemediosCompanion.insert(nome: 'Losartana'));
+        await db
+            .into(db.horarios)
+            .insert(HorariosCompanion.insert(remedioId: r, minutoDoDia: 480));
+        h20 = await db
+            .into(db.horarios)
+            .insert(
+              HorariosCompanion.insert(remedioId: r, minutoDoDia: 20 * 60),
+            );
+      },
+    );
+    final l = Lembrete(
+      horarioId: h20,
+      previstaPara: DateTime(2026, 12, 17, 20),
+      quando: DateTime(2026, 12, 17, 20),
+      titulo: '',
+      corpo: '',
+    );
+    final (h, quando) = Lembrete.daDose(l.payload)!;
+    abrirDose(h, quando);
+    await assentar(t);
+    expect(find.text('Dose'), findsOneWidget);
+    expect(find.text('Hoje, 20:00'), findsOneWidget);
+    expect(find.text('Hoje, 08:00'), findsNothing);
+    await fechar(t, db);
+  });
 
   testWidgets('T2: Adiar 15 min avisa, desfaz e para na 3ª vez', (t) async {
     relogio = () => DateTime(2026, 12, 17, 12, 5);

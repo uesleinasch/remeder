@@ -51,6 +51,16 @@ class Notificacoes {
   Notificacoes(this.banco);
   final Banco banco;
   final _plugin = FlutterLocalNotificationsPlugin();
+  void Function(int horarioId, DateTime previstaPara)? aoTocar;
+
+  Future<(int, DateTime)?> doseQueAbriuOApp() async {
+    final abriu = await _plugin.getNotificationAppLaunchDetails();
+    final r = abriu?.notificationResponse;
+    if (abriu?.didNotificationLaunchApp != true || r?.actionId != null) {
+      return null;
+    }
+    return Lembrete.daDose(r?.payload);
+  }
 
   Future<void> iniciar({bool pedirPermissao = true}) async {
     fusos.initializeTimeZones();
@@ -81,6 +91,7 @@ class Notificacoes {
       case acaoAdiar:
         await banco.adiar(horarioId, previstaPara);
       default:
+        aoTocar?.call(horarioId, previstaPara);
         return;
     }
     await agendar(await banco.lembretes());
