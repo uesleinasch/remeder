@@ -3,6 +3,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:remeder/core/banco.dart';
 import 'package:remeder/core/doses.dart';
+import 'package:remeder/core/estoque.dart';
 import 'package:remeder/core/lembretes.dart';
 
 void main() {
@@ -43,8 +44,13 @@ void main() {
     final h8 = await horario(los, 8 * 60);
     final h20 = await horario(los, 20 * 60);
     // Só sábado (bit 5) e começa amanhã.
-    await horario(los, 10 * 60, dias: 1 << 5, desde: DateTime(2026, 12, 18));
-    await db
+    final h10 = await horario(
+      los,
+      10 * 60,
+      dias: 1 << 5,
+      desde: DateTime(2026, 12, 18),
+    );
+    final h9 = await db
         .into(db.horarios)
         .insert(
           HorariosCompanion.insert(
@@ -68,17 +74,28 @@ void main() {
       isEmpty,
       reason: 'dose das 20:00 de hoje já registrada',
     );
-    expect(
-      l.where((x) => x.horarioId == h8).length,
-      13,
-      reason: '14 dias menos hoje',
-    );
-    expect(l.where((x) => x.horarioId == h20).length, 13);
-    expect(l.where((x) => x.quando.hour == 10).map((x) => x.quando), [
+    Set<DateTime> doses(int h) => {
+      for (final x in l.where((x) => x.horarioId == h)) x.previstaPara!,
+    };
+    expect(doses(h8).length, 13, reason: '14 dias menos hoje');
+    expect(doses(h20).length, 13);
+    expect(doses(h10), {
       DateTime(2026, 12, 19, 10),
       DateTime(2026, 12, 26, 10),
-    ], reason: 'só aos sábados');
-    expect(l.where((x) => x.quando.hour == 9), isEmpty, reason: 'inativo');
+    }, reason: 'só aos sábados');
+    expect(doses(h9), isEmpty, reason: 'inativo');
+    final amanha = l
+        .where((x) => x.previstaPara == DateTime(2026, 12, 18, 8))
+        .toList();
+    expect(amanha.map((x) => x.quando), [
+      for (var m = 0; m <= 120; m += 30)
+        DateTime(2026, 12, 18, 8).add(Duration(minutes: m)),
+    ], reason: 'repete a cada 30 min, 4 vezes');
+    expect(amanha.map((x) => x.somePor), [
+      for (var i = 0; i < 4; i++) const Duration(minutes: 30),
+      null,
+    ], reason: 'cada aviso some quando vem o seguinte');
+    expect(l.where((x) => !x.ehDose), isEmpty, reason: 'sem compra');
     expect(l.last.quando.isBefore(DateTime(2026, 12, 31)), isTrue);
     for (var i = 1; i < l.length; i++) {
       expect(l[i].quando.isBefore(l[i - 1].quando), isFalse);
@@ -118,5 +135,34 @@ void main() {
 
     await db.registrarDose(h8, dose);
     expect(await deHoje(), isNull, reason: 'tomada');
+  });
+
+  test('recompra: um aviso às 9h do dia em que entra nos N dias', () async {
+    final r = await db
+        .into(db.remedios)
+        .insert(RemediosCompanion.insert(nome: 'Metformina'));
+    await horario(r, 8 * 60);
+    await db
+        .into(db.compras)
+        .insert(
+          ComprasCompanion.insert(
+            remedioId: r,
+            quantidade: 10,
+            data: DateTime(2026, 12, 1),
+          ),
+        );
+    List<Lembrete> recompra(List<Lembrete> l) =>
+        l.where((x) => !x.ehDose).toList();
+
+    var l = recompra(await db.lembretes());
+    expect(l.single.quando, DateTime(2026, 12, 20, 9), reason: '10 − 7 dias');
+    expect(l.single.titulo, 'Hora de comprar: Metformina');
+    expect(l.single.corpo, 'Acaba em 7 dias');
+    expect(Lembrete.doRemedio(l.single.payload), r);
+    expect(Lembrete.daDose(l.single.payload), isNull);
+
+    await db.mudarDiasAviso(10);
+    l = recompra(await db.lembretes());
+    expect(l, isEmpty, reason: 'já está no aviso: o card do T1 mostra');
   });
 }

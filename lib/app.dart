@@ -5,6 +5,7 @@ import 'core/tema.dart';
 import 'features/ajustes/ajustes_page.dart';
 import 'features/compras/compras_page.dart';
 import 'features/hoje/dose_detalhe_page.dart';
+import 'features/remedios/remedio_detalhe_page.dart';
 import 'features/hoje/hoje_page.dart';
 import 'features/remedios/remedios_page.dart';
 
@@ -17,6 +18,12 @@ void abrirDose(int horarioId, DateTime previstaPara) =>
             DoseDetalhePage(horarioId: horarioId, previstaPara: previstaPara),
       ),
     );
+
+void abrirRemedio(int remedioId) => navegador.currentState?.push(
+  MaterialPageRoute<void>(
+    builder: (_) => RemedioDetalhePage(remedioId: remedioId),
+  ),
+);
 
 class RemederApp extends StatelessWidget {
   const RemederApp({super.key});

@@ -16,7 +16,18 @@ const _maximo = 400;
 const acaoTomei = 'tomei';
 const acaoAdiar = 'adiar';
 
-NotificationDetails _detalhes({required bool podeAdiar}) => NotificationDetails(
+const _recompra = NotificationDetails(
+  android: AndroidNotificationDetails(
+    'recompra',
+    'Hora de comprar',
+    channelDescription: 'Aviso quando um remédio está acabando',
+    importance: Importance.high,
+    category: AndroidNotificationCategory.reminder,
+    color: Color(0xFF0B6E4F),
+  ),
+);
+
+NotificationDetails _detalhes(Lembrete l) => NotificationDetails(
   android: AndroidNotificationDetails(
     'doses',
     'Hora do remédio',
@@ -26,9 +37,11 @@ NotificationDetails _detalhes({required bool podeAdiar}) => NotificationDetails(
     category: AndroidNotificationCategory.reminder,
     visibility: NotificationVisibility.public,
     color: const Color(0xFF0B6E4F),
+    timeoutAfter: l.somePor?.inMilliseconds,
     actions: [
       const AndroidNotificationAction(acaoTomei, 'Tomei'),
-      if (podeAdiar) const AndroidNotificationAction(acaoAdiar, 'Adiar 15 min'),
+      if (l.podeAdiar)
+        const AndroidNotificationAction(acaoAdiar, 'Adiar 15 min'),
     ],
   ),
 );
@@ -52,14 +65,13 @@ class Notificacoes {
   final Banco banco;
   final _plugin = FlutterLocalNotificationsPlugin();
   void Function(int horarioId, DateTime previstaPara)? aoTocar;
+  void Function(int remedioId)? aoTocarRecompra;
 
-  Future<(int, DateTime)?> doseQueAbriuOApp() async {
+  Future<NotificationResponse?> toqueQueAbriuOApp() async {
     final abriu = await _plugin.getNotificationAppLaunchDetails();
-    final r = abriu?.notificationResponse;
-    if (abriu?.didNotificationLaunchApp != true || r?.actionId != null) {
-      return null;
-    }
-    return Lembrete.daDose(r?.payload);
+    return abriu?.didNotificationLaunchApp == true
+        ? abriu!.notificationResponse
+        : null;
   }
 
   Future<void> iniciar({bool pedirPermissao = true}) async {
@@ -83,7 +95,11 @@ class Notificacoes {
 
   Future<void> responder(NotificationResponse resposta) async {
     final dose = Lembrete.daDose(resposta.payload);
-    if (dose == null) return;
+    if (dose == null) {
+      final remedio = Lembrete.doRemedio(resposta.payload);
+      if (remedio != null) aoTocarRecompra?.call(remedio);
+      return;
+    }
     final (horarioId, previstaPara) = dose;
     switch (resposta.actionId) {
       case acaoTomei:
@@ -108,7 +124,7 @@ class Notificacoes {
       await _plugin.zonedSchedule(
         id: i,
         scheduledDate: tz.TZDateTime.from(l.quando, tz.local),
-        notificationDetails: _detalhes(podeAdiar: l.podeAdiar),
+        notificationDetails: l.ehDose ? _detalhes(l) : _recompra,
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
         title: l.titulo,
         body: l.corpo,
