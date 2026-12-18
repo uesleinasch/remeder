@@ -31,14 +31,15 @@ primary 0B6E4F, onPrimary FFFFFF, primaryContainer B2F0CF, onPrimaryContainer 00
   - 16: padding do card, entre grupos dentro do card, entre campos de formulário (24 com a margem de 8 do campo), margem da tela.
   - 24: entre cards e blocos do corpo.
   - 32: antes de um título de seção (Atrasadas, Agora, Depois).
-- Título da aba: padding 16 16 4, alinhado à esquerda (com ou sem subtítulo); subtítulo com padding 0 16 8. Subtítulo logo abaixo da AppBar de tela interna (T6, T13, T15): padding 16 16 8, para não colar na barra.
+- **Regra da barra do topo (todas as telas):** 16 entre a AppBar e o primeiro elemento: título da aba, subtítulo, card, botão ou o rótulo do primeiro campo. Exceção: câmera do T9, que ocupa a tela toda.
+- Título da aba: padding 16 16 4, alinhado à esquerda (com ou sem subtítulo); subtítulo com padding 0 16 8. Subtítulo logo abaixo da AppBar de tela interna (T6, T13, T15): padding 16 16 8.
 - Card: raio 16, padding 16, espaço interno 12, sem sombra, sem margem própria, cor `surfaceContainer`. Linha dentro do card: ícone/foto + texto com espaço 12, centro vertical.
 - Ícone: 28 em toda a UI (inclusive dentro de botões e FAB); 18 nos selos.
 - Miniatura do remédio: 64x64, raio 12, cor `secondaryContainer`, ícone 28. Foto em T2: 96x96, ícone 48.
 - Selo: raio 8, padding 12x6, ícone 18, espaço 4, alinhado ao início.
 - Botão preenchido: altura 64, forma pílula, largura total, espaço 8 entre ícone e texto. Botão contorno: 56, borda 2 `outline`, pílula. Botão de texto: 56 (texto 21); ação destrutiva ("Apagar remédio") em cor `error`. Botão dentro de card (T1 "Comprar", T1d "Ativar permissões", T4 "Mudar horários", T13, T15 "Ativar"): contorno de 48. "Ler código da caixa" (T5): contorno de 64.
 - FAB estendido: altura 64, raio 20, padding horizontal 24, espaço 12, cor `primaryContainer`, alinhado à direita.
-- Campo de texto: borda 2 `outline`, raio 8, padding 14x12, texto 19, rótulo 14 `onSurfaceVariant`, margem de cima 8 (com o gap 16 do corpo de formulário, 24 entre campos; primeiro campo a 80 do topo da tela).
+- Campo de texto: borda 2 `outline`, raio 8, padding 14x12, texto 19, rótulo 14 `onSurfaceVariant`, margem de cima 11, que é o quanto o rótulo sobe sobre a borda: o campo conta a partir do rótulo. Com o gap 16 do corpo de formulário, ficam 16 entre o rótulo e o que está acima; primeiro campo com a borda a 91 do topo da tela (rótulo a 80).
 - Área dos botões no rodapé: padding 16, espaço 12, botões com largura total.
 - Snackbar: fundo `inverseSurface`, raio 8, padding 14x16, margem 0 16 12, acima da barra de navegação.
 - Alvo de ícone tocável (stepper e lixeira de T6): caixa 48x48 em volta do ícone de 28.
