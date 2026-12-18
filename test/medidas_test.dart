@@ -238,7 +238,36 @@ final Map<String, (_Caminho, bool)> _telas = {
   'T1b': ((t) => _ir(t, 'Tomei'), false),
   'T1c': ((_) async {}, true),
   'T2': ((t) => _ir(t, 'Losartana'), false),
+  'T2b': (
+    (t) async {
+      final banco = BancoScope.of(t.element(find.byType(Navegacao)));
+      await t.runAsync(() async {
+        final h8 = await (banco.select(
+          banco.horarios,
+        )..where((h) => h.minutoDoDia.equals(8 * 60))).getSingle();
+        await banco.registrarDose(h8.id, DateTime(2026, 12, 17, 8));
+      });
+      await assentar(t);
+      await _ir(t, 'Losartana');
+    },
+    false,
+  ),
+  'T2c': (
+    (t) async {
+      final banco = BancoScope.of(t.element(find.byType(Navegacao)));
+      await _ir(t, 'Losartana');
+      await t.runAsync(
+        () =>
+            (banco.update(banco.horarios)
+                  ..where((h) => h.minutoDoDia.equals(8 * 60)))
+                .write(const HorariosCompanion(minutoDoDia: Value(9 * 60))),
+      );
+      await assentar(t);
+    },
+    false,
+  ),
   'T3': (_t3, false),
+  'T3c': (_t3, true),
   'T4': (_t4, false),
   'T5': (
     (t) async {
@@ -278,6 +307,15 @@ final Map<String, (_Caminho, bool)> _telas = {
     (t) async {
       await _t4(t);
       await _ir(t, 'Mudar horários');
+    },
+    false,
+  ),
+  'T6b': (
+    (t) async {
+      await _t4(t);
+      await _ir(t, 'Mudar horários');
+      await t.tap(find.byTooltip('Apagar horário').last);
+      await assentar(t);
     },
     false,
   ),
@@ -622,7 +660,78 @@ void main() {
     });
   });
 
+  group('T2b e T2c: dose registrada e fora da lista', () {
+    testWidgets('T2b registrada', (t) async {
+      final db = await ir(t, 'T2b');
+      expect(find.text('Hoje, 08:00'), findsOneWidget);
+      final selo = find.byType(Selo);
+      expect(r(t, selo).left, 32);
+      expect(
+        find.descendant(of: selo, matching: find.text('Tomada')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: selo, matching: find.byIcon(Icons.check)),
+        findsOneWidget,
+      );
+      expect(find.widgetWithText(FilledButton, 'Tomei'), findsNothing);
+      expect(find.text('Adiar 15 min'), findsNothing);
+      expect(find.text('Pular dose'), findsNothing);
+      final desfazer = find.widgetWithText(OutlinedButton, 'Desfazer registro');
+      rodape(t, desfazer, 56);
+      expect(r(t, desfazer).bottom, 720 - 16);
+      expect(t.getSize(find.byIcon(Icons.undo)), const Size(28, 28));
+      expect(estilo(t, find.text('Desfazer registro')).fontSize, 19);
+      expect(estilo(t, find.text('Desfazer registro')).color, _cor.primary);
+      await fechar(t, db);
+    });
+
+    testWidgets('T2c fora da lista', (t) async {
+      final db = await ir(t, 'T2c');
+      expect(r(t, find.text('Dose')).left, 72);
+      final vazio = find.descendant(
+        of: find.byType(EstadoVazio),
+        matching: find.byIcon(Icons.event_busy_outlined),
+      );
+      expect(t.getSize(vazio), const Size(72, 72));
+      expect(t.widget<Icon>(vazio).color, _cor.primary);
+      final frase = find.text('Esta dose não está mais na lista');
+      expect(estilo(t, frase).fontSize, 19);
+      expect(estilo(t, frase).fontWeight, FontWeight.w500);
+      final detalhe = find.text('O horário foi mudado ou apagado.');
+      expect(estilo(t, detalhe).fontSize, 16);
+      expect(estilo(t, detalhe).color, _cor.onSurfaceVariant);
+      expect(r(t, frase).top, r(t, vazio).bottom + 12);
+      expect(r(t, detalhe).top, r(t, frase).bottom + 12);
+      expect(r(t, frase).center.dx, 180);
+      expect(find.byType(FilledButton), findsNothing);
+      expect(find.byType(OutlinedButton), findsNothing);
+      await fechar(t, db);
+    });
+  });
+
   group('T3 Remédios', () {
+    testWidgets('T3c vazio', (t) async {
+      final db = await ir(t, 'T3c');
+      final frase = find.text('Nenhum remédio ainda');
+      expect(estilo(t, frase).fontSize, 19);
+      expect(estilo(t, frase).fontWeight, FontWeight.w500);
+      final vazio = find.descendant(
+        of: find.byType(EstadoVazio),
+        matching: find.byIcon(Icons.medication_outlined),
+      );
+      expect(t.getSize(vazio), const Size(72, 72));
+      expect(r(t, frase).top, r(t, vazio).bottom + 12);
+      expect(find.byType(FloatingActionButton), findsNothing);
+      rodapeVazio(t, 'Adicionar remédio');
+      final botao = r(
+        t,
+        find.widgetWithText(FilledButton, 'Adicionar remédio'),
+      );
+      expect(botao.top, r(t, frase).bottom + 12);
+      await fechar(t, db);
+    });
+
     testWidgets('medidas', (t) async {
       final db = await ir(t, 'T3');
       final titulo = r(t, find.text('Remédios').first);
@@ -928,6 +1037,42 @@ void main() {
   });
 
   group('T6 Horários', () {
+    testWidgets('T6b apagar horário', (t) async {
+      final db = await ir(t, 'T6b');
+      final titulo = find.text('Apagar o horário das 20:00?');
+      expect(estilo(t, titulo).fontSize, 24);
+      expect(estilo(t, titulo).fontWeight, FontWeight.w500);
+      final dlg = r(
+        t,
+        find
+            .descendant(
+              of: find.byType(Dialog),
+              matching: find.byType(Material),
+            )
+            .first,
+      );
+      expect(dlg.left, 24);
+      expect(dlg.width, 312);
+      expect(r(t, titulo).topLeft, Offset(48, dlg.top + 24));
+      final cancelar = r(t, find.widgetWithText(OutlinedButton, 'Cancelar'));
+      final apagar = r(t, find.widgetWithText(FilledButton, 'Apagar'));
+      expect(cancelar, Rect.fromLTWH(48, r(t, titulo).bottom + 16, 128, 48));
+      expect(apagar, Rect.fromLTWH(184, cancelar.top, 128, 48));
+      expect(dlg.bottom, cancelar.bottom + 24);
+      final fundo = find
+          .descendant(
+            of: find.widgetWithText(FilledButton, 'Apagar'),
+            matching: find.byType(Material),
+          )
+          .first;
+      expect(t.widget<Material>(fundo).color, _cor.error);
+      expect(
+        t.widget<ModalBarrier>(find.byType(ModalBarrier).last).color,
+        Colors.black.withValues(alpha: 0.32),
+      );
+      await fechar(t, db);
+    });
+
     testWidgets('medidas', (t) async {
       final db = await ir(t, 'T6');
       const subtitulo = 'Losartana · comprimido que pode partir';
