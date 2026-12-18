@@ -455,6 +455,7 @@ void main() {
 
   void rodape(WidgetTester t, Finder f, double altura) {
     final b = r(t, f);
+    _conteudoCentrado(t, f);
     expect(b.left, 16, reason: 'rodapé x');
     expect(b.width, 328, reason: 'rodapé largura total');
     expect(b.height, altura);
@@ -1662,7 +1663,18 @@ void main() {
   });
 }
 
+void _conteudoCentrado(WidgetTester t, Finder botao) {
+  final b = t.getRect(botao);
+  final partes = [
+    ...find.descendant(of: botao, matching: find.byType(Icon)).evaluate(),
+    ...find.descendant(of: botao, matching: find.byType(RichText)).evaluate(),
+  ].map((e) => t.getRect(find.byElementPredicate((x) => x == e)));
+  final c = partes.reduce((a, b) => a.expandToInclude(b)).center.dx;
+  expect(c, closeTo(b.center.dx, 0.5), reason: 'ícone e rótulo no centro');
+}
+
 void rodapeVazio(WidgetTester t, String texto) {
+  _conteudoCentrado(t, find.widgetWithText(FilledButton, texto));
   final b = t.getRect(find.widgetWithText(FilledButton, texto));
   expect(b.left, 16);
   expect(b.width, 328);
