@@ -50,4 +50,4 @@ Ordem das fontes da verdade: CSS do quadro (`docs/mockup/T<n>-*.dc.html`) > `doc
 5. Telas só existem se estiverem no `docs/fluxo-telas.md`.
 6. Espaçamento pelo sistema de 4/8/12/16/24/32 do `docs/medidas-mockup.md`; nada de valor solto na tela.
 7. 16 entre a barra do topo e o primeiro elemento em toda tela (título, subtítulo, card, botão ou rótulo do campo).
-8. Todo modal usa o diálogo padrão (`dialogoPadrao`) ou a folha padrão, com a mesma ordem e alinhamento.
+8. Todo modal usa o diálogo padrão (`dialogoPadrao`) ou a folha padrão, com a mesma ordem e alinhamento, e tem exatamente um botão primário (a ação mais importante) e um secundário (Cancelar).
