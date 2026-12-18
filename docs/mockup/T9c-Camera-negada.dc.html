@@ -14,8 +14,9 @@ body{margin:0;font-family:Roboto,system-ui,sans-serif;color:#171D19}
 .appbar .bk{width:48px;height:48px;display:flex;align-items:center;justify-content:center}
 .sbar{background:#B2F0CF;color:#00210F}
 .sub{padding:0 16px 8px;color:#404943;font-size:17px}
-.body{flex:1;overflow:hidden;padding:8px 16px;display:flex;flex-direction:column;gap:12px}
-.card{background:#EAF0EA;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.body{flex:1;overflow:hidden;padding:8px 16px;display:flex;flex-direction:column;gap:24px}
+.body:has(>.tf){gap:16px}
+.card{background:#EAF0EA;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:16px}
 .card.err{background:#F9DEDC}
 .row{display:flex;align-items:center;gap:12px}
 .grow{flex:1}
@@ -39,7 +40,7 @@ body{margin:0;font-family:Roboto,system-ui,sans-serif;color:#171D19}
 .sb b{color:#9BD5B4}
 .nav .on{font-weight:700}
 .nav .on .i,.fill{font-variation-settings:'FILL' 1}
-.sec{font-size:19px;font-weight:500;color:#404943}
+.sec{font-size:19px;font-weight:500;color:#404943;margin:8px 0 -16px}
 .tap{width:48px;height:48px;display:flex;align-items:center;justify-content:center;flex:none}
 .sw{width:52px;height:32px;box-sizing:border-box;border-radius:16px;background:#0B6E4F;display:flex;align-items:center;justify-content:flex-end;padding:0 4px;flex:none}
 .sw::after{content:'';width:24px;height:24px;border-radius:12px;background:#fff}

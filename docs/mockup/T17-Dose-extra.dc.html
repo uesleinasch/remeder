@@ -14,8 +14,9 @@ body{margin:0;font-family:Roboto,system-ui,sans-serif;color:#171D19}
 .appbar .bk{width:48px;height:48px;display:flex;align-items:center;justify-content:center}
 .sbar{background:#B2F0CF;color:#00210F}
 .sub{padding:0 16px 8px;color:#404943;font-size:17px}
-.body{flex:1;overflow:hidden;padding:8px 16px;display:flex;flex-direction:column;gap:12px}
-.card{background:#EAF0EA;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.body{flex:1;overflow:hidden;padding:8px 16px;display:flex;flex-direction:column;gap:24px}
+.body:has(>.tf){gap:16px}
+.card{background:#EAF0EA;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:16px}
 .card.err{background:#F9DEDC}
 .row{display:flex;align-items:center;gap:12px}
 .grow{flex:1}
@@ -39,7 +40,7 @@ body{margin:0;font-family:Roboto,system-ui,sans-serif;color:#171D19}
 .sb b{color:#9BD5B4}
 .nav .on{font-weight:700}
 .nav .on .i,.fill{font-variation-settings:'FILL' 1}
-.sec{font-size:19px;font-weight:500;color:#404943}
+.sec{font-size:19px;font-weight:500;color:#404943;margin:8px 0 -16px}
 .tap{width:48px;height:48px;display:flex;align-items:center;justify-content:center;flex:none}
 .sw{width:52px;height:32px;box-sizing:border-box;border-radius:16px;background:#0B6E4F;display:flex;align-items:center;justify-content:flex-end;padding:0 4px;flex:none}
 .sw::after{content:'';width:24px;height:24px;border-radius:12px;background:#fff}
@@ -52,7 +53,7 @@ body{margin:0;font-family:Roboto,system-ui,sans-serif;color:#171D19}
 .dlg .dt{font-size:24px;font-weight:500}
 .dlg .a{display:flex;justify-content:flex-end;gap:8px}
 .dlg .a .btn{height:48px;padding:0 12px}
-.dias{display:flex;flex-wrap:wrap;gap:8px}
+.dias{display:flex;flex-wrap:wrap;gap:12px}
 .dia{height:40px;min-width:48px;padding:0 12px;box-sizing:border-box;border-radius:8px;border:2px solid #6F7971;display:inline-flex;align-items:center;justify-content:center;font-size:17px;font-weight:500;color:#404943}
 .dia.on{background:#B2F0CF;border-color:#B2F0CF;color:#00210F;font-weight:700}
 .tf.off{color:#6F7971;border-color:#C0C9C1}
@@ -63,6 +64,6 @@ body{margin:0;font-family:Roboto,system-ui,sans-serif;color:#171D19}
 .big{font-size:26px;font-weight:500}
 </style>
 </helmet>
-<div class="ph" style="height:900px"><div class="sbar"><span>9:41</span><span class="i">signal_cellular_alt</span></div><div class="appbar"><div class="bk"><span class="i">arrow_back</span></div><div class="t">Dipirona</div></div><div class="body"><div class="card"><div class="row"><div class="photo"><span class="i">medication</span></div><div class="grow"><div class="sm">Estoque</div><div style="font-size:34px;font-weight:500">340 gotas</div></div></div><span class="chip done" style="align-self:flex-start"><span class="i" style="font-size:18px">inventory_2</span>Dura uns 17 dias</span><div class="sm">Uso: só quando precisa · média de 20 gotas por dia</div><div class="btn t" style="height:48px;align-self:flex-start;padding:0 12px"><span class="i">edit</span>Ajustar estoque</div></div><div class="card"><div class="b">Quando preciso</div><div>20 gotas · a cada 6 horas · até 4 por dia</div><div class="sm">Hoje: 1 de 4 · última às 08:10</div></div><div class="card"><div class="b">Histórico</div><div class="row"><span class="i" style="color:#0B6E4F">add_circle</span><div class="grow">Extra · 20 gotas · dor</div><div class="sm">17/12 · 08:10</div></div><div class="row"><span class="i" style="color:#0B6E4F">add_circle</span><div class="grow">Extra · 20 gotas · febre</div><div class="sm">15/12 · 21:40</div></div></div></div><div style="padding:16px;display:flex;flex-direction:column;gap:12px"><div class="btn"><span class="i">add_circle</span>Tomar dose extra</div><div class="btn o"><span class="i">shopping_cart</span>Comprar</div></div><div class="scrim" style="align-items:flex-end;padding:0"><div class="sheet" style="position:static;width:100%;box-sizing:border-box"><div class="handle"></div><div style="font-size:24px;font-weight:500">Dose extra de Dipirona</div><div class="info">Hoje: 1 de 4 · última às 08:10<br>Pode tomar a partir das 14:10</div><div class="row"><div class="grow">Quantidade</div><span class="tap"><span class="i">remove_circle</span></span><div style="text-align:center;min-width:56px"><div class="big">20</div><div class="sm">gotas</div></div><span class="tap"><span class="i">add_circle</span></span></div><div class="tf"><small>Hora</small>Agora, 14:32</div><div class="sm">Motivo (opcional)</div><div class="dias"><span class="dia on">Dor</span><span class="dia">Febre</span><span class="dia">Crise</span><span class="dia">Outro</span></div><div class="btn">Registrar dose extra</div></div></div></div>
+<div class="ph" style="height:960px"><div class="sbar"><span>9:41</span><span class="i">signal_cellular_alt</span></div><div class="appbar"><div class="bk"><span class="i">arrow_back</span></div><div class="t">Dipirona</div></div><div class="body"><div class="card"><div class="row"><div class="photo"><span class="i">medication</span></div><div class="grow"><div class="sm">Estoque</div><div style="font-size:34px;font-weight:500">340 gotas</div></div></div><span class="chip done" style="align-self:flex-start"><span class="i" style="font-size:18px">inventory_2</span>Dura uns 17 dias</span><div class="sm">Uso: só quando precisa · média de 20 gotas por dia</div><div class="btn t" style="height:48px;align-self:flex-start;padding:0 12px"><span class="i">edit</span>Ajustar estoque</div></div><div class="card"><div class="b">Quando preciso</div><div>20 gotas · a cada 6 horas · até 4 por dia</div><div class="sm">Hoje: 1 de 4 · última às 08:10</div></div><div class="card"><div class="b">Histórico</div><div class="row"><span class="i" style="color:#0B6E4F">add_circle</span><div class="grow">Extra · 20 gotas · dor</div><div class="sm">17/12 · 08:10</div></div><div class="row"><span class="i" style="color:#0B6E4F">add_circle</span><div class="grow">Extra · 20 gotas · febre</div><div class="sm">15/12 · 21:40</div></div></div></div><div style="padding:16px;display:flex;flex-direction:column;gap:12px"><div class="btn"><span class="i">add_circle</span>Tomar dose extra</div><div class="btn o"><span class="i">shopping_cart</span>Comprar</div></div><div class="scrim" style="align-items:flex-end;padding:0"><div class="sheet" style="position:static;width:100%;box-sizing:border-box"><div class="handle"></div><div style="font-size:24px;font-weight:500">Dose extra de Dipirona</div><div class="info">Hoje: 1 de 4 · última às 08:10<br>Pode tomar a partir das 14:10</div><div class="row"><div class="grow">Quantidade</div><span class="tap"><span class="i">remove_circle</span></span><div style="text-align:center;min-width:56px"><div class="big">20</div><div class="sm">gotas</div></div><span class="tap"><span class="i">add_circle</span></span></div><div class="tf"><small>Hora</small>Agora, 14:32</div><div class="sm">Motivo (opcional)</div><div class="dias"><span class="dia on">Dor</span><span class="dia">Febre</span><span class="dia">Crise</span><span class="dia">Outro</span></div><div class="btn">Registrar dose extra</div></div></div></div>
 </x-dc>
 </body></html>

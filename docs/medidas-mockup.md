@@ -23,7 +23,14 @@ primary 0B6E4F, onPrimary FFFFFF, primaryContainer B2F0CF, onPrimaryContainer 00
 
 ## Layout (dp)
 - AppBar: 64, padding 0 4, botão de voltar 48x48. Nas abas, só o título "Remeder" (sem menu). Barra de navegação: 80, pílula 64x32 raio 16, item com 4 entre ícone e rótulo; aba ativa com pílula `primaryContainer`, ícone preenchido (Material Symbols `FILL` 1) e rótulo 700; inativas com ícone vazado e rótulo 500.
-- Margem lateral das telas: 16. Topo da lista, abaixo do título: 8. Espaço entre cards: 12.
+- Margem lateral das telas: 16. Topo da lista, abaixo do título: 8. Espaço entre cards e blocos do corpo: 24.
+- **Sistema de espaçamento** (grade de 8; o que é ligado fica mais perto do que o que é separado; espaço de dentro nunca maior que o de fora; mais folga entre controles para idosos):
+  - 4: ícone e texto num selo ou chip.
+  - 8: coisas ligadas (rótulo e controle, nome e detalhe, título de seção e o primeiro card).
+  - 12: entre chips e entre ícone e texto numa linha.
+  - 16: padding do card, entre grupos dentro do card, entre campos de formulário (24 com a margem de 8 do campo), margem da tela.
+  - 24: entre cards e blocos do corpo.
+  - 32: antes de um título de seção (Atrasadas, Agora, Depois).
 - Título da aba: padding 16 16 4, alinhado à esquerda (com ou sem subtítulo); subtítulo com padding 0 16 8. Subtítulo logo abaixo da AppBar de tela interna (T6, T13, T15): padding 16 16 8, para não colar na barra.
 - Card: raio 16, padding 16, espaço interno 12, sem sombra, sem margem própria, cor `surfaceContainer`. Linha dentro do card: ícone/foto + texto com espaço 12, centro vertical.
 - Ícone: 28 em toda a UI (inclusive dentro de botões e FAB); 18 nos selos.
@@ -31,7 +38,7 @@ primary 0B6E4F, onPrimary FFFFFF, primaryContainer B2F0CF, onPrimaryContainer 00
 - Selo: raio 8, padding 12x6, ícone 18, espaço 4, alinhado ao início.
 - Botão preenchido: altura 64, forma pílula, largura total, espaço 8 entre ícone e texto. Botão contorno: 56, borda 2 `outline`, pílula. Botão de texto: 56 (texto 21); ação destrutiva ("Apagar remédio") em cor `error`. Botão dentro de card (T1 "Comprar", T1d "Ativar permissões", T4 "Mudar horários", T13, T15 "Ativar"): contorno de 48. "Ler código da caixa" (T5): contorno de 64.
 - FAB estendido: altura 64, raio 20, padding horizontal 24, espaço 12, cor `primaryContainer`, alinhado à direita.
-- Campo de texto: borda 2 `outline`, raio 8, padding 14x12, texto 19, rótulo 14 `onSurfaceVariant`, margem de cima 8 (com o gap 12 do corpo, 20 entre campos; primeiro campo a 80 do topo da tela).
+- Campo de texto: borda 2 `outline`, raio 8, padding 14x12, texto 19, rótulo 14 `onSurfaceVariant`, margem de cima 8 (com o gap 16 do corpo de formulário, 24 entre campos; primeiro campo a 80 do topo da tela).
 - Área dos botões no rodapé: padding 16, espaço 12, botões com largura total.
 - Snackbar: fundo `inverseSurface`, raio 8, padding 14x16, margem 0 16 12, acima da barra de navegação.
 - Alvo de ícone tocável (stepper e lixeira de T6): caixa 48x48 em volta do ícone de 28.
