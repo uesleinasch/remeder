@@ -84,7 +84,7 @@ extension DosesQueries on Banco {
     DosesCompanion.insert(
       horarioId: horarioId,
       previstaPara: previstaPara,
-      tomadaEm: Value(pulada ? null : DateTime.now()),
+      tomadaEm: Value(pulada ? null : relogio()),
       pulada: Value(pulada),
     ),
     mode: InsertMode.insertOrIgnore,

@@ -185,20 +185,69 @@ void doseTests() {
               );
         },
       );
+      Future<int> estoque() => t.runAsync(
+        () async => (await db.watchRemediosComEstoque().first).single.estoque,
+      ).then((v) => v!);
       expect(find.text('Losartana'), findsOneWidget);
       expect(find.text('Pendente'), findsOneWidget);
       expect(find.text('Depois'), findsOneWidget);
+      expect(await estoque(), 30);
       await t.tap(find.text('Tomei'));
       await assentar(t);
       expect(find.text('Tomada'), findsOneWidget);
       expect(find.text('Losartana tomada'), findsOneWidget);
       expect(find.text('Tomei'), findsNothing);
+      expect(await estoque(), 29);
       await t.tap(find.text('Desfazer'));
       await assentar(t);
       expect(find.text('Pendente'), findsOneWidget);
+      expect(await estoque(), 30);
       await fechar(t, db);
     },
   );
+
+  testWidgets('T2: Pular e Desfazer registro avisam com Desfazer', (t) async {
+    relogio = () => DateTime(2026, 12, 17, 12, 5);
+    addTearDown(() => relogio = DateTime.now);
+    final db = await abrir(
+      t,
+      semear: (db) async {
+        final r = await db
+            .into(db.remedios)
+            .insert(RemediosCompanion.insert(nome: 'Losartana'));
+        await db
+            .into(db.horarios)
+            .insert(
+              HorariosCompanion.insert(remedioId: r, minutoDoDia: 20 * 60),
+            );
+      },
+    );
+    Future<List<Dose>> doses() =>
+        t.runAsync(() => db.select(db.doses).get()).then((v) => v!);
+    await t.tap(find.text('Losartana'));
+    await assentar(t);
+    await t.tap(find.text('Pular dose'));
+    await assentar(t);
+    expect(find.text('Losartana pulada'), findsOneWidget);
+    expect((await doses()).single.pulada, isTrue);
+    await t.tap(find.text('Desfazer'));
+    await assentar(t);
+    expect(await doses(), isEmpty);
+
+    await t.tap(find.text('Tomei'));
+    await assentar(t);
+    final tomada = (await doses()).single;
+    await t.tap(find.text('Desfazer registro'));
+    await assentar(t);
+    expect(find.text('Registro desfeito'), findsOneWidget);
+    expect(await doses(), isEmpty);
+    await t.tap(find.text('Desfazer'));
+    await assentar(t);
+    final volta = (await doses()).single;
+    expect(volta.tomadaEm, tomada.tomadaEm);
+    expect(volta.id, tomada.id);
+    await fechar(t, db);
+  });
 
   test(
     'tomar desconta estoque, pular não, e dose duplicada é ignorada',

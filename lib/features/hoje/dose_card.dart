@@ -1,4 +1,4 @@
-import 'package:drift/drift.dart' show BooleanExpressionOperators;
+import 'package:drift/drift.dart' show BooleanExpressionOperators, InsertMode;
 import 'package:flutter/material.dart';
 
 import '../../core/banco_scope.dart';
@@ -43,11 +43,16 @@ class ChipEstado extends StatelessWidget {
   }
 }
 
-Future<void> tomarComDesfazer(BuildContext context, DoseDoDia d) async {
+Future<void> registrarComDesfazer(
+  BuildContext context,
+  DoseDoDia d, {
+  bool pulada = false,
+}) async {
   final banco = BancoScope.of(context);
-  await banco.registrarDose(d.horario.id, d.previstaPara);
+  await banco.registrarDose(d.horario.id, d.previstaPara, pulada: pulada);
   if (!context.mounted) return;
-  avisarComDesfazer(context, '${d.remedio.nome} tomada', () async {
+  final feito = pulada ? 'pulada' : 'tomada';
+  avisarComDesfazer(context, '${d.remedio.nome} $feito', () async {
     final dose =
         await (banco.select(banco.doses)..where(
               (x) =>
@@ -56,6 +61,16 @@ Future<void> tomarComDesfazer(BuildContext context, DoseDoDia d) async {
             ))
             .getSingleOrNull();
     if (dose != null) await banco.desfazerDose(dose.id);
+  });
+}
+
+Future<void> desfazerComDesfazer(BuildContext context, DoseDoDia d) async {
+  final banco = BancoScope.of(context);
+  final dose = d.dose!;
+  await banco.desfazerDose(dose.id);
+  if (!context.mounted) return;
+  avisarComDesfazer(context, 'Registro desfeito', () async {
+    await banco.into(banco.doses).insert(dose, mode: InsertMode.insertOrIgnore);
   });
 }
 
@@ -125,7 +140,7 @@ class DoseCard extends StatelessWidget {
                   child: FilledButton.icon(
                     icon: const Icon(Icons.check),
                     label: const Text('Tomei'),
-                    onPressed: () => tomarComDesfazer(context, dose),
+                    onPressed: () => registrarComDesfazer(context, dose),
                   ),
                 ),
             ],
