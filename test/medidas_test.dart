@@ -126,7 +126,114 @@ Future<void> _t4(WidgetTester t) async {
   await _ir(t, 'Losartana');
 }
 
+Future<void> _dipirona(WidgetTester t) async {
+  final banco = BancoScope.of(t.element(find.byType(Navegacao)));
+  const id = 99;
+  await t.runAsync(
+    () => banco.batch((b) {
+      b.insert(
+        banco.remedios,
+        RemediosCompanion.insert(
+          id: const Value(id),
+          nome: 'Dipirona',
+          dosagem: const Value('500 mg/ml'),
+          tipo: const Value('gotas'),
+          seNecessario: const Value(true),
+          doseSeNecessario: const Value(20),
+          intervaloMinHoras: const Value(6),
+          maxPorDia: const Value(4),
+        ),
+      );
+      b.insert(
+        banco.compras,
+        ComprasCompanion.insert(
+          remedioId: id,
+          quantidade: 400,
+          embalagem: const Value('frasco'),
+          porEmbalagem: const Value(20),
+          data: DateTime(2026, 12, 1),
+        ),
+      );
+      b.insert(
+        banco.dosesExtras,
+        DosesExtrasCompanion.insert(
+          remedioId: id,
+          quantidade: 20,
+          tomadaEm: DateTime(2026, 12, 17, 8, 10),
+          motivo: const Value('Dor'),
+        ),
+      );
+    }),
+  );
+  await assentar(t);
+}
+
+Future<void> _t4b(WidgetTester t) async {
+  await _dipirona(t);
+  await _t3(t);
+  await _ir(t, 'Dipirona');
+}
+
 final Map<String, (_Caminho, bool)> _telas = {
+  'T1e': (_dipirona, false),
+  'T4b': (_t4b, false),
+  'T1f': (
+    (t) async {
+      final banco = BancoScope.of(t.element(find.byType(Navegacao)));
+      await t.runAsync(
+        () => banco
+            .into(banco.remedios)
+            .insert(
+              RemediosCompanion.insert(
+                nome: 'Dipirona',
+                tipo: const Value('gotas'),
+                seNecessario: const Value(true),
+              ),
+            ),
+      );
+      await assentar(t);
+    },
+    true,
+  ),
+  'T17c': (
+    (t) async {
+      await _dipirona(t);
+      final banco = BancoScope.of(t.element(find.byType(Navegacao)));
+      await t.runAsync(
+        () => banco
+            .into(banco.remedios)
+            .insert(
+              RemediosCompanion.insert(
+                nome: 'Paracetamol',
+                seNecessario: const Value(true),
+              ),
+            ),
+      );
+      await assentar(t);
+      await t.scrollUntilVisible(
+        find.text('Tomar dose extra'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await _ir(t, 'Tomar dose extra');
+    },
+    false,
+  ),
+  'T17': (
+    (t) async {
+      await _t4b(t);
+      await _ir(t, 'Tomar dose extra');
+    },
+    false,
+  ),
+  'T17b': (
+    (t) async {
+      await _t4b(t);
+      await _ir(t, 'Tomar dose extra');
+      await _ir(t, 'Registrar');
+    },
+    false,
+  ),
   'T1': ((_) async {}, false),
   'T1b': ((t) => _ir(t, 'Tomei'), false),
   'T1c': ((_) async {}, true),
@@ -976,6 +1083,208 @@ void main() {
       await t.tap(find.widgetWithText(FilledButton, 'Salvar').last);
       await assentar(t);
       expect(find.text('¼ comprimido'), findsOneWidget, reason: 'ajuste grava');
+      await fechar(t, db);
+    });
+  });
+
+  group('T4b, T17, T17b e T1e: dose extra', () {
+    testWidgets('T4b medidas', (t) async {
+      final db = await ir(t, 'T4b');
+      expect(find.text('380 gotas'), findsOneWidget);
+      final dura = find.text('Dura uns 570 dias');
+      expect(dura, findsOneWidget, reason: '380 ÷ (20 ÷ 30)');
+      expect(
+        find.text('Uso: só quando precisa · média de 0,67 gota por dia'),
+        findsOneWidget,
+      );
+      expect(find.text('Horários'), findsNothing);
+      final qp = find.ancestor(
+        of: find.text('Quando preciso'),
+        matching: find.byType(Card),
+      );
+      await t.ensureVisible(qp);
+      await t.pumpAndSettle();
+      final regra = find.text('20 gotas · a cada 6 horas · até 4 por dia');
+      expect(estilo(t, regra).fontSize, 19);
+      expect(r(t, regra).top, r(t, find.text('Quando preciso')).bottom + 16);
+      final hoje = find.text('Hoje: 1 de 4 · última às 08:10');
+      expect(r(t, hoje).top, r(t, regra).bottom + 16);
+      expect(estilo(t, hoje).fontSize, 16);
+      expect(r(t, qp).top, r(t, find.byType(Card).first).bottom + 24);
+      await t.ensureVisible(find.text('Extra · 20 gotas · dor'));
+      await t.pumpAndSettle();
+      final extra = find.byIcon(Icons.add_circle_outline).first;
+      expect(t.widget<Icon>(extra).color, _cor.primary);
+      expect(find.text('17/12 · 08:10'), findsOneWidget);
+      final tomar = find.widgetWithText(FilledButton, 'Tomar dose extra');
+      final comprar = find.widgetWithText(OutlinedButton, 'Comprar');
+      final editar = find.widgetWithText(TextButton, 'Editar remédio');
+      rodape(t, tomar, 64);
+      rodape(t, comprar, 56);
+      rodape(t, editar, 56);
+      expect(r(t, comprar).top, r(t, tomar).bottom + 12);
+      expect(r(t, editar).top, r(t, comprar).bottom + 12);
+      expect(r(t, editar).bottom, 720 - 16);
+      await fechar(t, db);
+    });
+
+    testWidgets('T17 folha', (t) async {
+      final db = await ir(t, 'T17');
+      final folha = r(t, find.byType(BottomSheet));
+      expect(folha.left, 0);
+      expect(folha.width, 360);
+      expect(
+        t.widget<ModalBarrier>(find.byType(ModalBarrier).last).color,
+        Colors.black.withValues(alpha: 0.32),
+      );
+      final titulo = find.text('Dose extra de Dipirona');
+      expect(estilo(t, titulo).fontSize, 24);
+      final rotuloHora = find
+          .ancestor(of: find.text('Hora'), matching: find.byType(ColoredBox))
+          .first;
+      expect(t.widget<ColoredBox>(rotuloHora).color, const Color(0xFFEAF0EA));
+      expect(r(t, titulo).left, 24);
+      final info = find.text(
+        'Hoje: 1 de 4 · última às 08:10\nPode tomar a partir das 14:10',
+      );
+      expect(info, findsOneWidget);
+      final caixaInfo = r(
+        t,
+        find.ancestor(of: info, matching: find.byType(Container)).first,
+      );
+      expect(caixaInfo.left, 24);
+      expect(caixaInfo.width, 312);
+      expect(caixaInfo.top, r(t, titulo).bottom + 16);
+      final qtd = r(t, find.text('Quantidade'));
+      expect(qtd.top, caixaInfo.bottom + 16);
+      expect(find.text('20'), findsOneWidget);
+      expect(find.text('gotas'), findsOneWidget, reason: 'unidade embaixo');
+      final menos = r(
+        t,
+        find.widgetWithIcon(IconButton, Icons.remove_circle_outline).last,
+      );
+      expect(menos.top, closeTo(qtd.bottom + 8, 0.5));
+      final hora = campo(t, 'Hora', x: 24, largura: 312);
+      expect(hora.top, closeTo(menos.bottom + 16, 0.5));
+      expect(find.text('Agora, 12:05'), findsOneWidget);
+      final motivo = r(t, find.text('Motivo (opcional)'));
+      expect(motivo.top, closeTo(hora.bottom + 16, 0.5));
+      final dor = r(
+        t,
+        find
+            .ancestor(of: find.text('Dor'), matching: find.byType(Material))
+            .first,
+      );
+      expect(dor.top, closeTo(motivo.bottom + 8, 0.5));
+      expect(dor.height, 40);
+      final cancelar = r(t, find.widgetWithText(OutlinedButton, 'Cancelar'));
+      final registrar = r(t, find.widgetWithText(FilledButton, 'Registrar'));
+      expect(cancelar.top, closeTo(dor.bottom + 16, 0.5));
+      expect(cancelar.height, 48);
+      expect(cancelar.left, 24);
+      expect(registrar.right, 336);
+      expect(registrar.left - cancelar.right, 8);
+      expect(cancelar.width, registrar.width);
+      await fechar(t, db);
+    });
+
+    testWidgets('T17c escolher o remédio', (t) async {
+      final db = await ir(t, 'T17c');
+      final titulo = r(t, find.text('Dose extra'));
+      final remedio = campo(t, 'Remédio', x: 24, largura: 312);
+      expect(remedio.top, closeTo(titulo.bottom + 16, 0.5));
+      expect(find.text('Dipirona'), findsWidgets);
+      await fechar(t, db);
+    });
+
+    testWidgets('T17b aviso de intervalo', (t) async {
+      final db = await ir(t, 'T17b');
+      expect(find.text('Ainda não deu 6 horas'), findsOneWidget);
+      expect(
+        find.text('Dose extra de Dipirona'),
+        findsOneWidget,
+        reason: 'folha atrás',
+      );
+      expect(
+        t.widget<ModalBarrier>(find.byType(ModalBarrier).last).color?.a ?? 0,
+        0,
+        reason: 'um véu só',
+      );
+      expect(
+        find.text(
+          'A última dose foi às 08:10. A próxima pode ser às 14:10.\n'
+          'Se precisa agora, fale com seu médico.',
+        ),
+        findsOneWidget,
+      );
+      final fundo = find
+          .descendant(
+            of: find.widgetWithText(FilledButton, 'Registrar').last,
+            matching: find.byType(Material),
+          )
+          .first;
+      expect(t.widget<Material>(fundo).color, _cor.error);
+      await t.tap(find.widgetWithText(FilledButton, 'Registrar').last);
+      await assentar(t);
+      expect(
+        await t.runAsync(() => db.select(db.dosesExtras).get()),
+        hasLength(2),
+        reason: 'avisa, não proíbe',
+      );
+      await fechar(t, db);
+    });
+
+    testWidgets('T1f vazio com uso quando precisa', (t) async {
+      final db = await ir(t, 'T1f');
+      expect(find.text('Nenhuma dose hoje'), findsOneWidget);
+      final botao = r(
+        t,
+        find.widgetWithText(OutlinedButton, 'Tomar dose extra'),
+      );
+      expect(botao.left, 16);
+      expect(botao.width, 328);
+      expect(botao.height, 56);
+      expect(
+        botao.top,
+        r(t, find.text('Cadastre horários na aba Remédios.')).bottom + 12,
+      );
+      await fechar(t, db);
+    });
+
+    testWidgets('T1e Hoje com dose extra', (t) async {
+      final db = await ir(t, 'T1e');
+      final extra = find.ancestor(
+        of: find.text('20 gotas · dor'),
+        matching: find.byType(Card),
+      );
+      await t.ensureVisible(extra);
+      await t.pumpAndSettle();
+      expect(
+        find.descendant(of: extra, matching: find.text('08:10')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: extra, matching: find.text('Extra')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: extra, matching: find.byType(FilledButton)),
+        findsNothing,
+      );
+      expect(
+        r(t, extra).top,
+        r(t, find.text('Agora', skipOffstage: false)).bottom + 8,
+        reason: 'extra primeiro na seção Agora',
+      );
+      final botao = find.widgetWithText(OutlinedButton, 'Tomar dose extra');
+      await t.scrollUntilVisible(
+        botao,
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await t.pumpAndSettle();
+      expect(r(t, botao).height, 56);
+      expect(r(t, botao).width, 328);
       await fechar(t, db);
     });
   });

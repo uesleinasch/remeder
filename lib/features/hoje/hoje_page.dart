@@ -6,12 +6,14 @@ import '../../core/banco.dart';
 import '../../core/banco_scope.dart';
 import '../../core/doses.dart';
 import '../../core/estoque.dart';
+import '../../core/extras.dart';
 import '../../core/formato.dart';
 import '../../core/tema.dart';
 import '../../core/titulo_tela.dart';
 import '../../core/widgets.dart';
 import '../compras/compra_form_page.dart';
 import '../remedios/remedio_form_page.dart';
+import '../remedios/dose_extra_folha.dart';
 import 'dose_card.dart';
 import 'dose_detalhe_page.dart';
 
@@ -65,61 +67,96 @@ class _HojePageState extends State<HojePage> {
         Expanded(
           child: StreamBuilder<List<DoseDoDia>>(
             stream: banco.watchDosesDoDia(agora),
-            builder: (context, snap) {
-              final lista = snap.data ?? const <DoseDoDia>[];
-              if (snap.hasData && lista.isEmpty) return const _HojeVazio();
-              final itens = <Widget>[];
-              for (final secao in SecaoDose.values) {
-                final doses = lista.where((d) => d.secao(agora) == secao);
-                if (doses.isEmpty) continue;
-                itens.add(SizedBox(height: itens.isEmpty ? 8 : 32));
-                itens.add(
-                  Text(
-                    _rotulos[secao]!,
-                    style: tema.textTheme.titleMedium?.copyWith(
-                      color: tema.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                );
-                for (final d in doses) {
-                  itens.add(SizedBox(height: d == doses.first ? 8 : 24));
-                  itens.add(
-                    DoseCard(
-                      dose: d,
-                      agora: agora,
-                      onAbrir: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => DoseDetalhePage(
-                            horarioId: d.horario.id,
-                            previstaPara: d.previstaPara,
+            builder: (context, snap) =>
+                StreamBuilder<List<(DosesExtra, Remedio)>>(
+                  stream: banco.watchExtrasDoDia(agora),
+                  builder: (context, ex) {
+                    final lista = snap.data ?? const <DoseDoDia>[];
+                    final extras = ex.data ?? const <(DosesExtra, Remedio)>[];
+                    if (snap.hasData && lista.isEmpty && extras.isEmpty) {
+                      return const _HojeVazio();
+                    }
+                    final itens = <Widget>[];
+                    for (final secao in SecaoDose.values) {
+                      final cards = [
+                        if (secao == SecaoDose.agora)
+                          for (final (e, r) in extras)
+                            _CardExtra(extra: e, remedio: r),
+                        for (final d in lista.where(
+                          (d) => d.secao(agora) == secao,
+                        ))
+                          DoseCard(
+                            dose: d,
+                            agora: agora,
+                            onAbrir: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => DoseDetalhePage(
+                                  horarioId: d.horario.id,
+                                  previstaPara: d.previstaPara,
+                                ),
+                              ),
+                            ),
+                          ),
+                      ];
+                      if (cards.isEmpty) continue;
+                      itens.add(SizedBox(height: itens.isEmpty ? 8 : 32));
+                      itens.add(
+                        Text(
+                          _rotulos[secao]!,
+                          style: tema.textTheme.titleMedium?.copyWith(
+                            color: tema.colorScheme.onSurfaceVariant,
                           ),
                         ),
-                      ),
-                    ),
-                  );
-                }
-              }
-              return StreamBuilder<List<(Remedio, Previsao)>>(
-                stream: banco.watchAcabando(),
-                builder: (context, acabando) {
-                  final cards = [
-                    for (final (r, p)
-                        in acabando.data ?? const <(Remedio, Previsao)>[])
-                      _CardRecompra(remedio: r, previsao: p),
-                  ];
-                  // Seção: 8 de margem no topo do corpo, 32 depois de um card (24 + 8).
-                  return ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                    children: [
-                      ...cards.separados(24),
-                      if (cards.isNotEmpty && itens.isNotEmpty)
-                        const SizedBox(height: 24),
-                      ...itens,
-                    ],
-                  );
-                },
-              );
-            },
+                      );
+                      itens.add(const SizedBox(height: 8));
+                      itens.addAll(cards.separados(24));
+                    }
+                    return StreamBuilder<List<(Remedio, Previsao)>>(
+                      stream: banco.watchAcabando(),
+                      builder: (context, acabando) =>
+                          StreamBuilder<List<Remedio>>(
+                            stream: (banco.select(
+                              banco.remedios,
+                            )..where((r) => r.seNecessario)).watch(),
+                            builder: (context, sos) {
+                              final recompra = [
+                                for (final (r, p)
+                                    in acabando.data ??
+                                        const <(Remedio, Previsao)>[])
+                                  _CardRecompra(remedio: r, previsao: p),
+                              ];
+                              final paraExtra = sos.data ?? const <Remedio>[];
+                              // Seção: 8 de margem no topo do corpo, 32 depois de um card (24 + 8).
+                              return ListView(
+                                padding: const EdgeInsets.fromLTRB(
+                                  16,
+                                  8,
+                                  16,
+                                  8,
+                                ),
+                                children: [
+                                  ...recompra.separados(24),
+                                  if (recompra.isNotEmpty && itens.isNotEmpty)
+                                    const SizedBox(height: 24),
+                                  ...itens,
+                                  if (paraExtra.isNotEmpty) ...[
+                                    const SizedBox(height: 24),
+                                    OutlinedButton.icon(
+                                      icon: const Icon(
+                                        Icons.add_circle_outline,
+                                      ),
+                                      label: const Text('Tomar dose extra'),
+                                      onPressed: () =>
+                                          abrirDoseExtra(context, paraExtra),
+                                    ),
+                                  ],
+                                ],
+                              );
+                            },
+                          ),
+                    );
+                  },
+                ),
           ),
         ),
       ],
@@ -138,10 +175,21 @@ class _HojeVazio extends StatelessWidget {
       builder: (context, snap) {
         if (!snap.hasData) return const SizedBox.shrink();
         if (snap.data!.isNotEmpty) {
-          return const EstadoVazio(
+          final paraExtra = snap.data!.where((r) => r.seNecessario).toList();
+          return EstadoVazio(
             icone: Icons.event_available_outlined,
             frase: 'Nenhuma dose hoje',
             detalhe: 'Cadastre horários na aba Remédios.',
+            contorno: paraExtra.isEmpty
+                ? null
+                : SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      icon: const Icon(Icons.add_circle_outline),
+                      label: const Text('Tomar dose extra'),
+                      onPressed: () => abrirDoseExtra(context, paraExtra),
+                    ),
+                  ),
           );
         }
         return EstadoVazio(
@@ -193,6 +241,56 @@ class _CardRecompra extends StatelessWidget {
                 ),
               ),
               child: const Text('Comprar'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CardExtra extends StatelessWidget {
+  const _CardExtra({required this.extra, required this.remedio});
+  final DosesExtra extra;
+  final Remedio remedio;
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 16,
+          children: [
+            LinhaAdaptavel(
+              inicio: const FotoRemedio(),
+              meio: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(remedio.nome, style: tema.textTheme.titleMedium),
+                  Text(
+                    [
+                      quantidadeTexto(extra.quantidade, remedio.tipoRemedio),
+                      if (extra.motivo case final m?) m.toLowerCase(),
+                    ].join(' · '),
+                    style: tema.textTheme.bodyMedium?.copyWith(
+                      color: tema.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+              fim: Text(
+                horaDe(extra.tomadaEm),
+                style: tema.textTheme.titleMedium,
+              ),
+            ),
+            Selo(
+              icone: Icons.add_circle_outline,
+              texto: 'Extra',
+              fundo: tema.colorScheme.primaryContainer,
+              frente: tema.colorScheme.onSurface,
             ),
           ],
         ),

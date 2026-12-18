@@ -78,10 +78,12 @@ class Previsao {
   const Previsao({
     required this.estoque,
     required this.consumoPorDia,
+    this.horariosPorDia = 0,
     this.ultimaCompra,
   });
   final double estoque;
   final double consumoPorDia;
+  final double horariosPorDia;
   final Compra? ultimaCompra;
 
   int? get diasRestantes => consumoPorDia > 0 && estoque > 0
@@ -120,6 +122,7 @@ extension PrevisaoQueries on Banco {
       estoque: estoque,
       consumoPorDia:
           horariosPorDia + extras.fold(0.0, (s, e) => s + e.quantidade) / 30,
+      horariosPorDia: horariosPorDia,
       ultimaCompra: ultima,
     );
   }

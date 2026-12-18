@@ -224,7 +224,7 @@ class _HorariosPageState extends State<HorariosPage> {
               runSpacing: 4,
               children: [
                 for (final q in _tipo.dosesRapidas(podePartir: _podePartir))
-                  _ChipDia(
+                  ChipEscolha(
                     texto: doseTexto(q, _tipo),
                     marcado: i.unidades == q,
                     onSelected: (_) => setState(() => i.unidades = q),
@@ -239,7 +239,7 @@ class _HorariosPageState extends State<HorariosPage> {
               runSpacing: 4,
               children: [
                 for (var d = 0; d < 7; d++)
-                  _ChipDia(
+                  ChipEscolha(
                     texto: diasCurtos[d],
                     marcado: i.mascara & (1 << d) != 0,
                     onSelected: (v) => setState(
@@ -260,68 +260,6 @@ class _HorariosPageState extends State<HorariosPage> {
               ),
             ],
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ChipDia extends StatelessWidget {
-  const _ChipDia({
-    required this.texto,
-    required this.marcado,
-    required this.onSelected,
-  });
-  final String texto;
-  final bool marcado;
-  final ValueChanged<bool> onSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = Theme.of(context).colorScheme;
-    final forma = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(8),
-      side: BorderSide(
-        color: marcado ? c.primaryContainer : c.outline,
-        width: 2,
-      ),
-    );
-    return Semantics(
-      button: true,
-      selected: marcado,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: () => onSelected(!marcado),
-        child: SizedBox(
-          height: 48,
-          child: Center(
-            widthFactor: 1,
-            child: Material(
-              color: marcado ? c.primaryContainer : Colors.transparent,
-              shape: forma,
-              child: InkWell(
-                customBorder: forma,
-                onTap: () => onSelected(!marcado),
-                child: Container(
-                  height: 40,
-                  constraints: const BoxConstraints(minWidth: 48),
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                  child: Center(
-                    widthFactor: 1,
-                    child: Text(
-                      texto,
-                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        fontWeight: marcado ? FontWeight.w700 : FontWeight.w500,
-                        color: marcado
-                            ? c.onPrimaryContainer
-                            : c.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
         ),
       ),
     );
