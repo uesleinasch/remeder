@@ -26,6 +26,12 @@ void main() {
       '30 comprimidos revestidos',
     );
     expect(quantidadeTexto(2, 'injeção'), '2 injeções');
+    expect(
+      quantidadeTexto(2, 'Comprimido de liberação prolongada'),
+      '2 comprimidos de liberação prolongada',
+    );
+    expect(quantidadeTexto(2, 'Solução oral'), '2 soluções orais');
+    expect(quantidadeTexto(1, 'Gotas orais'), '1 gota oral');
     expect(quantidadeTexto(1, 'gotas'), '1 gota');
     expect(quantidadeTexto(5, 'ml'), '5 ml');
   });
