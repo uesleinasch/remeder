@@ -99,6 +99,13 @@ void main() {
       expect(p.estoque, 8);
       expect(p.diasRestantes, 6);
       expect(p.acabando, isTrue, reason: '7 dias ou menos');
+      expect(await db.watchDiasAviso().first, 7);
+      await db.mudarDiasAviso(5);
+      p = await db.previsao(r);
+      expect(p.acabando, isFalse, reason: 'aviso com 5 dias');
+      await db.mudarDiasAviso(6);
+      expect(await db.watchDiasAviso().first, 6);
+      expect((await db.previsao(r)).acabando, isTrue, reason: '6 dias');
     },
   );
 }

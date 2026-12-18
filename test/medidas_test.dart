@@ -240,13 +240,9 @@ final Map<String, (_Caminho, bool)> _telas = {
   'T2': ((t) => _ir(t, 'Losartana'), false),
   'T2b': (
     (t) async {
-      final banco = BancoScope.of(t.element(find.byType(Navegacao)));
-      await t.runAsync(() async {
-        final h8 = await (banco.select(
-          banco.horarios,
-        )..where((h) => h.minutoDoDia.equals(8 * 60))).getSingle();
-        await banco.registrarDose(h8.id, DateTime(2026, 12, 17, 8));
-      });
+      await _ir(t, 'Tomei');
+      ScaffoldMessenger.of(t.element(find.byType(Navegacao)))
+          .removeCurrentSnackBar();
       await assentar(t);
       await _ir(t, 'Losartana');
     },
@@ -363,6 +359,14 @@ final Map<String, (_Caminho, bool)> _telas = {
     false,
   ),
   'T8': ((t) => _ir(t, 'Compras'), false),
+  'T10': ((t) => _ir(t, 'Ajustes'), false),
+  'T10b': (
+    (t) async {
+      await _ir(t, 'Ajustes');
+      await _ir(t, 'Aviso de recompra');
+    },
+    false,
+  ),
   'T8b': ((t) => _ir(t, 'Compras'), true),
 };
 
@@ -1182,6 +1186,99 @@ void main() {
       expect(add.left, 16);
       expect(add.width, 328);
       expect(add.height, 56);
+      await fechar(t, db);
+    });
+  });
+
+  group('T10 Ajustes e T10b aviso de recompra', () {
+    testWidgets('T10 medidas', (t) async {
+      final db = await ir(t, 'T10');
+      final titulo = r(t, find.text('Ajustes').first);
+      expect(titulo.topLeft, const Offset(16, 80));
+      final card = r(t, find.byType(Card));
+      expect(card.top, titulo.bottom + 4 + 8);
+      expect(card.left, 16);
+      expect(card.width, 328);
+      final icone = r(
+        t,
+        find.descendant(
+          of: find.byType(Card),
+          matching: find.byIcon(Icons.shopping_cart_outlined),
+        ),
+      );
+      expect(icone.size, const Size(28, 28));
+      expect(icone.left, 32);
+      final nome = find.text('Aviso de recompra');
+      expect(r(t, nome).left, icone.right + 12);
+      expect(r(t, nome).top, card.top + 16);
+      expect(estilo(t, nome).fontSize, 19);
+      expect(estilo(t, nome).fontWeight, FontWeight.w500);
+      final sub = find.text('Quando faltar 7 dias');
+      expect(r(t, sub).left, icone.right + 12);
+      expect(r(t, sub).top, r(t, nome).bottom);
+      expect(estilo(t, sub).fontSize, 16);
+      expect(estilo(t, sub).color, _cor.onSurfaceVariant);
+      expect(card.bottom, r(t, sub).bottom + 16);
+      final seta = r(t, find.byIcon(Icons.chevron_right));
+      expect(seta.size, const Size(28, 28));
+      expect(seta.right, 344 - 16);
+      expect(icone.center.dy, closeTo(card.center.dy, 0.5));
+      await fechar(t, db);
+    });
+
+    testWidgets('T10b diálogo', (t) async {
+      final db = await ir(t, 'T10b');
+      final titulo = find.text('Avisar com quantos dias?');
+      expect(estilo(t, titulo).fontSize, 24);
+      final dlg = r(
+        t,
+        find
+            .descendant(
+              of: find.byType(Dialog),
+              matching: find.byType(Material),
+            )
+            .first,
+      );
+      expect(dlg.left, 24);
+      expect(dlg.width, 312);
+      expect(r(t, titulo).topLeft, Offset(48, dlg.top + 24));
+      final texto = find.text(
+        'O aviso de recompra aparece quando o remédio durar isso ou menos.',
+      );
+      expect(estilo(t, texto).fontSize, 17);
+      expect(r(t, texto).top, r(t, titulo).bottom + 16);
+      final valor = find.descendant(
+        of: find.byType(Dialog),
+        matching: find.text('7'),
+      );
+      expect(estilo(t, valor).fontSize, 26);
+      final caixa = r(
+        t,
+        find.ancestor(of: valor, matching: find.byType(ConstrainedBox)).first,
+      );
+      expect(caixa.width, 72);
+      expect(caixa.center.dx, 180, reason: 'contador centralizado');
+      expect(
+        find.descendant(of: find.byType(Dialog), matching: find.text('dias')),
+        findsNothing,
+        reason: 'título já diz a unidade',
+      );
+      final menos = r(
+        t,
+        find.widgetWithIcon(IconButton, Icons.remove_circle_outline).last,
+      );
+      expect(caixa.left - menos.right, 16);
+      expect(menos.top, closeTo(r(t, texto).bottom + 16, 0.5));
+      final cancelar = r(t, find.widgetWithText(OutlinedButton, 'Cancelar'));
+      final salvar = r(t, find.widgetWithText(FilledButton, 'Salvar').last);
+      expect(cancelar, Rect.fromLTWH(48, menos.bottom + 16, 128, 48));
+      expect(salvar, Rect.fromLTWH(184, cancelar.top, 128, 48));
+      expect(dlg.bottom, cancelar.bottom + 24);
+      await t.tap(find.byTooltip('Menos').last);
+      await t.pump();
+      await t.tap(find.widgetWithText(FilledButton, 'Salvar').last);
+      await assentar(t);
+      expect(find.text('Quando faltar 6 dias'), findsOneWidget);
       await fechar(t, db);
     });
   });
