@@ -22,7 +22,7 @@ Fonte da verdade da UI. Tela fora desta lista não se implementa.
 | T14 | Conferência antes de sair | Hoje | 9 | Checklist "Peguei tudo"; lembrete repete até confirmar. |
 | T15 | Permissões | Ajustes | 5 | Notificações, alarme no horário exato, sem limite de bateria, mostrar sobre outros apps: status (ícone + texto) e "Ativar". Também no primeiro uso. |
 | T16 | Backup | Ajustes | 8 | Data do último backup, "Fazer backup agora", "Restaurar backup" com confirmação. |
-| T17 | Dose extra (folha) | Remédios / Hoje | 3 | Quantidade no passo do tipo, hora (agora, editável), motivo opcional; mostra "Hoje: X de N · última às hh:mm". Fora do intervalo ou acima do máximo: aviso T17b com "Registrar mesmo assim". |
+| T17 | Dose extra (folha) | Remédios / Hoje | 3 | Quantidade no passo do tipo, hora (agora, editável), motivo opcional; mostra "Hoje: X de N · última às hh:mm". Fora do intervalo ou acima do máximo: aviso T17b com "Cancelar" e "Registrar". |
 | T18 | Ajustar estoque (diálogo) | Remédios | 4 | "Quantos … você tem?" com contador; mostra quanto o app calculava; grava a diferença. |
 | N1 | Notificação da dose | fora do app | 5 | Notificação do Android: remédio, dose, horário; ações "Tomei" e "Adiar 15 min"; toque abre T2. |
 
