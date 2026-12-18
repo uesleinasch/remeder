@@ -24,7 +24,7 @@ primary 0B6E4F, onPrimary FFFFFF, primaryContainer B2F0CF, onPrimaryContainer 00
 ## Layout (dp)
 - AppBar: 64, padding 0 4, botão de voltar 48x48. Nas abas, só o título "Remeder" (sem menu). Barra de navegação: 80, pílula 64x32 raio 16, item com 4 entre ícone e rótulo; aba ativa com pílula `primaryContainer`, ícone preenchido (Material Symbols `FILL` 1) e rótulo 700; inativas com ícone vazado e rótulo 500.
 - Margem lateral das telas: 16. Topo da lista, abaixo do título: 8. Espaço entre cards: 12.
-- Título da aba: padding 16 16 4, alinhado à esquerda (com ou sem subtítulo); subtítulo com padding 0 16 8.
+- Título da aba: padding 16 16 4, alinhado à esquerda (com ou sem subtítulo); subtítulo com padding 0 16 8. Subtítulo logo abaixo da AppBar de tela interna (T6, T13, T15): padding 16 16 8, para não colar na barra.
 - Card: raio 16, padding 16, espaço interno 12, sem sombra, sem margem própria, cor `surfaceContainer`. Linha dentro do card: ícone/foto + texto com espaço 12, centro vertical.
 - Ícone: 28 em toda a UI (inclusive dentro de botões e FAB); 18 nos selos.
 - Miniatura do remédio: 64x64, raio 12, cor `secondaryContainer`, ícone 28. Foto em T2: 96x96, ícone 48.
