@@ -64,12 +64,14 @@ class EstadoVazio extends StatelessWidget {
     this.detalhe,
     this.botao,
     this.onPressed,
+    this.contorno,
   });
   final IconData icone;
   final String frase;
   final String? detalhe;
   final String? botao;
   final VoidCallback? onPressed;
+  final Widget? contorno;
 
   @override
   Widget build(BuildContext context) {
@@ -97,6 +99,7 @@ class EstadoVazio extends StatelessWidget {
                     color: tema.colorScheme.onSurfaceVariant,
                   ),
                 ),
+              ?contorno,
               if (botao != null)
                 SizedBox(
                   width: double.infinity,
@@ -155,9 +158,15 @@ class LinhaAdaptavel extends StatelessWidget {
 }
 
 class CampoRotulado extends StatelessWidget {
-  const CampoRotulado({super.key, required this.rotulo, required this.child});
+  const CampoRotulado({
+    super.key,
+    required this.rotulo,
+    required this.child,
+    this.fundo,
+  });
   final String rotulo;
   final Widget child;
+  final Color? fundo;
 
   @override
   Widget build(BuildContext context) {
@@ -178,7 +187,7 @@ class CampoRotulado extends StatelessWidget {
               alignment: Alignment.topLeft,
               child: ExcludeSemantics(
                 child: ColoredBox(
-                  color: tema.colorScheme.surface,
+                  color: fundo ?? tema.colorScheme.surface,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 4),
                     child: Text(
@@ -207,7 +216,9 @@ class ListaSuspensa<T> extends StatelessWidget {
     required this.itens,
     this.onChanged,
     this.validator,
+    this.fundo,
   });
+  final Color? fundo;
   final String rotulo;
   final T? valor;
   final Map<T, String> itens;
@@ -219,6 +230,7 @@ class ListaSuspensa<T> extends StatelessWidget {
     final tema = Theme.of(context);
     return CampoRotulado(
       rotulo: rotulo,
+      fundo: fundo,
       child: DropdownButtonFormField<T>(
         key: ValueKey(valor),
         initialValue: valor,
@@ -330,12 +342,14 @@ class Contador extends StatelessWidget {
     required this.onMais,
     this.espaco = 12,
     this.larguraValor = 56,
+    this.unidade,
   });
   final String valor;
   final VoidCallback? onMenos;
   final VoidCallback? onMais;
   final double espaco;
   final double larguraValor;
+  final String? unidade;
 
   @override
   Widget build(BuildContext context) => Row(
@@ -349,10 +363,22 @@ class Contador extends StatelessWidget {
       ),
       ConstrainedBox(
         constraints: BoxConstraints(minWidth: larguraValor),
-        child: Text(
-          valor,
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.headlineSmall,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              valor,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.headlineSmall,
+            ),
+            if (unidade != null)
+              Text(
+                unidade!,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+          ],
         ),
       ),
       IconButton(
@@ -393,6 +419,28 @@ class LinhaContador extends StatelessWidget {
   }
 }
 
+class LinhaDeAcoes extends StatelessWidget {
+  const LinhaDeAcoes(this.botoes, {super.key});
+  final List<Widget> botoes;
+
+  @override
+  Widget build(BuildContext context) => textoGrande(context)
+      ? Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 8,
+          children: botoes,
+        )
+      : Row(spacing: 8, children: [for (final b in botoes) Expanded(child: b)]);
+}
+
+ButtonStyle botaoDeAcao(ThemeData tema) => ButtonStyle(
+  minimumSize: const WidgetStatePropertyAll(Size(0, 48)),
+  padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 12)),
+  textStyle: WidgetStatePropertyAll(
+    tema.textTheme.labelLarge?.copyWith(fontSize: 19),
+  ),
+);
+
 Future<bool> dialogoPadrao(
   BuildContext context, {
   required String titulo,
@@ -400,18 +448,14 @@ Future<bool> dialogoPadrao(
   Widget? conteudo,
   required String acao,
   bool perigo = false,
+  bool veu = true,
 }) async {
   final tema = Theme.of(context);
   final c = tema.colorScheme;
-  final acaoStyle = ButtonStyle(
-    minimumSize: const WidgetStatePropertyAll(Size(0, 48)),
-    padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 12)),
-    textStyle: WidgetStatePropertyAll(
-      tema.textTheme.labelLarge?.copyWith(fontSize: 19),
-    ),
-  );
+  final acaoStyle = botaoDeAcao(tema);
   final ok = await showDialog<bool>(
     context: context,
+    barrierColor: veu ? null : Colors.transparent,
     builder: (ctx) {
       final botoes = [
         OutlinedButton(
@@ -452,17 +496,7 @@ Future<bool> dialogoPadrao(
                   ),
                 ),
               if (conteudo != null) Center(child: conteudo),
-              if (grande)
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 8,
-                  children: botoes,
-                )
-              else
-                Row(
-                  spacing: 8,
-                  children: [for (final b in botoes) Expanded(child: b)],
-                ),
+              LinhaDeAcoes(botoes),
             ],
           ),
         ),
@@ -546,4 +580,67 @@ class BotaoCriar extends StatelessWidget {
     ),
     onPressed: onPressed,
   );
+}
+
+class ChipEscolha extends StatelessWidget {
+  const ChipEscolha({
+    super.key,
+    required this.texto,
+    required this.marcado,
+    required this.onSelected,
+  });
+  final String texto;
+  final bool marcado;
+  final ValueChanged<bool> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    final forma = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(8),
+      side: BorderSide(
+        color: marcado ? c.primaryContainer : c.outline,
+        width: 2,
+      ),
+    );
+    return Semantics(
+      button: true,
+      selected: marcado,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => onSelected(!marcado),
+        child: SizedBox(
+          height: 48,
+          child: Center(
+            widthFactor: 1,
+            child: Material(
+              color: marcado ? c.primaryContainer : Colors.transparent,
+              shape: forma,
+              child: InkWell(
+                customBorder: forma,
+                onTap: () => onSelected(!marcado),
+                child: Container(
+                  height: 40,
+                  constraints: const BoxConstraints(minWidth: 48),
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  child: Center(
+                    widthFactor: 1,
+                    child: Text(
+                      texto,
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        fontWeight: marcado ? FontWeight.w700 : FontWeight.w500,
+                        color: marcado
+                            ? c.onPrimaryContainer
+                            : c.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
