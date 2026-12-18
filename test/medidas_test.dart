@@ -992,6 +992,7 @@ void main() {
       final db = await ir(t, 'T5b');
       expect(find.text('Editar remédio'), findsOneWidget);
       expect(find.text('Ler código da caixa'), findsNothing);
+      expect(find.text('Tenho agora'), findsNothing, reason: 'só no cadastro');
       final nome = campo(t, 'Nome');
       expect(nome.top, 80);
       final tipo = campo(t, 'Tipo');
