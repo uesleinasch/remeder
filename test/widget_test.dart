@@ -365,4 +365,57 @@ void doseTests() {
     expect(find.text('Tomei'), findsNothing);
     await fechar(t, db);
   });
+
+  testWidgets('T7b: editar e apagar compra mudam o estoque', (t) async {
+    final db = await abrir(
+      t,
+      semear: (db) async {
+        final r = await db
+            .into(db.remedios)
+            .insert(RemediosCompanion.insert(nome: 'Losartana'));
+        await db
+            .into(db.compras)
+            .insert(
+              ComprasCompanion.insert(
+                remedioId: r,
+                quantidade: 30,
+                valorCentavos: const Value(2490),
+                data: DateTime(2026, 12, 2),
+              ),
+            );
+      },
+    );
+    Future<int> estoque() => t
+        .runAsync(
+          () async => (await db.watchRemediosComEstoque().first).single.estoque,
+        )
+        .then((v) => v!);
+    await t.tap(find.text('Compras'));
+    await assentar(t);
+    await t.tap(find.text('30 unidades'));
+    await assentar(t);
+    expect(find.text('Editar compra'), findsOneWidget);
+    expect(find.text('24,90'), findsOneWidget);
+    await t.enterText(find.byType(TextFormField).at(0), '20');
+    await t.tap(find.text('Salvar compra'));
+    await assentar(t);
+    expect(await estoque(), 20);
+    expect(
+      (await t.runAsync(() => db.select(db.compras).get()))!
+          .single
+          .valorCentavos,
+      2490,
+    );
+
+    await t.tap(find.text('20 unidades'));
+    await assentar(t);
+    await t.tap(find.text('Apagar compra'));
+    await assentar(t);
+    expect(find.text('Apagar a compra de 02/12?'), findsOneWidget);
+    await t.tap(find.text('Apagar'));
+    await assentar(t);
+    expect(await t.runAsync(() => db.select(db.compras).get()), isEmpty);
+    expect(find.text('Nenhuma compra registrada'), findsOneWidget);
+    await fechar(t, db);
+  });
 }

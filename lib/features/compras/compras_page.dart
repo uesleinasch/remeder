@@ -100,21 +100,29 @@ class _Lista extends StatelessWidget {
         ),
         for (final (c, r) in lista)
           Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: LinhaAdaptavel(
-                inicio: const FotoRemedio(),
-                meio: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(r.nome, style: tema.textTheme.titleMedium),
-                    Text(quantidadeTexto(c.quantidade, r.forma), style: sm),
-                    Text(dataBr(c.data), style: sm),
-                  ],
+            child: InkWell(
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => CompraFormPage(compra: c),
                 ),
-                fim: Text(
-                  c.valorCentavos == null ? '—' : moeda(c.valorCentavos!),
-                  style: tema.textTheme.titleMedium,
+              ),
+              customBorder: tema.cardTheme.shape,
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: LinhaAdaptavel(
+                  inicio: const FotoRemedio(),
+                  meio: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(r.nome, style: tema.textTheme.titleMedium),
+                      Text(quantidadeTexto(c.quantidade, r.forma), style: sm),
+                      Text(dataBr(c.data), style: sm),
+                    ],
+                  ),
+                  fim: Text(
+                    c.valorCentavos == null ? '—' : moeda(c.valorCentavos!),
+                    style: tema.textTheme.titleMedium,
+                  ),
                 ),
               ),
             ),

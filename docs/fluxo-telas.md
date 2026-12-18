@@ -11,9 +11,9 @@ Fonte da verdade da UI. Tela fora desta lista não se implementa.
 | T3 | Lista de remédios | Remédios | 2 | Card por remédio com estoque e dias restantes. FAB "Adicionar remédio". |
 | T4 | Detalhe do remédio | Remédios | 2,4 | Foto, estoque, previsão de fim, horários ("Mudar horários" → T6), histórico (Tomada / Pulada / Esquecida); Editar, Comprar. |
 | T5 | Novo/editar remédio | Remédios | 2,7 | Nome, dosagem, forma, foto; botão "Ler código da caixa". Na edição: "Apagar remédio" com confirmação pelo nome. |
-| T6 | Horários da dose | Remédios | 3,4 | Horários, unidades por dose, dias; recalcula previsão ao salvar. |
-| T7 | Registrar compra | Compras | 2 | Remédio, quantidade, valor, data. |
-| T8 | Compras | Compras | 2 | Histórico e gasto total. |
+| T6 | Horários da dose | Remédios | 3,4 | Um card por horário: hora (toque muda), lixeira (confirma), unidades por dose com contador, dias da semana em chips; recalcula previsão ao salvar. |
+| T7 | Registrar compra | Compras | 2 | Remédio, quantidade, valor, data. Aberta de uma compra do T8, vira "Editar compra" (T7b) com "Apagar compra" (confirma: "Apagar a compra de dd/mm?", "O estoque e o gasto do mês diminuem."). |
+| T8 | Compras | Compras | 2 | Histórico e gasto do mês; toque numa compra abre T7b. |
 | T9 | Ler código da caixa | Remédios | 7 | Câmera, leitura de código de barras, preenche o cadastro. |
 | T10 | Ajustes | Ajustes | 5,6,8 | Notificações, alerta sobre outros apps, permissões (→ T15), modo viagem, backup (→ T16). |
 | T11 | Dose atrasada (overlay) | fora do app | 6 | Semáforo flutuante; toque abre T2 da dose atrasada. |
@@ -28,7 +28,7 @@ Fonte da verdade da UI. Tela fora desta lista não se implementa.
 
 1. **Tomar dose:** notificação (N1) ou T1 → Tomei → snackbar com Desfazer. Toque na notificação abre T2.
 2. **Cadastrar remédio:** T3 → FAB → T5 (manual ou T9) → T6 → T3.
-3. **Comprar:** T4 ou aba Compras → T7 → estoque e previsão atualizam.
+3. **Comprar:** T4 ou aba Compras → T7 → estoque e previsão atualizam. Compra errada: T8 → toque na compra → T7b → Salvar ou Apagar.
 4. **Mudar dosagem:** T4 (card Horários, "Mudar horários") → T6 → salvar → previsão de recompra recalculada.
 5. **Viagem:** card "Viajando?" em T1 (ou Ajustes, T10) → T12 → T13 → T14; item sem estoque → T7.
 6. **Dose atrasada:** overlay T11 → T2.
@@ -54,6 +54,6 @@ flowchart LR
 
 ## Mockup
 
-Artefato Claude "Remeder — Mockup": https://claude.ai/artifact/JXz5xka8ejKDdWjuw9YwVv, com cópia local em `docs/mockup/` (um quadro por tela, mais quadros de estado com sufixo de letra: `T1b` snackbar Desfazer, `T1c` vazio, `T1d` aviso de permissão, `T3b` estoque zerado, `T5b` editar, `T5c` confirmação de apagar, `T8b` vazio, `T9b` código não encontrado, `T9c` câmera negada, `T16b` confirmação de restaurar). Conferência por tela: skill `.claude/skills/conferir-mockup`.
+Artefato Claude "Remeder — Mockup": https://claude.ai/artifact/JXz5xka8ejKDdWjuw9YwVv, com cópia local em `docs/mockup/` (um quadro por tela, mais quadros de estado com sufixo de letra: `T1b` snackbar Desfazer, `T1c` vazio, `T1d` aviso de permissão, `T3b` estoque zerado, `T5b` editar, `T5c` confirmação de apagar, `T7b` editar compra, `T8b` vazio, `T9b` código não encontrado, `T9c` câmera negada, `T16b` confirmação de restaurar). Conferência por tela: skill `.claude/skills/conferir-mockup`.
 
 Não se implementa nem se altera tela sem quadro.

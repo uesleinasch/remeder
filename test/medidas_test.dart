@@ -157,6 +157,13 @@ final Map<String, (_Caminho, bool)> _telas = {
     },
     false,
   ),
+  'T7b': (
+    (t) async {
+      await _ir(t, 'Compras');
+      await _ir(t, '42 comprimidos');
+    },
+    false,
+  ),
   'T8': ((t) => _ir(t, 'Compras'), false),
   'T8b': ((t) => _ir(t, 'Compras'), true),
 };
@@ -385,7 +392,10 @@ void main() {
       expect(c2.top, c1.bottom + 12);
       expect(estilo(t, find.text('Horários')).fontSize, 19);
       expect(find.text('08:00 · todos os dias'), findsOneWidget);
-      expect(t.getSize(find.byIcon(Icons.schedule_outlined).first), const Size(28, 28));
+      expect(
+        t.getSize(find.byIcon(Icons.schedule_outlined).first),
+        const Size(28, 28),
+      );
       expect(r(t, find.text('1 un.').first).right, c2.right - 16);
       final mudar = r(t, find.widgetWithText(OutlinedButton, 'Mudar horários'));
       expect(mudar, Rect.fromLTWH(32, mudar.top, 296, 48));
@@ -498,7 +508,29 @@ void main() {
       final hora = find.text('08:00');
       expect(r(t, hora).left, 32);
       expect(estilo(t, hora).fontSize, 30);
-      expect(find.text('todos os dias'), findsNWidgets(2));
+      expect(find.text('todos os dias'), findsNothing);
+      final lixeira = find
+          .widgetWithIcon(IconButton, Icons.delete_outline)
+          .first;
+      expect(t.getSize(lixeira), const Size(48, 48));
+      expect(r(t, lixeira).right, c1.right - 16);
+      final seg = find.ancestor(
+        of: find.text('seg').first,
+        matching: find.byType(FilterChip),
+      );
+      final chip = find.descendant(of: seg, matching: find.byType(Material));
+      expect(r(t, chip.first).height, 40);
+      expect(r(t, chip.first).left, c1.left + 16);
+      expect(estilo(t, find.text('seg').first).fontSize, 17);
+      expect(estilo(t, find.text('seg').first).fontWeight, FontWeight.w700);
+      final ter = find.descendant(
+        of: find.ancestor(
+          of: find.text('ter').first,
+          matching: find.byType(FilterChip),
+        ),
+        matching: find.byType(Material),
+      );
+      expect(r(t, ter.first).left - r(t, chip.first).right, 8);
       final menos = find
           .widgetWithIcon(IconButton, Icons.remove_circle_outline)
           .first;
@@ -518,6 +550,7 @@ void main() {
         200,
         scrollable: find.byType(Scrollable).first,
       );
+      await t.pump(const Duration(seconds: 1));
       final add = r(
         t,
         find.widgetWithText(OutlinedButton, 'Adicionar horário'),
@@ -558,6 +591,32 @@ void main() {
       expect(r(t, campos.at(0)).top, r(t, remedio).bottom + 20);
       expect(r(t, campos.at(1)).top, r(t, campos.at(0)).bottom + 20);
       expect(r(t, campos.at(2)).top, r(t, campos.at(1)).bottom + 20);
+      rodape(t, find.widgetWithText(FilledButton, 'Salvar compra'), 64);
+      await fechar(t, db);
+    });
+  });
+
+  group('T7b Editar compra', () {
+    testWidgets('medidas', (t) async {
+      final db = await ir(t, 'T7b');
+      expect(find.text('Editar compra'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(DropdownButtonFormField<int>),
+          matching: find.text('Metformina'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('42'), findsOneWidget);
+      expect(find.text('18,50'), findsOneWidget);
+      expect(find.text('02/12/2026'), findsOneWidget);
+      final campos = find.byType(TextFormField);
+      final apagar = find.widgetWithText(TextButton, 'Apagar compra');
+      expect(r(t, apagar).top, r(t, campos.last).bottom + 12);
+      expect(r(t, apagar).left, 16);
+      expect(r(t, apagar).width, 328);
+      expect(r(t, apagar).height, 56);
+      expect(estilo(t, find.text('Apagar compra')).color, _cor.error);
       rodape(t, find.widgetWithText(FilledButton, 'Salvar compra'), 64);
       await fechar(t, db);
     });

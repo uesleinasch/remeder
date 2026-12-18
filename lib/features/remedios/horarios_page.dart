@@ -159,7 +159,6 @@ class _HorariosPageState extends State<HorariosPage> {
 
   Widget _card(_Item i, ThemeData tema, TextStyle? sm) {
     final grande = textoGrande(context);
-    final dias = Text(diasTexto(i.mascara), style: sm);
     final unidades = Text('Unidades por dose', style: tema.textTheme.bodyLarge);
     final contador = [
       IconButton(
@@ -204,7 +203,6 @@ class _HorariosPageState extends State<HorariosPage> {
                     ),
                   ),
                 ),
-                if (!grande) Flexible(child: dias),
                 IconButton(
                   tooltip: 'Apagar horário',
                   icon: const Icon(Icons.delete_outline),
@@ -212,7 +210,6 @@ class _HorariosPageState extends State<HorariosPage> {
                 ),
               ],
             ),
-            if (grande) dias,
             if (grande) ...[
               unidades,
               Row(spacing: 12, children: contador),
@@ -226,12 +223,11 @@ class _HorariosPageState extends State<HorariosPage> {
               ),
             Wrap(
               spacing: 8,
-              runSpacing: 8,
               children: [
                 for (var d = 0; d < 7; d++)
-                  FilterChip(
-                    label: Text(diasCurtos[d]),
-                    selected: i.mascara & (1 << d) != 0,
+                  _ChipDia(
+                    texto: diasCurtos[d],
+                    marcado: i.mascara & (1 << d) != 0,
                     onSelected: (v) => setState(
                       () => i.mascara = v
                           ? i.mascara | (1 << d)
@@ -250,6 +246,41 @@ class _HorariosPageState extends State<HorariosPage> {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _ChipDia extends StatelessWidget {
+  const _ChipDia({
+    required this.texto,
+    required this.marcado,
+    required this.onSelected,
+  });
+  final String texto;
+  final bool marcado;
+  final ValueChanged<bool> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    return FilterChip(
+      label: ConstrainedBox(
+        constraints: const BoxConstraints(minWidth: 24),
+        child: Text(texto, textAlign: TextAlign.center),
+      ),
+      labelStyle: Theme.of(context).textTheme.titleSmall?.copyWith(
+        fontWeight: marcado ? FontWeight.w700 : FontWeight.w500,
+        color: marcado ? c.onPrimaryContainer : c.onSurfaceVariant,
+      ),
+      selected: marcado,
+      onSelected: onSelected,
+      showCheckmark: false,
+      selectedColor: c.primaryContainer,
+      backgroundColor: Colors.transparent,
+      side: marcado ? BorderSide.none : BorderSide(color: c.outline, width: 2),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      padding: EdgeInsets.zero,
+      labelPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
     );
   }
 }
