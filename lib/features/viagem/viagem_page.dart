@@ -169,6 +169,7 @@ class CardViajando extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: LinhaAdaptavel(
+            espaco: 16,
             inicio: const Icon(Icons.luggage_outlined),
             meio: Text('Viajando?', style: tema.textTheme.titleMedium),
             fim: Text(

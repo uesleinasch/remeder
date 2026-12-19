@@ -606,7 +606,7 @@ void main() {
       expect(t.widget<Card>(viajando).color, const Color(0xFFD0E8D8));
       final mala = r(t, find.byIcon(Icons.luggage_outlined));
       expect(mala, Rect.fromLTWH(32, vc.top + 16, 28, 28));
-      expect(r(t, find.text('Viajando?')).left, mala.right + 12);
+      expect(r(t, find.text('Viajando?')).left, mala.right + 16);
       expect(estilo(t, find.text('Viajando?')).fontSize, 19);
       expect(estilo(t, find.text('Viajando?')).fontWeight, FontWeight.w500);
       expect(
@@ -1565,8 +1565,19 @@ void main() {
       expect(botao.width, 296);
       expect(botao.height, 48);
       expect(card.bottom, botao.bottom + 16);
-      final recompra = r(t, find.byType(Card).at(1));
-      expect(recompra.top, card.bottom + 24, reason: 'aviso antes da recompra');
+      final viajando = r(
+        t,
+        find.ancestor(of: find.text('Viajando?'), matching: find.byType(Card)),
+      );
+      expect(viajando.top, card.bottom + 24, reason: 'aviso antes da viagem');
+      final recompra = r(
+        t,
+        find.ancestor(
+          of: find.text('Losartana acabou'),
+          matching: find.byType(Card),
+        ),
+      );
+      expect(recompra.top, viajando.bottom + 24, reason: 'e depois a recompra');
       await fechar(t, db);
     });
 
