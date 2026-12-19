@@ -13,19 +13,19 @@ import 'lembretes.dart';
 enum Semaforo {
   emDia(
     'Em dia',
-    Icons.sentiment_satisfied,
+    Icons.sentiment_satisfied_outlined,
     Color(0xFF0B6E4F),
     Color(0xFFFFFFFF),
   ),
   horaDaDose(
     'Hora da dose',
-    Icons.sentiment_neutral,
+    Icons.sentiment_neutral_outlined,
     Color(0xFFFFDDB3),
     Color(0xFF2A1800),
   ),
   atrasada(
     'Dose atrasada',
-    Icons.sentiment_dissatisfied,
+    Icons.sentiment_dissatisfied_outlined,
     Color(0xFFB3261E),
     Color(0xFFFFFFFF),
   );

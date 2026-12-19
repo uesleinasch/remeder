@@ -77,7 +77,7 @@ void main() {
     expect(s.toJson(), {
       'desde': DateTime(2026, 12, 17, 13).millisecondsSinceEpoch,
       'rotulo': 'Dose atrasada',
-      'icone': Icons.sentiment_dissatisfied.codePoint,
+      'icone': Icons.sentiment_dissatisfied_outlined.codePoint,
       'fundo': 0xFFB3261E,
       'frente': 0xFFFFFFFF,
       'payload': '3|2026-12-17T12:00:00.000',

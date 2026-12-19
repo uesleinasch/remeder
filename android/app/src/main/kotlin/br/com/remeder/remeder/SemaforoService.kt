@@ -31,6 +31,7 @@ import android.widget.TextView
 import org.json.JSONArray
 import java.io.File
 import kotlin.math.abs
+import kotlin.math.roundToInt
 
 class SemaforoService : Service() {
     companion object {
@@ -104,7 +105,7 @@ class SemaforoService : Service() {
         super.onDestroy()
     }
 
-    private fun px(dp: Int) = (dp * resources.displayMetrics.density).toInt()
+    private fun px(dp: Int) = (dp * resources.displayMetrics.density).roundToInt()
 
     private fun primeiroPlano() {
         val avisos = getSystemService(NotificationManager::class.java)
@@ -137,12 +138,15 @@ class SemaforoService : Service() {
             // Fonte de ícones que o Flutter já põe no APK; o Dart manda o código do glifo.
             typeface = Typeface.createFromAsset(assets, "flutter_assets/fonts/MaterialIcons-Regular.otf")
             setTextSize(TypedValue.COMPLEX_UNIT_DIP, 52f)
+            includeFontPadding = false
             gravity = Gravity.CENTER
         }
         rotulo = TextView(this).apply {
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
             typeface = Typeface.DEFAULT_BOLD
-            setPadding(px(12), px(6), px(12), px(6))
+            includeFontPadding = false
+            // A borda de 2 é desenhada por dentro: 12/6 do quadro + 2.
+            setPadding(px(14), px(8), px(14), px(8))
         }
         raiz = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
