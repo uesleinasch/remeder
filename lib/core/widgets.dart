@@ -667,3 +667,50 @@ class ChipEscolha extends StatelessWidget {
     );
   }
 }
+
+class CardDeLinha extends StatelessWidget {
+  const CardDeLinha({
+    super.key,
+    required this.icone,
+    required this.titulo,
+    this.detalhe,
+    required this.fim,
+    this.onTap,
+  });
+  final IconData icone;
+  final String titulo;
+  final String? detalhe;
+  final Widget fim;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    return Card(
+      child: InkWell(
+        customBorder: tema.cardTheme.shape,
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: LinhaAdaptavel(
+            inicio: Icon(icone),
+            meio: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(titulo, style: tema.textTheme.titleMedium),
+                if (detalhe != null)
+                  Text(
+                    detalhe!,
+                    style: tema.textTheme.bodyMedium?.copyWith(
+                      color: tema.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+              ],
+            ),
+            fim: fim,
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -79,7 +79,7 @@ class Notificacoes {
   final _plugin = FlutterLocalNotificationsPlugin();
   void Function(int horarioId, DateTime previstaPara)? aoTocar;
   void Function(int remedioId)? aoTocarRecompra;
-  void Function()? aoTocarViagem;
+  void Function(int viagemId)? aoTocarViagem;
 
   Future<NotificationResponse?> toqueQueAbriuOApp() async {
     final abriu = await _plugin.getNotificationAppLaunchDetails();
@@ -100,7 +100,9 @@ class Notificacoes {
   }
 
   Future<void> responder(NotificationResponse resposta) async {
-    if (resposta.payload == payloadViagem) return aoTocarViagem?.call();
+    if (Lembrete.daViagem(resposta.payload) case final viagem?) {
+      return aoTocarViagem?.call(viagem);
+    }
     final dose = Lembrete.daDose(resposta.payload);
     if (dose == null) {
       final remedio = Lembrete.doRemedio(resposta.payload);

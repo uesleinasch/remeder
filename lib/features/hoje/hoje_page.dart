@@ -10,6 +10,7 @@ import '../../core/extras.dart';
 import '../../core/formato.dart';
 import '../../core/permissoes.dart';
 import '../../core/tema.dart';
+import '../../core/viagem.dart';
 import '../../core/titulo_tela.dart';
 import '../../core/widgets.dart';
 import '../ajustes/permissoes_page.dart';
@@ -130,43 +131,53 @@ class _HojePageState extends State<HojePage> {
                               ];
                               final paraExtra = sos.data ?? const <Remedio>[];
                               // Seção: 8 de margem no topo do corpo, 32 depois de um card (24 + 8).
-                              return ValueListenableBuilder(
-                                valueListenable: permissoesFaltando,
-                                builder: (context, faltando, _) {
-                                  final avisos = [
-                                    if (faltando.isNotEmpty)
-                                      _CardPermissoes(faltam: faltando.length),
-                                    const CardViajando(),
-                                    ...recompra,
-                                  ];
-                                  return ListView(
-                                    padding: const EdgeInsets.fromLTRB(
-                                      16,
-                                      8,
-                                      16,
-                                      8,
+                              return StreamBuilder<Viagem?>(
+                                stream: banco.watchProximaViagem(),
+                                builder: (context, viagem) =>
+                                    ValueListenableBuilder(
+                                      valueListenable: permissoesFaltando,
+                                      builder: (context, faltando, _) {
+                                        final avisos = [
+                                          if (faltando.isNotEmpty)
+                                            _CardPermissoes(
+                                              faltam: faltando.length,
+                                            ),
+                                          if (viagem.data case final v?)
+                                            CardProximaViagem(viagem: v),
+                                          ...recompra,
+                                        ];
+                                        return ListView(
+                                          padding: const EdgeInsets.fromLTRB(
+                                            16,
+                                            8,
+                                            16,
+                                            8,
+                                          ),
+                                          children: [
+                                            ...avisos.separados(24),
+                                            if (avisos.isNotEmpty &&
+                                                itens.isNotEmpty)
+                                              const SizedBox(height: 24),
+                                            ...itens,
+                                            if (paraExtra.isNotEmpty) ...[
+                                              const SizedBox(height: 24),
+                                              OutlinedButton.icon(
+                                                icon: const Icon(
+                                                  Icons.add_circle_outline,
+                                                ),
+                                                label: const Text(
+                                                  'Tomar dose extra',
+                                                ),
+                                                onPressed: () => abrirDoseExtra(
+                                                  context,
+                                                  paraExtra,
+                                                ),
+                                              ),
+                                            ],
+                                          ],
+                                        );
+                                      },
                                     ),
-                                    children: [
-                                      ...avisos.separados(24),
-                                      if (avisos.isNotEmpty && itens.isNotEmpty)
-                                        const SizedBox(height: 24),
-                                      ...itens,
-                                      if (paraExtra.isNotEmpty) ...[
-                                        const SizedBox(height: 24),
-                                        OutlinedButton.icon(
-                                          icon: const Icon(
-                                            Icons.add_circle_outline,
-                                          ),
-                                          label: const Text('Tomar dose extra'),
-                                          onPressed: () => abrirDoseExtra(
-                                            context,
-                                            paraExtra,
-                                          ),
-                                        ),
-                                      ],
-                                    ],
-                                  );
-                                },
                               );
                             },
                           ),

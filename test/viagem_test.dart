@@ -73,15 +73,15 @@ void main() {
     await compra(xarope, 100);
     await remedio('Sem horário');
 
-    expect(await db.mala(), isEmpty, reason: 'sem viagem');
-    await db.salvarViagem(
+    expect(await db.mala(1), isEmpty, reason: 'sem viagem');
+    final id = await db.salvarViagem(
       destino: 'Florianópolis',
       ida: DateTime(2026, 12, 20),
       volta: DateTime(2026, 12, 27),
     );
-    expect(diasDeViagem((await db.viagem())!), 8);
+    expect(diasDeViagem((await db.viagem(id))!), 8);
 
-    final mala = {for (final i in await db.mala()) i.remedio.nome: i};
+    final mala = {for (final i in await db.mala(id)) i.remedio.nome: i};
     expect(mala.keys, ['Losartana', 'Metformina', 'Xarope']);
     expect(mala['Losartana']!.levar, 20);
     expect(
@@ -99,30 +99,52 @@ void main() {
     final los = await remedio('Losartana');
     await horario(los, 8 * 60, 1);
     final ida = DateTime(2026, 12, 20);
-    await db.salvarViagem(ida: ida, volta: DateTime(2026, 12, 27));
-    await db.marcarNaMala(los, true);
-    expect((await db.mala()).single.naMala, isTrue);
+    final id = await db.salvarViagem(ida: ida, volta: DateTime(2026, 12, 27));
+    await db.marcarNaMala(id, los, true);
+    expect((await db.mala(id)).single.naMala, isTrue);
 
     await db.salvarViagem(
+      id: id,
       destino: 'Floripa',
       ida: ida,
       volta: DateTime(2026, 12, 27),
     );
-    expect((await db.mala()).single.naMala, isTrue, reason: 'mesmas datas');
-    expect((await db.viagem())!.destino, 'Floripa');
+    expect((await db.mala(id)).single.naMala, isTrue, reason: 'mesmas datas');
+    expect((await db.viagem(id))!.destino, 'Floripa');
 
-    await db.salvarViagem(ida: ida, volta: DateTime(2026, 12, 28));
-    expect((await db.mala()).single.naMala, isFalse);
+    await db.salvarViagem(id: id, ida: ida, volta: DateTime(2026, 12, 28));
+    expect((await db.mala(id)).single.naMala, isFalse);
   });
 
-  test('a viagem some depois da volta', () async {
-    await db.salvarViagem(
-      ida: DateTime(2026, 12, 20),
-      volta: DateTime(2026, 12, 27),
-    );
-    relogio = () => DateTime(2026, 12, 27, 23);
-    expect(await db.viagem(), isNotNull, reason: 'dia da volta');
-    relogio = () => DateTime(2026, 12, 28, 0, 1);
-    expect(await db.viagem(), isNull);
-  });
+  test(
+    'histórico: passada sai das futuras e do T1; apagar leva a mala',
+    () async {
+      final los = await remedio('Losartana');
+      await horario(los, 8 * 60, 1);
+      final flo = await db.salvarViagem(
+        destino: 'Florianópolis',
+        ida: DateTime(2026, 12, 20),
+        volta: DateTime(2026, 12, 27),
+      );
+      final longe = await db.salvarViagem(
+        ida: DateTime(2027, 3, 10),
+        volta: DateTime(2027, 3, 17),
+      );
+      await db.marcarNaMala(flo, los, true);
+
+      expect((await db.viagensFuturas()).map((v) => v.id), [flo, longe]);
+      expect((await db.watchProximaViagem().first)?.id, flo, reason: '3 dias');
+
+      relogio = () => DateTime(2026, 12, 27, 23);
+      expect((await db.viagensFuturas()).map((v) => v.id), [flo, longe]);
+      relogio = () => DateTime(2026, 12, 28, 0, 1);
+      expect((await db.viagensFuturas()).map((v) => v.id), [longe]);
+      expect(await db.watchProximaViagem().first, isNull, reason: 'longe');
+      expect((await db.watchViagens().first).length, 2, reason: 'histórico');
+
+      await db.apagarViagem(flo);
+      expect(await db.viagem(flo), isNull);
+      expect(await db.select(db.malas).get(), isEmpty);
+    },
+  );
 }

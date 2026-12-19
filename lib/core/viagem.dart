@@ -52,52 +52,87 @@ ItemMala? itemDaMala(
   );
 }
 
+bool passou(Viagem v, DateTime agora) => diasEntre(agora, v.volta) < 0;
+
 extension ViagemQueries on Banco {
-  Stream<Viagem?> watchViagem() =>
-      select(viagens).watchSingleOrNull().map(_aindaVale);
+  Stream<List<Viagem>> watchViagens() =>
+      (select(viagens)..orderBy([(v) => OrderingTerm.asc(v.ida)])).watch();
 
-  Future<Viagem?> viagem() async =>
-      _aindaVale(await select(viagens).getSingleOrNull());
+  Future<List<Viagem>> viagensFuturas() async => [
+    for (final v in await select(viagens).get())
+      if (!passou(v, relogio())) v,
+  ];
 
-  Viagem? _aindaVale(Viagem? v) =>
-      v == null || diasEntre(relogio(), v.volta) < 0 ? null : v;
+  Stream<Viagem?> watchViagem(int id) =>
+      (select(viagens)..where((v) => v.id.equals(id))).watchSingleOrNull();
 
-  Future<void> salvarViagem({
+  Future<Viagem?> viagem(int id) =>
+      (select(viagens)..where((v) => v.id.equals(id))).getSingleOrNull();
+
+  Stream<Viagem?> watchProximaViagem({int dias = 7}) =>
+      watchViagens().map((todas) {
+        final agora = relogio();
+        return todas
+            .where((v) => !passou(v, agora) && diasEntre(agora, v.ida) <= dias)
+            .firstOrNull;
+      });
+
+  Future<int> salvarViagem({
+    int? id,
     String? destino,
     required DateTime ida,
     required DateTime volta,
+    String? anotacoes,
   }) => transaction(() async {
-    final antes = await select(viagens).getSingleOrNull();
+    final antes = id == null ? null : await viagem(id);
     final mesmas =
         antes != null &&
         diasEntre(antes.ida, ida) == 0 &&
         diasEntre(antes.volta, volta) == 0;
-    if (!mesmas) await delete(malas).go();
-    await into(viagens).insertOnConflictUpdate(
-      ViagensCompanion.insert(
-        id: const Value(1),
-        destino: Value(destino),
-        ida: ida,
-        volta: volta,
-        conferidaEm: mesmas ? Value(antes.conferidaEm) : const Value(null),
-        lembrarDepois: mesmas ? Value(antes.lembrarDepois) : const Value(null),
-      ),
+    final dados = ViagensCompanion(
+      destino: Value(destino),
+      ida: Value(ida),
+      volta: Value(volta),
+      anotacoes: Value(anotacoes),
     );
+    if (antes == null) return into(viagens).insert(dados);
+    await (update(viagens)..where((v) => v.id.equals(antes.id))).write(
+      mesmas
+          ? dados
+          : dados.copyWith(
+              conferidaEm: const Value(null),
+              lembrarDepois: const Value(null),
+            ),
+    );
+    if (!mesmas) {
+      await (delete(malas)..where((m) => m.viagemId.equals(antes.id))).go();
+    }
+    return antes.id;
   });
 
-  Future<void> conferirViagem() =>
-      (update(viagens)).write(ViagensCompanion(conferidaEm: Value(relogio())));
+  Future<void> apagarViagem(int id) =>
+      (delete(viagens)..where((v) => v.id.equals(id))).go();
 
-  Future<void> lembrarDaViagemDepois() => (update(viagens)).write(
-    ViagensCompanion(lembrarDepois: Value(relogio().add(lembrarViagemPor))),
-  );
-
-  Future<void> marcarNaMala(int remedioId, bool sim) => into(malas)
-      .insertOnConflictUpdate(
-        MalasCompanion.insert(remedioId: Value(remedioId), naMala: Value(sim)),
+  Future<void> conferirViagem(int id) =>
+      (update(viagens)..where((v) => v.id.equals(id))).write(
+        ViagensCompanion(conferidaEm: Value(relogio())),
       );
 
-  Stream<List<ItemMala>> watchMala() => customSelect(
+  Future<void> lembrarDaViagemDepois(int id) =>
+      (update(viagens)..where((v) => v.id.equals(id))).write(
+        ViagensCompanion(lembrarDepois: Value(relogio().add(lembrarViagemPor))),
+      );
+
+  Future<void> marcarNaMala(int viagemId, int remedioId, bool sim) =>
+      into(malas).insertOnConflictUpdate(
+        MalasCompanion.insert(
+          viagemId: viagemId,
+          remedioId: remedioId,
+          naMala: Value(sim),
+        ),
+      );
+
+  Stream<List<ItemMala>> watchMala(int viagemId) => customSelect(
     'SELECT 1',
     readsFrom: {
       viagens,
@@ -109,13 +144,15 @@ extension ViagemQueries on Banco {
       dosesExtras,
       ajustesEstoque,
     },
-  ).watch().asyncMap((_) => mala());
+  ).watch().asyncMap((_) => mala(viagemId));
 
-  Future<List<ItemMala>> mala() async {
-    final v = await viagem();
+  Future<List<ItemMala>> mala(int viagemId) async {
+    final v = await viagem(viagemId);
     if (v == null) return const [];
     final marcados = {
-      for (final m in await select(malas).get())
+      for (final m in await (select(
+        malas,
+      )..where((m) => m.viagemId.equals(viagemId))).get())
         if (m.naMala) m.remedioId,
     };
     final hoje = relogio();

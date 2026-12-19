@@ -11,6 +11,8 @@ import 'generated/schema.dart';
 import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v2.dart' as v2;
 import 'generated/schema_v3.dart' as v3;
+import 'generated/schema_v8.dart' as v8;
+import 'generated/schema_v9.dart' as v9;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -191,6 +193,54 @@ void main() {
           expect((await newDb.select(newDb.doses).getSingle()).unidades, 2.0);
           expect(await newDb.select(newDb.dosesExtras).get(), isEmpty);
           expect(await newDb.select(newDb.ajustesEstoque).get(), isEmpty);
+        },
+      );
+    },
+  );
+
+  test(
+    'v8 → v9: a viagem única vira a de id 1 e leva as marcas da mala',
+    () async {
+      await verifier.testWithDataIntegrity(
+        oldVersion: 8,
+        newVersion: 9,
+        createOld: v8.DatabaseAtV8.new,
+        createNew: v9.DatabaseAtV9.new,
+        openTestedDatabase: Banco.new,
+        createItems: (batch, oldDb) {
+          batch.insert(
+            oldDb.remedios,
+            const v8.RemediosData(
+              id: 1,
+              nome: 'Losartana',
+              tipo: 'comprimido',
+              podePartir: 0,
+              gotasPorMl: 20,
+              seNecessario: 0,
+              doseSeNecessario: 1,
+            ),
+          );
+          batch.insert(
+            oldDb.viagens,
+            const v8.ViagensData(
+              id: 1,
+              destino: 'Florianópolis',
+              ida: 1797735600,
+              volta: 1798340400,
+            ),
+          );
+          batch.insert(
+            oldDb.malas,
+            const v8.MalasData(remedioId: 1, naMala: 1),
+          );
+        },
+        validateItems: (newDb) async {
+          final v = await newDb.select(newDb.viagens).getSingle();
+          expect(v.id, 1);
+          expect(v.destino, 'Florianópolis');
+          expect(v.anotacoes, null);
+          final m = await newDb.select(newDb.malas).getSingle();
+          expect((m.viagemId, m.remedioId, m.naMala), (1, 1, 1));
         },
       );
     },

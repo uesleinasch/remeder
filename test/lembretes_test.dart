@@ -145,7 +145,7 @@ void main() {
   );
 
   test('viagem: véspera 20h e ida 8h a cada 30 min até Peguei tudo', () async {
-    await db.salvarViagem(
+    final id = await db.salvarViagem(
       destino: 'Florianópolis',
       ida: DateTime(2026, 12, 20),
       volta: DateTime(2026, 12, 27),
@@ -164,17 +164,17 @@ void main() {
     expect(l[5].corpo, 'Viagem para Florianópolis hoje');
     expect(l.first.somePor, repetirACada);
     expect(l[4].somePor, isNull, reason: 'o último fica');
-    expect(l.first.payload, payloadViagem);
+    expect(Lembrete.daViagem(l.first.payload), id);
 
     relogio = () => DateTime(2026, 12, 19, 20, 35);
-    await db.lembrarDaViagemDepois();
+    await db.lembrarDaViagemDepois(id);
     l = daViagem(await db.lembretes());
     expect(l.take(5).map((x) => x.quando), [
       for (var k = 0; k <= 4; k++) DateTime(2026, 12, 19, 21, 5 + 30 * k),
     ], reason: 'o adiamento recomeça a série da véspera');
     expect(l.length, 10);
 
-    await db.conferirViagem();
+    await db.conferirViagem(id);
     expect(daViagem(await db.lembretes()), isEmpty, reason: 'Peguei tudo');
   });
 

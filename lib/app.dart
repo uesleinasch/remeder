@@ -9,6 +9,7 @@ import 'features/remedios/remedio_detalhe_page.dart';
 import 'features/hoje/hoje_page.dart';
 import 'features/remedios/remedios_page.dart';
 import 'features/viagem/mala_page.dart';
+import 'features/viagem/viagens_page.dart';
 
 final navegador = GlobalKey<NavigatorState>();
 
@@ -26,8 +27,8 @@ void abrirRemedio(int remedioId) => navegador.currentState?.push(
   ),
 );
 
-void abrirConferencia() => navegador.currentState?.push(
-  MaterialPageRoute<void>(builder: (_) => const ConferenciaPage()),
+void abrirConferencia(int viagemId) => navegador.currentState?.push(
+  MaterialPageRoute<void>(builder: (_) => ConferenciaPage(viagemId: viagemId)),
 );
 
 class RemederApp extends StatelessWidget {
@@ -70,7 +71,17 @@ class _NavegacaoState extends State<Navegacao> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Remeder')),
+    appBar: AppBar(
+      title: const Text('Remeder'),
+      actions: [
+        IconButton(
+          style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
+          icon: const Icon(Icons.luggage_outlined),
+          tooltip: 'Viagens',
+          onPressed: () => abrirViagens(context),
+        ),
+      ],
+    ),
     body: _paginas[_i],
     bottomNavigationBar: BarraDeAbas(
       atual: _i,

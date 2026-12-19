@@ -1609,6 +1609,224 @@ i1.GeneratedColumn<int> _column_47(String aliasedName) =>
           'NOT NULL DEFAULT 0 CHECK (alerta_sobre_apps IN (0, 1))',
       defaultValue: const i1.CustomExpression('0'),
     );
+
+final class Schema9 extends i0.VersionedSchema {
+  Schema9({required super.database}) : super(version: 9);
+  @override
+  late final List<i1.DatabaseSchemaEntity> entities = [
+    remedios,
+    compras,
+    horarios,
+    doses,
+    dosesExtras,
+    ajustesEstoque,
+    preferencias,
+    adiamentos,
+    viagens,
+    malas,
+  ];
+  late final Shape4 remedios = Shape4(
+    source: i0.VersionedTable(
+      entityName: 'remedios',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_2,
+        _column_20,
+        _column_21,
+        _column_22,
+        _column_23,
+        _column_24,
+        _column_25,
+        _column_26,
+        _column_4,
+        _column_5,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape5 compras = Shape5(
+    source: i0.VersionedTable(
+      entityName: 'compras',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [
+        _column_0,
+        _column_6,
+        _column_27,
+        _column_28,
+        _column_29,
+        _column_30,
+        _column_8,
+        _column_9,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape6 horarios = Shape6(
+    source: i0.VersionedTable(
+      entityName: 'horarios',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [
+        _column_0,
+        _column_6,
+        _column_10,
+        _column_31,
+        _column_12,
+        _column_13,
+        _column_14,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape7 doses = Shape7(
+    source: i0.VersionedTable(
+      entityName: 'doses',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['UNIQUE (horario_id, prevista_para)'],
+      columns: [
+        _column_0,
+        _column_15,
+        _column_16,
+        _column_17,
+        _column_18,
+        _column_32,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape8 dosesExtras = Shape8(
+    source: i0.VersionedTable(
+      entityName: 'doses_extras',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [_column_0, _column_6, _column_27, _column_33, _column_34],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape9 ajustesEstoque = Shape9(
+    source: i0.VersionedTable(
+      entityName: 'ajustes_estoque',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [_column_0, _column_6, _column_35, _column_9],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape15 preferencias = Shape15(
+    source: i0.VersionedTable(
+      entityName: 'preferencias',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY (id)'],
+      columns: [_column_36, _column_37, _column_40, _column_47],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape11 adiamentos = Shape11(
+    source: i0.VersionedTable(
+      entityName: 'adiamentos',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['UNIQUE (horario_id, prevista_para)'],
+      columns: [_column_0, _column_15, _column_16, _column_38, _column_39],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape16 viagens = Shape16(
+    source: i0.VersionedTable(
+      entityName: 'viagens',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [
+        _column_0,
+        _column_41,
+        _column_42,
+        _column_43,
+        _column_48,
+        _column_44,
+        _column_45,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape17 malas = Shape17(
+    source: i0.VersionedTable(
+      entityName: 'malas',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY (viagem_id, remedio_id)'],
+      columns: [_column_49, _column_6, _column_46],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+}
+
+class Shape16 extends i0.VersionedTable {
+  Shape16({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<int> get id =>
+      columnsByName['id']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get destino =>
+      columnsByName['destino']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get ida =>
+      columnsByName['ida']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get volta =>
+      columnsByName['volta']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get anotacoes =>
+      columnsByName['anotacoes']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get conferidaEm =>
+      columnsByName['conferida_em']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get lembrarDepois =>
+      columnsByName['lembrar_depois']! as i1.GeneratedColumn<int>;
+}
+
+i1.GeneratedColumn<String> _column_48(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'anotacoes',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NULL',
+    );
+
+class Shape17 extends i0.VersionedTable {
+  Shape17({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<int> get viagemId =>
+      columnsByName['viagem_id']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get remedioId =>
+      columnsByName['remedio_id']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get naMala =>
+      columnsByName['na_mala']! as i1.GeneratedColumn<int>;
+}
+
+i1.GeneratedColumn<int> _column_49(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'viagem_id',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NOT NULL REFERENCES viagens(id) ON DELETE CASCADE',
+    );
 i0.MigrationStepWithVersion migrationSteps({
   required Future<void> Function(i1.Migrator m, Schema2 schema) from1To2,
   required Future<void> Function(i1.Migrator m, Schema3 schema) from2To3,
@@ -1617,6 +1835,7 @@ i0.MigrationStepWithVersion migrationSteps({
   required Future<void> Function(i1.Migrator m, Schema6 schema) from5To6,
   required Future<void> Function(i1.Migrator m, Schema7 schema) from6To7,
   required Future<void> Function(i1.Migrator m, Schema8 schema) from7To8,
+  required Future<void> Function(i1.Migrator m, Schema9 schema) from8To9,
 }) {
   return (currentVersion, database) async {
     switch (currentVersion) {
@@ -1655,6 +1874,11 @@ i0.MigrationStepWithVersion migrationSteps({
         final migrator = i1.Migrator(database, schema);
         await from7To8(migrator, schema);
         return 8;
+      case 8:
+        final schema = Schema9(database: database);
+        final migrator = i1.Migrator(database, schema);
+        await from8To9(migrator, schema);
+        return 9;
       default:
         throw ArgumentError.value('Unknown migration from $currentVersion');
     }
@@ -1669,6 +1893,7 @@ i1.OnUpgrade stepByStep({
   required Future<void> Function(i1.Migrator m, Schema6 schema) from5To6,
   required Future<void> Function(i1.Migrator m, Schema7 schema) from6To7,
   required Future<void> Function(i1.Migrator m, Schema8 schema) from7To8,
+  required Future<void> Function(i1.Migrator m, Schema9 schema) from8To9,
 }) => i0.VersionedSchema.stepByStepHelper(
   step: migrationSteps(
     from1To2: from1To2,
@@ -1678,5 +1903,6 @@ i1.OnUpgrade stepByStep({
     from5To6: from5To6,
     from6To7: from6To7,
     from7To8: from7To8,
+    from8To9: from8To9,
   ),
 );

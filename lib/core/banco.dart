@@ -111,24 +111,24 @@ class Preferencias extends Table {
 
 @DataClassName('Viagem')
 class Viagens extends Table {
-  IntColumn get id => integer().withDefault(const Constant(1))();
+  IntColumn get id => integer().autoIncrement()();
   TextColumn get destino => text().nullable()();
   DateTimeColumn get ida => dateTime()();
   DateTimeColumn get volta => dateTime()();
+  TextColumn get anotacoes => text().nullable()();
   DateTimeColumn get conferidaEm => dateTime().nullable()();
   DateTimeColumn get lembrarDepois => dateTime().nullable()();
-
-  @override
-  Set<Column> get primaryKey => {id};
 }
 
 class Malas extends Table {
+  IntColumn get viagemId =>
+      integer().references(Viagens, #id, onDelete: KeyAction.cascade)();
   IntColumn get remedioId =>
       integer().references(Remedios, #id, onDelete: KeyAction.cascade)();
   BoolColumn get naMala => boolean().withDefault(const Constant(false))();
 
   @override
-  Set<Column> get primaryKey => {remedioId};
+  Set<Column> get primaryKey => {viagemId, remedioId};
 }
 
 @DriftDatabase(
@@ -149,7 +149,7 @@ class Banco extends _$Banco {
   Banco([QueryExecutor? e]) : super(e ?? driftDatabase(name: 'remeder'));
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -229,6 +229,25 @@ class Banco extends _$Banco {
       },
       from7To8: (m, schema) =>
           m.addColumn(schema.preferencias, schema.preferencias.alertaSobreApps),
+      from8To9: (m, schema) async {
+        await m.alterTable(
+          TableMigration(
+            schema.viagens,
+            newColumns: [schema.viagens.anotacoes],
+          ),
+        );
+        // Até a v8 havia uma viagem só, de id 1.
+        await customStatement(
+          'DELETE FROM malas WHERE NOT EXISTS (SELECT 1 FROM viagens WHERE id = 1)',
+        );
+        await m.alterTable(
+          TableMigration(
+            schema.malas,
+            columnTransformer: {schema.malas.viagemId: const Constant(1)},
+            newColumns: [schema.malas.viagemId],
+          ),
+        );
+      },
     ),
     beforeOpen: (d) => customStatement('PRAGMA foreign_keys = ON'),
   );

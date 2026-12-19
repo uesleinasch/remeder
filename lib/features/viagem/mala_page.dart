@@ -46,8 +46,11 @@ class _Marca extends StatelessWidget {
   }
 }
 
+const rotaDaViagem = 'viagem';
+
 class MalaPage extends StatelessWidget {
-  const MalaPage({super.key});
+  const MalaPage({super.key, required this.viagemId});
+  final int viagemId;
 
   @override
   Widget build(BuildContext context) {
@@ -62,7 +65,7 @@ class MalaPage extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           StreamBuilder(
-            stream: banco.watchViagem(),
+            stream: banco.watchViagem(viagemId),
             builder: (context, snap) => Padding(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
               child: Text(
@@ -78,12 +81,12 @@ class MalaPage extends StatelessWidget {
           ),
           Expanded(
             child: StreamBuilder<List<ItemMala>>(
-              stream: banco.watchMala(),
+              stream: banco.watchMala(viagemId),
               builder: (context, snap) => ListView(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
                 children: [
                   for (final i in snap.data ?? const <ItemMala>[])
-                    _CardMala(item: i, sm: sm),
+                    _CardMala(viagemId: viagemId, item: i, sm: sm),
                 ].separados(24),
               ),
             ),
@@ -95,7 +98,9 @@ class MalaPage extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           child: FilledButton(
             onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const ConferenciaPage()),
+              MaterialPageRoute<void>(
+                builder: (_) => ConferenciaPage(viagemId: viagemId),
+              ),
             ),
             child: const Text('Conferir antes de sair'),
           ),
@@ -106,7 +111,12 @@ class MalaPage extends StatelessWidget {
 }
 
 class _CardMala extends StatelessWidget {
-  const _CardMala({required this.item, required this.sm});
+  const _CardMala({
+    required this.viagemId,
+    required this.item,
+    required this.sm,
+  });
+  final int viagemId;
   final ItemMala item;
   final TextStyle? sm;
 
@@ -163,7 +173,7 @@ class _CardMala extends StatelessWidget {
               texto: 'Na mala',
               marcado: item.naMala,
               onChanged: (sim) =>
-                  BancoScope.of(context).marcarNaMala(r.id, sim),
+                  BancoScope.of(context).marcarNaMala(viagemId, r.id, sim),
             ),
           ],
         ),
@@ -173,7 +183,8 @@ class _CardMala extends StatelessWidget {
 }
 
 class ConferenciaPage extends StatefulWidget {
-  const ConferenciaPage({super.key});
+  const ConferenciaPage({super.key, required this.viagemId});
+  final int viagemId;
 
   @override
   State<ConferenciaPage> createState() => _ConferenciaPageState();
@@ -183,7 +194,11 @@ class _ConferenciaPageState extends State<ConferenciaPage> {
   final _pegos = <int>{};
 
   void _voltarAoInicio() {
-    if (mounted) Navigator.of(context).popUntil((rota) => rota.isFirst);
+    if (mounted) {
+      Navigator.of(
+        context,
+      ).popUntil((rota) => rota.isFirst || rota.settings.name == rotaDaViagem);
+    }
   }
 
   @override
@@ -193,7 +208,7 @@ class _ConferenciaPageState extends State<ConferenciaPage> {
     return Scaffold(
       appBar: AppBar(title: const Text('Antes de sair')),
       body: StreamBuilder<List<ItemMala>>(
-        stream: banco.watchMala(),
+        stream: banco.watchMala(widget.viagemId),
         builder: (context, snap) => ListView(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
           children: [
@@ -246,13 +261,13 @@ class _ConferenciaPageState extends State<ConferenciaPage> {
                 icon: const Icon(Icons.check),
                 label: const Text('Peguei tudo'),
                 onPressed: () async {
-                  await banco.conferirViagem();
+                  await banco.conferirViagem(widget.viagemId);
                   _voltarAoInicio();
                 },
               ),
               TextButton(
                 onPressed: () async {
-                  await banco.lembrarDaViagemDepois();
+                  await banco.lembrarDaViagemDepois(widget.viagemId);
                   _voltarAoInicio();
                 },
                 child: const Text('Lembrar mais tarde'),
