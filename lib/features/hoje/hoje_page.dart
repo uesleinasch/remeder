@@ -16,6 +16,7 @@ import '../ajustes/permissoes_page.dart';
 import '../compras/compra_form_page.dart';
 import '../remedios/remedio_form_page.dart';
 import '../remedios/dose_extra_folha.dart';
+import '../viagem/viagem_page.dart';
 import 'dose_card.dart';
 import 'dose_detalhe_page.dart';
 
@@ -135,6 +136,7 @@ class _HojePageState extends State<HojePage> {
                                   final avisos = [
                                     if (faltando.isNotEmpty)
                                       _CardPermissoes(faltam: faltando.length),
+                                    const CardViajando(),
                                     ...recompra,
                                   ];
                                   return ListView(

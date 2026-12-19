@@ -13,6 +13,7 @@ import 'package:remeder/core/estoque.dart';
 import 'package:remeder/core/foto.dart';
 import 'package:remeder/core/permissoes.dart';
 import 'package:remeder/core/tipo.dart';
+import 'package:remeder/core/viagem.dart';
 import 'package:remeder/core/widgets.dart';
 
 import 'widget_test.dart' show abrir, assentar, fechar;
@@ -396,6 +397,21 @@ final Map<String, (_Caminho, bool)> _telas = {
   ),
   'T8b': ((t) => _ir(t, 'Compras'), true),
   'T1d': (_semPermissoes, false),
+  'T12': (
+    (t) async {
+      final banco = BancoScope.of(t.element(find.byType(Navegacao)));
+      await t.runAsync(
+        () => banco.salvarViagem(
+          destino: 'Florianópolis',
+          ida: DateTime(2026, 12, 20),
+          volta: DateTime(2026, 12, 27),
+        ),
+      );
+      await assentar(t);
+      await _ir(t, 'Viajando?');
+    },
+    false,
+  ),
   'T15': (
     (t) async {
       await _semPermissoes(t);
@@ -581,12 +597,34 @@ void main() {
       expect(sub.left, 16);
       expect(sub.top, titulo.bottom + 4);
 
+      final viajando = find.ancestor(
+        of: find.text('Viajando?'),
+        matching: find.byType(Card),
+      );
+      final vc = r(t, viajando);
+      expect(vc, Rect.fromLTWH(16, sub.bottom + 8 + 8, 328, 16 + 28 + 16));
+      expect(t.widget<Card>(viajando).color, const Color(0xFFD0E8D8));
+      final mala = r(t, find.byIcon(Icons.luggage_outlined));
+      expect(mala, Rect.fromLTWH(32, vc.top + 16, 28, 28));
+      expect(r(t, find.text('Viajando?')).left, mala.right + 12);
+      expect(estilo(t, find.text('Viajando?')).fontSize, 19);
+      expect(estilo(t, find.text('Viajando?')).fontWeight, FontWeight.w500);
+      expect(
+        r(t, find.text('Viajando?')).center.dy,
+        closeTo(vc.center.dy, 0.5),
+      );
+      final planejar = find.text('Planejar');
+      expect(r(t, planejar).right, 344 - 16);
+      expect(r(t, planejar).center.dy, closeTo(vc.center.dy, 0.5));
+      expect(estilo(t, planejar).fontWeight, FontWeight.w500);
+      expect(estilo(t, planejar).color, _cor.primary);
+
       final recompra = find.ancestor(
         of: find.text('Losartana acabou'),
         matching: find.byType(Card),
       );
       final rc = r(t, recompra);
-      expect(rc, Rect.fromLTWH(16, sub.bottom + 8 + 8, 328, rc.height));
+      expect(rc, Rect.fromLTWH(16, vc.bottom + 24, 328, rc.height));
       expect(t.widget<Card>(recompra).color, const Color(0xFFFFDDB3));
       final carrinho = r(
         t,
@@ -602,16 +640,23 @@ void main() {
       final comprar = r(t, find.widgetWithText(OutlinedButton, 'Comprar'));
       expect(comprar, Rect.fromLTWH(32, carrinho.bottom + 16, 296, 48));
       expect(rc.bottom, comprar.bottom + 16);
-      final atrasadas = r(t, find.text('Atrasadas'));
+      var atrasadas = r(t, find.text('Atrasadas'));
       expect(atrasadas.left, 16);
       expect(atrasadas.top, rc.bottom + 24 + 8, reason: 'card 24, seção 8');
       expect(estilo(t, find.text('Atrasadas')).fontSize, 19);
       expect(estilo(t, find.text('Atrasadas')).color, _cor.onSurfaceVariant);
 
       final cards = find.byWidgetPredicate(
-        (w) => w is Card && w.color != const Color(0xFFFFDDB3),
+        (w) =>
+            w is Card &&
+            w.color != const Color(0xFFFFDDB3) &&
+            w.color != const Color(0xFFD0E8D8),
       );
-      expect(find.byType(Card, skipOffstage: false), findsNWidgets(4));
+      // Rola a altura do card "Viajando?" para a lista montar o último card.
+      await t.drag(find.byType(Scrollable).first, const Offset(0, -84));
+      await t.pump();
+      atrasadas = r(t, find.text('Atrasadas'));
+      expect(find.byType(Card, skipOffstage: false), findsNWidgets(5));
       final c1 = r(t, cards.at(0));
       expect(c1.left, 16);
       expect(c1.width, 328);
@@ -1358,6 +1403,7 @@ void main() {
           'Permissões',
           'Notificações, alarme e bateria',
         ),
+        (Icons.luggage_outlined, 'Modo viagem', 'Lista da mala e lembretes'),
       ];
       var acima = titulo.bottom + 4 + 8 - 24;
       for (final (ic, nome, detalhe) in linhas) {
@@ -1625,6 +1671,54 @@ void main() {
     });
   });
 
+  group('T12 Planejar viagem', () {
+    testWidgets('medidas', (t) async {
+      final db = await ir(t, 'T12');
+      expect(t.getSize(find.byType(AppBar)).height, 64);
+      expect(estilo(t, find.text('Planejar viagem')).fontSize, 24);
+      var acima = const Rect.fromLTRB(16, 0, 344, 64);
+      for (final (rotulo, valor) in [
+        ('Destino (opcional)', 'Florianópolis'),
+        ('Ida', '20/12/2026'),
+        ('Volta', '27/12/2026'),
+      ]) {
+        final c = campo(t, rotulo);
+        expect(c.top, closeTo(acima.bottom + 16, 0.5), reason: rotulo);
+        expect(find.text(valor), findsOneWidget, reason: rotulo);
+        acima = c;
+      }
+      final cartao = find.ancestor(
+        of: find.text('8 dias de viagem'),
+        matching: find.byType(Card),
+      );
+      final card = r(t, cartao);
+      expect(card, Rect.fromLTWH(16, acima.bottom + 16, 328, card.height));
+      final ic = r(t, find.byIcon(Icons.event_outlined));
+      expect(ic, Rect.fromLTWH(32, card.top + 16, 28, 28));
+      final titulo = find.text('8 dias de viagem');
+      expect(r(t, titulo).left, ic.right + 12);
+      expect(r(t, titulo).center.dy, closeTo(ic.center.dy, 0.5));
+      expect(estilo(t, titulo).fontSize, 19);
+      expect(estilo(t, titulo).fontWeight, FontWeight.w500);
+      final sm = find.text('Levar doses de 8 dias + 2 dias de margem.');
+      expect(r(t, sm).topLeft, Offset(32, ic.bottom + 16));
+      expect(estilo(t, sm).fontSize, 16);
+      expect(estilo(t, sm).color, _cor.onSurfaceVariant);
+      expect(card.bottom, r(t, sm).bottom + 16);
+      final ver = find.widgetWithText(FilledButton, 'Ver lista da mala');
+      rodape(t, ver, 64);
+
+      await t.enterText(find.byType(TextFormField).first, 'Floripa');
+      await t.tap(ver);
+      await assentar(t);
+      final v = (await t.runAsync(db.viagem))!;
+      expect(v.destino, 'Floripa');
+      expect(v.ida, DateTime(2026, 12, 20));
+      expect(v.volta, DateTime(2026, 12, 27));
+      await fechar(t, db);
+    });
+  });
+
   group('T18 Ajustar estoque', () {
     testWidgets('medidas', (t) async {
       final db = await ir(t, 'T18');
@@ -1841,6 +1935,11 @@ void main() {
       final extra = find.ancestor(
         of: find.text('20 gotas · dor'),
         matching: find.byType(Card),
+      );
+      await t.scrollUntilVisible(
+        find.text('20 gotas · dor'),
+        200,
+        scrollable: find.byType(Scrollable).first,
       );
       await t.ensureVisible(extra);
       await t.pumpAndSettle();
