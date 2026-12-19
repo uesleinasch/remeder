@@ -4,6 +4,7 @@ import 'banco.dart';
 import 'doses.dart';
 import 'estoque.dart';
 import 'formato.dart';
+import 'viagem.dart';
 
 const diasDeLembrete = 14;
 const adiarPor = Duration(minutes: 15);
@@ -11,6 +12,9 @@ const maxAdiamentos = 3;
 const repetirACada = Duration(minutes: 30);
 const repeticoes = 4;
 const horaDaRecompra = 9;
+const horaDaVespera = 20;
+const horaDaIda = 8;
+const payloadViagem = 'viagem';
 
 class Lembrete {
   const Lembrete({
@@ -33,9 +37,12 @@ class Lembrete {
   final Duration? somePor;
 
   bool get ehDose => horarioId != null;
+  bool get ehViagem => horarioId == null && remedioId == null;
 
   String get payload => ehDose
       ? '$horarioId|${previstaPara!.toIso8601String()}'
+      : ehViagem
+      ? payloadViagem
       : 'remedio|$remedioId';
 
   static int? doRemedio(String? payload) {
@@ -117,6 +124,38 @@ Lembrete? lembreteDeRecompra(Remedio r, Previsao p, DateTime agora) {
   );
 }
 
+List<Lembrete> lembretesDaViagem(Viagem v, DateTime agora) {
+  if (v.conferidaEm != null) return const [];
+  final janela = repetirACada * repeticoes;
+  final fixos = [
+    DateTime(v.ida.year, v.ida.month, v.ida.day - 1, horaDaVespera),
+    DateTime(v.ida.year, v.ida.month, v.ida.day, horaDaIda),
+  ];
+  final d = v.lembrarDepois;
+  bool cobre(DateTime s) =>
+      d != null && !d.isBefore(s) && !d.isAfter(s.add(janela));
+  // O adiamento recomeça a série em que caiu, para não avisar duas vezes.
+  final inicios = [
+    for (final s in fixos) cobre(s) ? d! : s,
+    if (d != null && !fixos.any(cobre)) d,
+  ];
+  final destino = v.destino == null ? '' : ' para ${v.destino}';
+  return [
+    for (final inicio in inicios)
+      for (var k = 0; k <= repeticoes; k++)
+        if (inicio.add(repetirACada * k) case final quando
+            when quando.isAfter(agora))
+          Lembrete(
+            quando: quando,
+            titulo: 'Pegou os remédios?',
+            corpo: diasEntre(quando, v.ida) == 0
+                ? 'Viagem$destino hoje'
+                : 'Viagem$destino amanhã',
+            somePor: k < repeticoes ? repetirACada : null,
+          ),
+  ];
+}
+
 extension LembretesQueries on Banco {
   Stream<List<Lembrete>> watchLembretes() => customSelect(
     'SELECT 1',
@@ -129,6 +168,7 @@ extension LembretesQueries on Banco {
       ajustesEstoque,
       dosesExtras,
       preferencias,
+      viagens,
     },
   ).watch().asyncMap((_) => lembretes());
 
@@ -159,6 +199,7 @@ extension LembretesQueries on Banco {
           adiados: {for (final a in as) (a.horarioId, a.previstaPara): a},
         ),
       ...recompra,
+      if (await viagem() case final v?) ...lembretesDaViagem(v, agora),
     ]..sort((a, b) => a.quando.compareTo(b.quando));
   }
 

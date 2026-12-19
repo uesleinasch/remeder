@@ -19,7 +19,8 @@ Future<void> main() async {
   runApp(BancoScope(banco: banco, child: const RemederApp()));
   final avisos = Notificacoes(banco)
     ..aoTocar = abrirDose
-    ..aoTocarRecompra = abrirRemedio;
+    ..aoTocarRecompra = abrirRemedio
+    ..aoTocarViagem = abrirConferencia;
   await avisos.iniciar();
   await conferirPermissoes();
   await WidgetsBinding.instance.endOfFrame;

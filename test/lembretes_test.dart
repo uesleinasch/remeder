@@ -5,6 +5,7 @@ import 'package:remeder/core/banco.dart';
 import 'package:remeder/core/doses.dart';
 import 'package:remeder/core/estoque.dart';
 import 'package:remeder/core/lembretes.dart';
+import 'package:remeder/core/viagem.dart';
 
 void main() {
   late Banco db;
@@ -142,6 +143,40 @@ void main() {
       expect((await db.lembretes()).where((l) => l.ehDose), isNotEmpty);
     },
   );
+
+  test('viagem: véspera 20h e ida 8h a cada 30 min até Peguei tudo', () async {
+    await db.salvarViagem(
+      destino: 'Florianópolis',
+      ida: DateTime(2026, 12, 20),
+      volta: DateTime(2026, 12, 27),
+    );
+    List<Lembrete> daViagem(List<Lembrete> l) =>
+        l.where((x) => x.ehViagem).toList();
+
+    var l = daViagem(await db.lembretes());
+    expect(l.map((x) => x.quando), [
+      for (final h in [20, 8])
+        for (var k = 0; k <= 4; k++)
+          DateTime(2026, 12, h == 20 ? 19 : 20, h, 30 * k),
+    ]);
+    expect(l.first.titulo, 'Pegou os remédios?');
+    expect(l.first.corpo, 'Viagem para Florianópolis amanhã');
+    expect(l[5].corpo, 'Viagem para Florianópolis hoje');
+    expect(l.first.somePor, repetirACada);
+    expect(l[4].somePor, isNull, reason: 'o último fica');
+    expect(l.first.payload, payloadViagem);
+
+    relogio = () => DateTime(2026, 12, 19, 20, 35);
+    await db.lembrarDaViagemDepois();
+    l = daViagem(await db.lembretes());
+    expect(l.take(5).map((x) => x.quando), [
+      for (var k = 0; k <= 4; k++) DateTime(2026, 12, 19, 21, 5 + 30 * k),
+    ], reason: 'o adiamento recomeça a série da véspera');
+    expect(l.length, 10);
+
+    await db.conferirViagem();
+    expect(daViagem(await db.lembretes()), isEmpty, reason: 'Peguei tudo');
+  });
 
   test('adiar 15 min até 3 vezes; dose tomada some da agenda', () async {
     final r = await db
