@@ -127,6 +127,22 @@ void main() {
     },
   );
 
+  test(
+    'notificações de dose desligadas: só fica o aviso de recompra',
+    () async {
+      final r = await db
+          .into(db.remedios)
+          .insert(RemediosCompanion.insert(nome: 'Losartana'));
+      await horario(r, 8 * 60);
+      expect((await db.lembretes()).where((l) => l.ehDose), isNotEmpty);
+      await db.mudarNotificarDoses(false);
+      expect((await db.lembretes()).where((l) => l.ehDose), isEmpty);
+      expect(await db.watchDiasAviso().first, 7, reason: 'não mexe nos dias');
+      await db.mudarNotificarDoses(true);
+      expect((await db.lembretes()).where((l) => l.ehDose), isNotEmpty);
+    },
+  );
+
   test('adiar 15 min até 3 vezes; dose tomada some da agenda', () async {
     final r = await db
         .into(db.remedios)

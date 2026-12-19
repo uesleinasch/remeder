@@ -4,22 +4,113 @@ import '../../core/banco_scope.dart';
 import '../../core/estoque.dart';
 import '../../core/titulo_tela.dart';
 import '../../core/widgets.dart';
+import 'permissoes_page.dart';
 
 class AjustesPage extends StatelessWidget {
   const AjustesPage({super.key});
 
   @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      const TituloTela('Ajustes'),
-      Expanded(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-          children: const [_CardAvisoRecompra()],
+  Widget build(BuildContext context) {
+    final banco = BancoScope.of(context);
+    return Column(
+      children: [
+        const TituloTela('Ajustes'),
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            children: [
+              StreamBuilder<bool>(
+                stream: banco.watchNotificarDoses(),
+                builder: (context, snap) {
+                  final ligado = snap.data ?? true;
+                  void mudar(bool sim) => banco.mudarNotificarDoses(sim);
+                  return _Linha(
+                    icone: Icons.notifications_outlined,
+                    titulo: 'Notificações de dose',
+                    // O Switch M3 ocupa 40 de altura; o trilho de 32 é o que o quadro mede.
+                    fim: SizedBox(
+                      width: 52,
+                      height: 32,
+                      child: OverflowBox(
+                        maxHeight: 40,
+                        child: Switch(
+                          value: ligado,
+                          materialTapTargetSize:
+                              MaterialTapTargetSize.shrinkWrap,
+                          onChanged: snap.hasData ? mudar : null,
+                        ),
+                      ),
+                    ),
+                    onTap: snap.hasData ? () => mudar(!ligado) : null,
+                  );
+                },
+              ),
+              const SizedBox(height: 24),
+              const _CardAvisoRecompra(),
+              const SizedBox(height: 24),
+              _Linha(
+                icone: Icons.verified_user_outlined,
+                titulo: 'Permissões',
+                detalhe: 'Notificações, alarme e bateria',
+                fim: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const PermissoesPage(),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _Linha extends StatelessWidget {
+  const _Linha({
+    required this.icone,
+    required this.titulo,
+    this.detalhe,
+    required this.fim,
+    this.onTap,
+  });
+  final IconData icone;
+  final String titulo;
+  final String? detalhe;
+  final Widget fim;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    return Card(
+      child: InkWell(
+        customBorder: tema.cardTheme.shape,
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: LinhaAdaptavel(
+            inicio: Icon(icone),
+            meio: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(titulo, style: tema.textTheme.titleMedium),
+                if (detalhe != null)
+                  Text(
+                    detalhe!,
+                    style: tema.textTheme.bodyMedium?.copyWith(
+                      color: tema.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+              ],
+            ),
+            fim: fim,
+          ),
         ),
       ),
-    ],
-  );
+    );
+  }
 }
 
 class _CardAvisoRecompra extends StatelessWidget {
@@ -48,48 +139,17 @@ class _CardAvisoRecompra extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final tema = Theme.of(context);
-    return StreamBuilder<int>(
-      stream: BancoScope.of(context).watchDiasAviso(),
-      builder: (context, snap) {
-        final dias = snap.data ?? 7;
-        return Card(
-          child: InkWell(
-            customBorder: tema.cardTheme.shape,
-            onTap: snap.hasData ? () => _mudar(context, dias) : null,
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                spacing: 12,
-                children: [
-                  const Icon(Icons.shopping_cart_outlined),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Aviso de recompra',
-                          style: tema.textTheme.titleMedium,
-                        ),
-                        Text(
-                          dias == 1
-                              ? 'Quando faltar 1 dia'
-                              : 'Quando faltar $dias dias',
-                          style: tema.textTheme.bodyMedium?.copyWith(
-                            color: tema.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const Icon(Icons.chevron_right),
-                ],
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
+  Widget build(BuildContext context) => StreamBuilder<int>(
+    stream: BancoScope.of(context).watchDiasAviso(),
+    builder: (context, snap) {
+      final dias = snap.data ?? 7;
+      return _Linha(
+        icone: Icons.shopping_cart_outlined,
+        titulo: 'Aviso de recompra',
+        detalhe: dias == 1 ? 'Quando faltar 1 dia' : 'Quando faltar $dias dias',
+        fim: const Icon(Icons.chevron_right),
+        onTap: snap.hasData ? () => _mudar(context, dias) : null,
+      );
+    },
+  );
 }

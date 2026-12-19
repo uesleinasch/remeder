@@ -9,6 +9,7 @@ import 'package:remeder/app.dart';
 import 'package:remeder/core/banco.dart';
 import 'package:remeder/core/banco_scope.dart';
 import 'package:remeder/core/doses.dart';
+import 'package:remeder/core/estoque.dart';
 import 'package:remeder/core/foto.dart';
 import 'package:remeder/core/permissoes.dart';
 import 'package:remeder/core/tipo.dart';
@@ -1341,34 +1342,85 @@ void main() {
       final db = await ir(t, 'T10');
       final titulo = r(t, find.text('Ajustes').first);
       expect(titulo.topLeft, const Offset(16, 80));
-      final card = r(t, find.byType(Card));
-      expect(card.top, titulo.bottom + 4 + 8);
-      expect(card.left, 16);
-      expect(card.width, 328);
-      final icone = r(
+      Rect cardDe(String texto) => r(
         t,
-        find.descendant(
-          of: find.byType(Card),
-          matching: find.byIcon(Icons.shopping_cart_outlined),
-        ),
+        find.ancestor(of: find.text(texto), matching: find.byType(Card)),
       );
-      expect(icone.size, const Size(28, 28));
-      expect(icone.left, 32);
-      final nome = find.text('Aviso de recompra');
-      expect(r(t, nome).left, icone.right + 12);
-      expect(r(t, nome).top, card.top + 16);
-      expect(estilo(t, nome).fontSize, 19);
-      expect(estilo(t, nome).fontWeight, FontWeight.w500);
-      final sub = find.text('Quando faltar 7 dias');
-      expect(r(t, sub).left, icone.right + 12);
-      expect(r(t, sub).top, r(t, nome).bottom);
-      expect(estilo(t, sub).fontSize, 16);
-      expect(estilo(t, sub).color, _cor.onSurfaceVariant);
-      expect(card.bottom, r(t, sub).bottom + 16);
-      final seta = r(t, find.byIcon(Icons.chevron_right));
-      expect(seta.size, const Size(28, 28));
-      expect(seta.right, 344 - 16);
-      expect(icone.center.dy, closeTo(card.center.dy, 0.5));
+      final linhas = [
+        (Icons.notifications_outlined, 'Notificações de dose', null),
+        (
+          Icons.shopping_cart_outlined,
+          'Aviso de recompra',
+          'Quando faltar 7 dias',
+        ),
+        (
+          Icons.verified_user_outlined,
+          'Permissões',
+          'Notificações, alarme e bateria',
+        ),
+      ];
+      var acima = titulo.bottom + 4 + 8 - 24;
+      for (final (ic, nome, detalhe) in linhas) {
+        final card = cardDe(nome);
+        expect(card.top, acima + 24, reason: nome);
+        expect(card.left, 16);
+        expect(card.width, 328);
+        final icone = r(
+          t,
+          find.descendant(
+            of: find.ancestor(of: find.text(nome), matching: find.byType(Card)),
+            matching: find.byIcon(ic),
+          ),
+        );
+        expect(icone.size, const Size(28, 28));
+        expect(icone.left, 32);
+        expect(icone.center.dy, closeTo(card.center.dy, 0.5));
+        final n = find.text(nome);
+        expect(r(t, n).left, icone.right + 12);
+        expect(estilo(t, n).fontSize, 19);
+        expect(estilo(t, n).fontWeight, FontWeight.w500);
+        if (detalhe != null) {
+          expect(r(t, n).top, card.top + 16);
+          final sub = find.text(detalhe);
+          expect(r(t, sub).left, icone.right + 12);
+          expect(r(t, sub).top, r(t, n).bottom);
+          expect(estilo(t, sub).fontSize, 16);
+          expect(estilo(t, sub).color, _cor.onSurfaceVariant);
+          expect(card.bottom, r(t, sub).bottom + 16);
+          final seta = find.descendant(
+            of: find.ancestor(of: n, matching: find.byType(Card)),
+            matching: find.byIcon(Icons.chevron_right),
+          );
+          expect(t.getSize(seta), const Size(28, 28));
+          expect(r(t, seta).right, 344 - 16);
+        }
+        acima = card.bottom;
+      }
+      final chave = r(
+        t,
+        find
+            .ancestor(of: find.byType(Switch), matching: find.byType(SizedBox))
+            .first,
+      );
+      final card = cardDe('Notificações de dose');
+      expect(chave.size, const Size(52, 32));
+      expect(chave.right, 344 - 16);
+      expect(card.height, 32 + 32);
+      expect(chave.center.dy, closeTo(card.center.dy, 0.5));
+      expect(
+        r(t, find.text('Notificações de dose')).center.dy,
+        closeTo(card.center.dy, 0.5),
+      );
+      expect(t.widget<Switch>(find.byType(Switch)).value, isTrue);
+
+      await t.tap(find.text('Notificações de dose'));
+      await assentar(t);
+      expect(t.widget<Switch>(find.byType(Switch)).value, isFalse);
+      expect(await t.runAsync(() => db.watchNotificarDoses().first), isFalse);
+
+      lerFaltando = () async => {};
+      await _ir(t, 'Permissões');
+      expect(find.text('Para os lembretes tocarem na hora certa.'), findsOne);
       await fechar(t, db);
     });
 

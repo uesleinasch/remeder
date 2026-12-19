@@ -100,6 +100,8 @@ class Adiamentos extends Table {
 class Preferencias extends Table {
   IntColumn get id => integer().withDefault(const Constant(1))();
   IntColumn get diasAvisoRecompra => integer().withDefault(const Constant(7))();
+  BoolColumn get notificarDoses =>
+      boolean().withDefault(const Constant(true))();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -121,7 +123,7 @@ class Banco extends _$Banco {
   Banco([QueryExecutor? e]) : super(e ?? driftDatabase(name: 'remeder'));
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -193,6 +195,8 @@ class Banco extends _$Banco {
       },
       from3To4: (m, schema) => m.createTable(schema.preferencias),
       from4To5: (m, schema) => m.createTable(schema.adiamentos),
+      from5To6: (m, schema) =>
+          m.addColumn(schema.preferencias, schema.preferencias.notificarDoses),
     ),
     beforeOpen: (d) => customStatement('PRAGMA foreign_keys = ON'),
   );
