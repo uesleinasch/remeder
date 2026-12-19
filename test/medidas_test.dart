@@ -1546,7 +1546,7 @@ void main() {
         );
         expect(r(t, marca).left, r(t, find.text(n)).left);
         expect(r(t, status).left, r(t, marca).right + 4);
-        expect(r(t, status).top, closeTo(r(t, find.text(n)).bottom, 1));
+        expect(r(t, status).top, closeTo(r(t, find.text(n)).bottom, 0.5));
         expect(estilo(t, status).fontSize, 16);
         expect(estilo(t, status).color, _cor.onSurfaceVariant);
         final ativar = find.descendant(
