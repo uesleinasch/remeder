@@ -11,6 +11,7 @@ App Android (Flutter) de lembrete de remédios, estoque e recompra, pensado para
 - `docs/design-system.md`: que widget M3 usar e regras de tela.
 - `tool/quadro.py`: mostra um quadro como especificação (CSS e elementos na ordem), base da revisão 1:1.
 - `docs/pesquisa/ux-medicacao.md`: pesquisa de UX.
+- `docs/pesquisa/info-medicamento.md`: de onde vem a informação do remédio (tabela CMED no app) e o que foi descartado.
 
 O plano de trabalho fica na Pamis, no projeto "Remeder" (épicos 1 a 9).
 
