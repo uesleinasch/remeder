@@ -1972,6 +1972,15 @@ void main() {
     testWidgets('T19b vazio', (t) async {
       final db = await ir(t, 'T19b');
       expect(find.text('Nenhuma viagem ainda'), findsOneWidget);
+      final mala = r(t, find.byIcon(Icons.luggage_outlined));
+      expect(mala.size, const Size(72, 72));
+      expect(mala.center.dx, 180);
+      expect(
+        estilo(t, find.text('Nenhuma viagem ainda')).fontWeight,
+        FontWeight.w500,
+      );
+      final area = r(t, find.byType(EstadoVazio));
+      expect(area.top, 64 + 8, reason: '8 do Padding + 8 do EstadoVazio = 16');
       expect(
         find.text('Planeje para saber quanto remédio levar.'),
         findsOneWidget,

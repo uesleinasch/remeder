@@ -30,12 +30,15 @@ class ViagensPage extends StatelessWidget {
           final todas = snap.data;
           if (todas == null) return const SizedBox.shrink();
           if (todas.isEmpty) {
-            return EstadoVazio(
-              icone: Icons.luggage_outlined,
-              frase: 'Nenhuma viagem ainda',
-              detalhe: 'Planeje para saber quanto remédio levar.',
-              botao: 'Planejar viagem',
-              onPressed: () => _nova(context),
+            return Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: EstadoVazio(
+                icone: Icons.luggage_outlined,
+                frase: 'Nenhuma viagem ainda',
+                detalhe: 'Planeje para saber quanto remédio levar.',
+                botao: 'Planejar viagem',
+                onPressed: () => _nova(context),
+              ),
             );
           }
           final agora = relogio();
