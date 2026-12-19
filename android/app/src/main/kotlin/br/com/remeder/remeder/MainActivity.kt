@@ -3,6 +3,7 @@ package br.com.remeder.remeder
 import android.app.AlarmManager
 import android.app.NotificationManager
 import android.content.Intent
+import android.location.Geocoder
 import android.net.Uri
 import android.os.Build
 import android.os.PowerManager
@@ -23,11 +24,27 @@ class MainActivity : FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "remeder/mapa")
             .setMethodCallHandler { chamada, resposta ->
-                val busca = Uri.encode(chamada.arguments as String)
-                val mapa = Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=$busca"))
-                val site = Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/maps/search/?api=1&query=$busca"))
-                startActivity(if (mapa.resolveActivity(packageManager) != null) mapa else site)
-                resposta.success(null)
+                val destino = chamada.arguments as String
+                when (chamada.method) {
+                    "abrir" -> {
+                        val busca = Uri.encode(destino)
+                        val mapa = Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=$busca"))
+                        val site = Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/maps/search/?api=1&query=$busca"))
+                        startActivity(if (mapa.resolveActivity(packageManager) != null) mapa else site)
+                        resposta.success(null)
+                    }
+                    "coordenadas" -> Thread {
+                        val ponto = try {
+                            @Suppress("DEPRECATION")
+                            Geocoder(this).getFromLocationName(destino, 1)?.firstOrNull()
+                                ?.let { listOf(it.latitude, it.longitude) }
+                        } catch (e: Exception) {
+                            null
+                        }
+                        runOnUiThread { resposta.success(ponto) }
+                    }.start()
+                    else -> resposta.notImplemented()
+                }
             }
         semaforo = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "remeder/semaforo").apply {
             setMethodCallHandler { chamada, resposta ->

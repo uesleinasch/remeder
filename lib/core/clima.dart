@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 
+import 'package:flutter/services.dart';
+
 import 'banco.dart';
 import 'viagem.dart';
 
@@ -73,19 +75,11 @@ Future<Clima?> Function(Viagem v, DateTime hoje) buscarClima = _buscar;
 Future<Clima?> _buscar(Viagem v, DateTime hoje) async {
   final destino = v.destino;
   if (destino == null || passou(v, hoje)) return null;
-  final lugar = await _json(
-    Uri.https('geocoding-api.open-meteo.com', '/v1/search', {
-      'name': destino,
-      'count': '1',
-      'language': 'pt',
-    }),
-  );
-  final achados = lugar['results'] as List?;
-  if (achados == null || achados.isEmpty) return null;
-  final ponto = achados.first as Map<String, Object?>;
+  final ponto = await _noAndroid(destino) ?? await _noOpenMeteo(destino);
+  if (ponto == null) return null;
   final local = {
-    'latitude': '${ponto['latitude']}',
-    'longitude': '${ponto['longitude']}',
+    'latitude': '${ponto.$1}',
+    'longitude': '${ponto.$2}',
     'daily': 'temperature_2m_max,temperature_2m_min,precipitation_sum',
     'timezone': 'auto',
   };
@@ -103,6 +97,49 @@ Future<Clima?> _buscar(Viagem v, DateTime hoje) async {
     ),
     anoTipico: janela.anoTipico,
   );
+}
+
+const _mapa = MethodChannel('remeder/mapa');
+
+Future<(double, double)?> _noAndroid(String destino) async {
+  try {
+    final p = await _mapa.invokeListMethod<double>('coordenadas', destino);
+    return p == null ? null : (p[0], p[1]);
+  } on PlatformException {
+    return null;
+  }
+}
+
+// O Open-Meteo só acha nome de lugar: tenta o texto todo e depois os pedaços.
+List<String> buscasDoDestino(String destino) => {
+  destino.trim(),
+  ...destino
+      .split(RegExp(r'[,/–-]'))
+      .map((p) => p.trim())
+      .where((p) => p.length > 2 && !p.contains(RegExp(r'\d')))
+      .toList()
+      .reversed,
+}.toList();
+
+Future<(double, double)?> _noOpenMeteo(String destino) async {
+  for (final busca in buscasDoDestino(destino)) {
+    final lugar = await _json(
+      Uri.https('geocoding-api.open-meteo.com', '/v1/search', {
+        'name': busca,
+        'count': '1',
+        'language': 'pt',
+      }),
+    );
+    final achados = lugar['results'] as List?;
+    if (achados != null && achados.isNotEmpty) {
+      final p = achados.first as Map<String, Object?>;
+      return (
+        (p['latitude']! as num).toDouble(),
+        (p['longitude']! as num).toDouble(),
+      );
+    }
+  }
+  return null;
 }
 
 Future<Map<String, Object?>> _json(Uri uri) async {
