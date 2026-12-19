@@ -8,6 +8,7 @@ import 'features/hoje/dose_detalhe_page.dart';
 import 'features/remedios/remedio_detalhe_page.dart';
 import 'features/hoje/hoje_page.dart';
 import 'features/remedios/remedios_page.dart';
+import 'features/viagem/mala_page.dart';
 
 final navegador = GlobalKey<NavigatorState>();
 
@@ -23,6 +24,10 @@ void abrirRemedio(int remedioId) => navegador.currentState?.push(
   MaterialPageRoute<void>(
     builder: (_) => RemedioDetalhePage(remedioId: remedioId),
   ),
+);
+
+void abrirConferencia() => navegador.currentState?.push(
+  MaterialPageRoute<void>(builder: (_) => const ConferenciaPage()),
 );
 
 class RemederApp extends StatelessWidget {

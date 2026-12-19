@@ -27,6 +27,18 @@ const _recompra = NotificationDetails(
   ),
 );
 
+NotificationDetails _viagem(Lembrete l) => NotificationDetails(
+  android: AndroidNotificationDetails(
+    'viagem',
+    'Viagem',
+    channelDescription: 'Lembrete de levar os remédios na viagem',
+    importance: Importance.high,
+    category: AndroidNotificationCategory.reminder,
+    color: const Color(0xFF0B6E4F),
+    timeoutAfter: l.somePor?.inMilliseconds,
+  ),
+);
+
 NotificationDetails _detalhes(Lembrete l) => NotificationDetails(
   android: AndroidNotificationDetails(
     'doses',
@@ -66,6 +78,7 @@ class Notificacoes {
   final _plugin = FlutterLocalNotificationsPlugin();
   void Function(int horarioId, DateTime previstaPara)? aoTocar;
   void Function(int remedioId)? aoTocarRecompra;
+  void Function()? aoTocarViagem;
 
   Future<NotificationResponse?> toqueQueAbriuOApp() async {
     final abriu = await _plugin.getNotificationAppLaunchDetails();
@@ -86,6 +99,7 @@ class Notificacoes {
   }
 
   Future<void> responder(NotificationResponse resposta) async {
+    if (resposta.payload == payloadViagem) return aoTocarViagem?.call();
     final dose = Lembrete.daDose(resposta.payload);
     if (dose == null) {
       final remedio = Lembrete.doRemedio(resposta.payload);
@@ -118,7 +132,11 @@ class Notificacoes {
       await _plugin.zonedSchedule(
         id: i,
         scheduledDate: tz.TZDateTime.from(l.quando, tz.local),
-        notificationDetails: l.ehDose ? _detalhes(l) : _recompra,
+        notificationDetails: l.ehDose
+            ? _detalhes(l)
+            : l.ehViagem
+            ? _viagem(l)
+            : _recompra,
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
         title: l.titulo,
         body: l.corpo,
