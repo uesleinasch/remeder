@@ -53,7 +53,7 @@ Future<void> respostaEmSegundoPlano(NotificationResponse resposta) async {
   final banco = Banco();
   try {
     final avisos = Notificacoes(banco);
-    await avisos.iniciar(pedirPermissao: false);
+    await avisos.iniciar();
     await avisos.responder(resposta);
   } finally {
     await banco.close();
@@ -74,7 +74,7 @@ class Notificacoes {
         : null;
   }
 
-  Future<void> iniciar({bool pedirPermissao = true}) async {
+  Future<void> iniciar() async {
     fusos.initializeTimeZones();
     await _plugin.initialize(
       settings: const InitializationSettings(
@@ -83,12 +83,6 @@ class Notificacoes {
       onDidReceiveNotificationResponse: responder,
       onDidReceiveBackgroundNotificationResponse: respostaEmSegundoPlano,
     );
-    if (!pedirPermissao) return;
-    await _plugin
-        .resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin
-        >()
-        ?.requestNotificationsPermission();
   }
 
   Future<void> responder(NotificationResponse resposta) async {
