@@ -1406,6 +1406,11 @@ void main() {
       expect(chave.size, const Size(52, 32));
       expect(chave.right, 344 - 16);
       expect(card.height, 32 + 32);
+      expect(chave.center.dy, closeTo(card.center.dy, 0.5));
+      expect(
+        r(t, find.text('Notificações de dose')).center.dy,
+        closeTo(card.center.dy, 0.5),
+      );
       expect(t.widget<Switch>(find.byType(Switch)).value, isTrue);
 
       await t.tap(find.text('Notificações de dose'));
