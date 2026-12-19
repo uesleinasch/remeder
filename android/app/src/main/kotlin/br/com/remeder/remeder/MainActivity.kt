@@ -12,8 +12,30 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
+    private var semaforo: MethodChannel? = null
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        intent.getStringExtra(SemaforoService.EXTRA)?.let { semaforo?.invokeMethod("toque", it) }
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        semaforo = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "remeder/semaforo").apply {
+            setMethodCallHandler { chamada, resposta ->
+                when (chamada.method) {
+                    "ligar" -> {
+                        SemaforoService.ligar(this@MainActivity, chamada.arguments as Boolean)
+                        resposta.success(null)
+                    }
+                    "toque" -> {
+                        resposta.success(intent.getStringExtra(SemaforoService.EXTRA))
+                        intent.removeExtra(SemaforoService.EXTRA)
+                    }
+                    else -> resposta.notImplemented()
+                }
+            }
+        }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "remeder/permissoes")
             .setMethodCallHandler { chamada, resposta ->
                 when (chamada.method) {

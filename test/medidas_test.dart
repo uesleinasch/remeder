@@ -12,6 +12,7 @@ import 'package:remeder/core/doses.dart';
 import 'package:remeder/core/estoque.dart';
 import 'package:remeder/core/foto.dart';
 import 'package:remeder/core/permissoes.dart';
+import 'package:remeder/core/semaforo.dart';
 import 'package:remeder/core/tipo.dart';
 import 'package:remeder/core/viagem.dart';
 import 'package:remeder/core/widgets.dart';
@@ -1429,6 +1430,11 @@ void main() {
           'Quando faltar 7 dias',
         ),
         (
+          Icons.layers_outlined,
+          'Alerta sobre outros apps',
+          'Semáforo quando houver dose atrasada',
+        ),
+        (
           Icons.verified_user_outlined,
           'Permissões',
           'Notificações, alarme e bateria',
@@ -1467,8 +1473,22 @@ void main() {
             of: find.ancestor(of: n, matching: find.byType(Card)),
             matching: find.byIcon(Icons.chevron_right),
           );
-          expect(t.getSize(seta), const Size(28, 28));
-          expect(r(t, seta).right, 344 - 16);
+          final chave = find.descendant(
+            of: find.ancestor(of: n, matching: find.byType(Card)),
+            matching: find.byType(Switch),
+          );
+          if (chave.evaluate().isEmpty) {
+            expect(t.getSize(seta), const Size(28, 28));
+            expect(r(t, seta).right, 344 - 16);
+          } else {
+            final caixa = r(
+              t,
+              find.ancestor(of: chave, matching: find.byType(SizedBox)).first,
+            );
+            expect(caixa.size, const Size(52, 32), reason: nome);
+            expect(caixa.right, 344 - 16);
+            expect(caixa.center.dy, closeTo(card.center.dy, 0.5));
+          }
         }
         acima = card.bottom;
       }
@@ -1487,12 +1507,22 @@ void main() {
         r(t, find.text('Notificações de dose')).center.dy,
         closeTo(card.center.dy, 0.5),
       );
-      expect(t.widget<Switch>(find.byType(Switch)).value, isTrue);
+      expect(t.widget<Switch>(find.byType(Switch).first).value, isTrue);
 
       await t.tap(find.text('Notificações de dose'));
       await assentar(t);
-      expect(t.widget<Switch>(find.byType(Switch)).value, isFalse);
+      expect(t.widget<Switch>(find.byType(Switch).first).value, isFalse);
       expect(await t.runAsync(() => db.watchNotificarDoses().first), isFalse);
+
+      expect(t.widget<Switch>(find.byType(Switch).at(1)).value, isFalse);
+      await t.tap(find.text('Alerta sobre outros apps'));
+      await assentar(t);
+      expect(await t.runAsync(() => db.watchAlertaSobreApps().first), isTrue);
+      expect(
+        find.text('Para os lembretes tocarem na hora certa.'),
+        findsNothing,
+        reason: 'com a permissão, não abre o T15',
+      );
 
       lerFaltando = () async => {};
       await _ir(t, 'Permissões');

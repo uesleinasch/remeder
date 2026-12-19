@@ -2817,8 +2817,28 @@ class $PreferenciasTable extends Preferencias
     ),
     defaultValue: const Constant(true),
   );
+  static const VerificationMeta _alertaSobreAppsMeta = const VerificationMeta(
+    'alertaSobreApps',
+  );
   @override
-  List<GeneratedColumn> get $columns => [id, diasAvisoRecompra, notificarDoses];
+  late final GeneratedColumn<bool> alertaSobreApps = GeneratedColumn<bool>(
+    'alerta_sobre_apps',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("alerta_sobre_apps" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    diasAvisoRecompra,
+    notificarDoses,
+    alertaSobreApps,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -2852,6 +2872,15 @@ class $PreferenciasTable extends Preferencias
         ),
       );
     }
+    if (data.containsKey('alerta_sobre_apps')) {
+      context.handle(
+        _alertaSobreAppsMeta,
+        alertaSobreApps.isAcceptableOrUnknown(
+          data['alerta_sobre_apps']!,
+          _alertaSobreAppsMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -2873,6 +2902,10 @@ class $PreferenciasTable extends Preferencias
         DriftSqlType.bool,
         data['${effectivePrefix}notificar_doses'],
       )!,
+      alertaSobreApps: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}alerta_sobre_apps'],
+      )!,
     );
   }
 
@@ -2886,10 +2919,12 @@ class Preferencia extends DataClass implements Insertable<Preferencia> {
   final int id;
   final int diasAvisoRecompra;
   final bool notificarDoses;
+  final bool alertaSobreApps;
   const Preferencia({
     required this.id,
     required this.diasAvisoRecompra,
     required this.notificarDoses,
+    required this.alertaSobreApps,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2897,6 +2932,7 @@ class Preferencia extends DataClass implements Insertable<Preferencia> {
     map['id'] = Variable<int>(id);
     map['dias_aviso_recompra'] = Variable<int>(diasAvisoRecompra);
     map['notificar_doses'] = Variable<bool>(notificarDoses);
+    map['alerta_sobre_apps'] = Variable<bool>(alertaSobreApps);
     return map;
   }
 
@@ -2905,6 +2941,7 @@ class Preferencia extends DataClass implements Insertable<Preferencia> {
       id: Value(id),
       diasAvisoRecompra: Value(diasAvisoRecompra),
       notificarDoses: Value(notificarDoses),
+      alertaSobreApps: Value(alertaSobreApps),
     );
   }
 
@@ -2917,6 +2954,7 @@ class Preferencia extends DataClass implements Insertable<Preferencia> {
       id: serializer.fromJson<int>(json['id']),
       diasAvisoRecompra: serializer.fromJson<int>(json['diasAvisoRecompra']),
       notificarDoses: serializer.fromJson<bool>(json['notificarDoses']),
+      alertaSobreApps: serializer.fromJson<bool>(json['alertaSobreApps']),
     );
   }
   @override
@@ -2926,6 +2964,7 @@ class Preferencia extends DataClass implements Insertable<Preferencia> {
       'id': serializer.toJson<int>(id),
       'diasAvisoRecompra': serializer.toJson<int>(diasAvisoRecompra),
       'notificarDoses': serializer.toJson<bool>(notificarDoses),
+      'alertaSobreApps': serializer.toJson<bool>(alertaSobreApps),
     };
   }
 
@@ -2933,10 +2972,12 @@ class Preferencia extends DataClass implements Insertable<Preferencia> {
     int? id,
     int? diasAvisoRecompra,
     bool? notificarDoses,
+    bool? alertaSobreApps,
   }) => Preferencia(
     id: id ?? this.id,
     diasAvisoRecompra: diasAvisoRecompra ?? this.diasAvisoRecompra,
     notificarDoses: notificarDoses ?? this.notificarDoses,
+    alertaSobreApps: alertaSobreApps ?? this.alertaSobreApps,
   );
   Preferencia copyWithCompanion(PreferenciasCompanion data) {
     return Preferencia(
@@ -2947,6 +2988,9 @@ class Preferencia extends DataClass implements Insertable<Preferencia> {
       notificarDoses: data.notificarDoses.present
           ? data.notificarDoses.value
           : this.notificarDoses,
+      alertaSobreApps: data.alertaSobreApps.present
+          ? data.alertaSobreApps.value
+          : this.alertaSobreApps,
     );
   }
 
@@ -2955,45 +2999,53 @@ class Preferencia extends DataClass implements Insertable<Preferencia> {
     return (StringBuffer('Preferencia(')
           ..write('id: $id, ')
           ..write('diasAvisoRecompra: $diasAvisoRecompra, ')
-          ..write('notificarDoses: $notificarDoses')
+          ..write('notificarDoses: $notificarDoses, ')
+          ..write('alertaSobreApps: $alertaSobreApps')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, diasAvisoRecompra, notificarDoses);
+  int get hashCode =>
+      Object.hash(id, diasAvisoRecompra, notificarDoses, alertaSobreApps);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is Preferencia &&
           other.id == this.id &&
           other.diasAvisoRecompra == this.diasAvisoRecompra &&
-          other.notificarDoses == this.notificarDoses);
+          other.notificarDoses == this.notificarDoses &&
+          other.alertaSobreApps == this.alertaSobreApps);
 }
 
 class PreferenciasCompanion extends UpdateCompanion<Preferencia> {
   final Value<int> id;
   final Value<int> diasAvisoRecompra;
   final Value<bool> notificarDoses;
+  final Value<bool> alertaSobreApps;
   const PreferenciasCompanion({
     this.id = const Value.absent(),
     this.diasAvisoRecompra = const Value.absent(),
     this.notificarDoses = const Value.absent(),
+    this.alertaSobreApps = const Value.absent(),
   });
   PreferenciasCompanion.insert({
     this.id = const Value.absent(),
     this.diasAvisoRecompra = const Value.absent(),
     this.notificarDoses = const Value.absent(),
+    this.alertaSobreApps = const Value.absent(),
   });
   static Insertable<Preferencia> custom({
     Expression<int>? id,
     Expression<int>? diasAvisoRecompra,
     Expression<bool>? notificarDoses,
+    Expression<bool>? alertaSobreApps,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (diasAvisoRecompra != null) 'dias_aviso_recompra': diasAvisoRecompra,
       if (notificarDoses != null) 'notificar_doses': notificarDoses,
+      if (alertaSobreApps != null) 'alerta_sobre_apps': alertaSobreApps,
     });
   }
 
@@ -3001,11 +3053,13 @@ class PreferenciasCompanion extends UpdateCompanion<Preferencia> {
     Value<int>? id,
     Value<int>? diasAvisoRecompra,
     Value<bool>? notificarDoses,
+    Value<bool>? alertaSobreApps,
   }) {
     return PreferenciasCompanion(
       id: id ?? this.id,
       diasAvisoRecompra: diasAvisoRecompra ?? this.diasAvisoRecompra,
       notificarDoses: notificarDoses ?? this.notificarDoses,
+      alertaSobreApps: alertaSobreApps ?? this.alertaSobreApps,
     );
   }
 
@@ -3021,6 +3075,9 @@ class PreferenciasCompanion extends UpdateCompanion<Preferencia> {
     if (notificarDoses.present) {
       map['notificar_doses'] = Variable<bool>(notificarDoses.value);
     }
+    if (alertaSobreApps.present) {
+      map['alerta_sobre_apps'] = Variable<bool>(alertaSobreApps.value);
+    }
     return map;
   }
 
@@ -3029,7 +3086,8 @@ class PreferenciasCompanion extends UpdateCompanion<Preferencia> {
     return (StringBuffer('PreferenciasCompanion(')
           ..write('id: $id, ')
           ..write('diasAvisoRecompra: $diasAvisoRecompra, ')
-          ..write('notificarDoses: $notificarDoses')
+          ..write('notificarDoses: $notificarDoses, ')
+          ..write('alertaSobreApps: $alertaSobreApps')
           ..write(')'))
         .toString();
   }
@@ -6751,12 +6809,14 @@ typedef $$PreferenciasTableCreateCompanionBuilder =
       Value<int> id,
       Value<int> diasAvisoRecompra,
       Value<bool> notificarDoses,
+      Value<bool> alertaSobreApps,
     });
 typedef $$PreferenciasTableUpdateCompanionBuilder =
     PreferenciasCompanion Function({
       Value<int> id,
       Value<int> diasAvisoRecompra,
       Value<bool> notificarDoses,
+      Value<bool> alertaSobreApps,
     });
 
 class $$PreferenciasTableFilterComposer
@@ -6780,6 +6840,11 @@ class $$PreferenciasTableFilterComposer
 
   ColumnFilters<bool> get notificarDoses => $composableBuilder(
     column: $table.notificarDoses,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get alertaSobreApps => $composableBuilder(
+    column: $table.alertaSobreApps,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -6807,6 +6872,11 @@ class $$PreferenciasTableOrderingComposer
     column: $table.notificarDoses,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get alertaSobreApps => $composableBuilder(
+    column: $table.alertaSobreApps,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$PreferenciasTableAnnotationComposer
@@ -6828,6 +6898,11 @@ class $$PreferenciasTableAnnotationComposer
 
   GeneratedColumn<bool> get notificarDoses => $composableBuilder(
     column: $table.notificarDoses,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get alertaSobreApps => $composableBuilder(
+    column: $table.alertaSobreApps,
     builder: (column) => column,
   );
 }
@@ -6866,20 +6941,24 @@ class $$PreferenciasTableTableManager
                 Value<int> id = const Value.absent(),
                 Value<int> diasAvisoRecompra = const Value.absent(),
                 Value<bool> notificarDoses = const Value.absent(),
+                Value<bool> alertaSobreApps = const Value.absent(),
               }) => PreferenciasCompanion(
                 id: id,
                 diasAvisoRecompra: diasAvisoRecompra,
                 notificarDoses: notificarDoses,
+                alertaSobreApps: alertaSobreApps,
               ),
           createCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
                 Value<int> diasAvisoRecompra = const Value.absent(),
                 Value<bool> notificarDoses = const Value.absent(),
+                Value<bool> alertaSobreApps = const Value.absent(),
               }) => PreferenciasCompanion.insert(
                 id: id,
                 diasAvisoRecompra: diasAvisoRecompra,
                 notificarDoses: notificarDoses,
+                alertaSobreApps: alertaSobreApps,
               ),
           withReferenceMapper: (p0) => p0
               .map(

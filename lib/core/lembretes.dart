@@ -39,8 +39,11 @@ class Lembrete {
   bool get ehDose => horarioId != null;
   bool get ehViagem => horarioId == null && remedioId == null;
 
+  static String payloadDaDose(int horarioId, DateTime previstaPara) =>
+      '$horarioId|${previstaPara.toIso8601String()}';
+
   String get payload => ehDose
-      ? '$horarioId|${previstaPara!.toIso8601String()}'
+      ? payloadDaDose(horarioId!, previstaPara!)
       : ehViagem
       ? payloadViagem
       : 'remedio|$remedioId';
