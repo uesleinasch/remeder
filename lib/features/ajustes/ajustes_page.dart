@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../core/banco_scope.dart';
 import '../../core/estoque.dart';
+import '../../core/permissoes.dart';
+import '../../core/semaforo.dart';
 import '../../core/titulo_tela.dart';
 import '../../core/widgets.dart';
 import '../viagem/viagem_page.dart';
@@ -20,34 +22,33 @@ class AjustesPage extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
             children: [
-              StreamBuilder<bool>(
-                stream: banco.watchNotificarDoses(),
-                builder: (context, snap) {
-                  final ligado = snap.data ?? true;
-                  void mudar(bool sim) => banco.mudarNotificarDoses(sim);
-                  return _Linha(
-                    icone: Icons.notifications_outlined,
-                    titulo: 'Notificações de dose',
-                    // O Switch M3 ocupa 40 de altura; o trilho de 32 é o que o quadro mede.
-                    fim: SizedBox(
-                      width: 52,
-                      height: 32,
-                      child: OverflowBox(
-                        maxHeight: 40,
-                        child: Switch(
-                          value: ligado,
-                          materialTapTargetSize:
-                              MaterialTapTargetSize.shrinkWrap,
-                          onChanged: snap.hasData ? mudar : null,
-                        ),
-                      ),
-                    ),
-                    onTap: snap.hasData ? () => mudar(!ligado) : null,
-                  );
-                },
+              _LinhaChave(
+                icone: Icons.notifications_outlined,
+                titulo: 'Notificações de dose',
+                valor: banco.watchNotificarDoses(),
+                mudar: banco.mudarNotificarDoses,
               ),
               const SizedBox(height: 24),
               const _CardAvisoRecompra(),
+              const SizedBox(height: 24),
+              _LinhaChave(
+                icone: Icons.layers_outlined,
+                titulo: 'Alerta sobre outros apps',
+                detalhe: 'Semáforo quando houver dose atrasada',
+                valor: banco.watchAlertaSobreApps(),
+                mudar: (sim) async {
+                  await banco.mudarAlertaSobreApps(sim);
+                  if (sim &&
+                      permissoesFaltando.value.contains(Permissao.sobreApps) &&
+                      context.mounted) {
+                    await Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const PermissoesPage(),
+                      ),
+                    );
+                  }
+                },
+              ),
               const SizedBox(height: 24),
               _Linha(
                 icone: Icons.verified_user_outlined,
@@ -74,6 +75,48 @@ class AjustesPage extends StatelessWidget {
       ],
     );
   }
+}
+
+class _LinhaChave extends StatelessWidget {
+  const _LinhaChave({
+    required this.icone,
+    required this.titulo,
+    this.detalhe,
+    required this.valor,
+    required this.mudar,
+  });
+  final IconData icone;
+  final String titulo;
+  final String? detalhe;
+  final Stream<bool> valor;
+  final Future<void> Function(bool) mudar;
+
+  @override
+  Widget build(BuildContext context) => StreamBuilder<bool>(
+    stream: valor,
+    builder: (context, snap) {
+      final ligado = snap.data ?? false;
+      return _Linha(
+        icone: icone,
+        titulo: titulo,
+        detalhe: detalhe,
+        // O Switch M3 ocupa 40 de altura; o trilho de 32 é o que o quadro mede.
+        fim: SizedBox(
+          width: 52,
+          height: 32,
+          child: OverflowBox(
+            maxHeight: 40,
+            child: Switch(
+              value: ligado,
+              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              onChanged: snap.hasData ? mudar : null,
+            ),
+          ),
+        ),
+        onTap: snap.hasData ? () => mudar(!ligado) : null,
+      );
+    },
+  );
 }
 
 class _Linha extends StatelessWidget {

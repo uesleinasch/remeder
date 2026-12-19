@@ -10,6 +10,7 @@ import 'core/banco_scope.dart';
 import 'core/lembretes.dart';
 import 'core/notificacoes.dart';
 import 'core/permissoes.dart';
+import 'core/semaforo.dart';
 import 'features/ajustes/permissoes_page.dart';
 
 Future<void> main() async {
@@ -24,8 +25,11 @@ Future<void> main() async {
   await avisos.iniciar();
   await conferirPermissoes();
   await WidgetsBinding.instance.endOfFrame;
+  aoTocarNoSemaforo(_abrirPeloSemaforo);
   if (await avisos.toqueQueAbriuOApp() case final toque?) {
     await avisos.responder(toque);
+  } else if (await toqueQueAbriuPeloSemaforo() case final toque?) {
+    _abrirPeloSemaforo(toque);
   } else if (permissoesFaltando.value.isNotEmpty &&
       (await banco.select(banco.remedios).get()).isEmpty) {
     // Primeiro uso: sem remédio cadastrado.
@@ -34,15 +38,30 @@ Future<void> main() async {
     );
   }
   banco.watchLembretes().listen(avisos.agendar);
+  var alerta = false;
+  Future<void> sincronizarSemaforo() => ligarSemaforo(
+    alerta && !permissoesFaltando.value.contains(Permissao.sobreApps),
+  );
+  banco.watchAlertaSobreApps().listen((sim) {
+    alerta = sim;
+    sincronizarSemaforo();
+  });
   AppLifecycleListener(
     onResume: () async {
       // As ações da notificação gravam em outro isolate, que não avisa esta conexão.
       banco.markTablesUpdated([banco.doses, banco.adiamentos]);
       await conferirPermissoes();
+      await sincronizarSemaforo();
       // A janela de dias anda e o fuso pode ter mudado.
       await avisos.agendar(await banco.lembretes());
     },
   );
+}
+
+void _abrirPeloSemaforo(String? payload) {
+  if (Lembrete.daDose(payload) case (final horarioId, final previstaPara)?) {
+    abrirDose(horarioId, previstaPara);
+  }
 }
 
 // Chamada pelo ReagendarReceiver.kt (fuso, hora, reboot e atualização).

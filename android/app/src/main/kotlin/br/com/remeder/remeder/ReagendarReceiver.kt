@@ -12,6 +12,7 @@ import io.flutter.plugin.common.MethodChannel
 
 class ReagendarReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        SemaforoService.religar(context)
         val pendente = goAsync()
         val app = context.applicationContext
         val loader = FlutterInjector.instance().flutterLoader()

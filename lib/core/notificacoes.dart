@@ -10,6 +10,7 @@ import 'package:timezone/timezone.dart' as tz;
 import 'banco.dart';
 import 'doses.dart';
 import 'lembretes.dart';
+import 'semaforo.dart';
 
 // O Android guarda no máximo 500 alarmes por app.
 const _maximo = 400;
@@ -143,5 +144,6 @@ class Notificacoes {
         payload: l.payload,
       );
     }
+    await gravarSemaforo(await banco.semaforo());
   }
 }
