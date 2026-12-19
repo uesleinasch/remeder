@@ -4,6 +4,7 @@ import '../../core/banco_scope.dart';
 import '../../core/estoque.dart';
 import '../../core/titulo_tela.dart';
 import '../../core/widgets.dart';
+import '../viagem/viagem_page.dart';
 import 'permissoes_page.dart';
 
 class AjustesPage extends StatelessWidget {
@@ -58,6 +59,14 @@ class AjustesPage extends StatelessWidget {
                     builder: (_) => const PermissoesPage(),
                   ),
                 ),
+              ),
+              const SizedBox(height: 24),
+              _Linha(
+                icone: Icons.luggage_outlined,
+                titulo: 'Modo viagem',
+                detalhe: 'Lista da mala e lembretes',
+                fim: const Icon(Icons.chevron_right),
+                onTap: () => abrirViagem(context),
               ),
             ],
           ),

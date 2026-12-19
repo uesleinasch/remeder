@@ -152,22 +152,24 @@ class LinhaAdaptavel extends StatelessWidget {
     required this.inicio,
     required this.meio,
     this.fim,
+    this.espaco = 12,
   });
   final Widget inicio;
   final Widget meio;
   final Widget? fim;
+  final double espaco;
 
   @override
   Widget build(BuildContext context) {
     final linha = [inicio, Expanded(child: meio)];
     if (!textoGrande(context)) {
-      return Row(spacing: 12, children: [...linha, ?fim]);
+      return Row(spacing: espaco, children: [...linha, ?fim]);
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 8,
       children: [
-        Row(spacing: 12, children: linha),
+        Row(spacing: espaco, children: linha),
         ?fim,
       ],
     );

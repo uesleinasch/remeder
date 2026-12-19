@@ -6,7 +6,7 @@ Fonte da verdade da UI. Tela fora desta lista não se implementa.
 
 | # | Tela | Aba | Épico | Conteúdo |
 |---|---|---|---|---|
-| T1 | Hoje | Hoje | 3 | Doses do dia agrupadas: Atrasadas, Agora, Depois. Botão "Tomei" por dose pendente ou atrasada; dose tomada fica na seção com selo "Tomada", sem botão. Faixa de aviso de recompra. Card de aviso quando falta permissão (→ T15). |
+| T1 | Hoje | Hoje | 3 | Doses do dia agrupadas: Atrasadas, Agora, Depois. Botão "Tomei" por dose pendente ou atrasada; dose tomada fica na seção com selo "Tomada", sem botão. Card "Viajando?" sempre no topo (→ T12). Faixa de aviso de recompra. Card de aviso quando falta permissão (→ T15), antes do "Viajando?". |
 | T2 | Detalhe da dose | Hoje | 3 | Remédio, foto, horário, Tomei / Adiar / Pular. Dose já registrada (T2b): selo do estado e só "Desfazer registro". Dose que saiu da lista (T2c): estado vazio. |
 | T3 | Lista de remédios | Remédios | 2 | Card por remédio com estoque e dias restantes. FAB "Adicionar remédio". Sem remédio (T3c): estado vazio com "Adicionar remédio". |
 | T4 | Detalhe do remédio | Remédios | 2,4 | Foto, estoque com fração, previsão (acaba em N dias, uso por dia, quanto uma embalagem cobre), "Ajustar estoque" (T18), horários ("Mudar horários" → T6), histórico (Tomada / Pulada / Esquecida / Extra); Editar, Comprar. Remédio de uso quando precisa (T4b): card "Quando preciso"; rodapé "Tomar dose extra" (T17), "Comprar" e "Editar remédio" (texto). |
