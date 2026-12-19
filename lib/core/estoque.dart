@@ -109,6 +109,19 @@ extension PrevisaoQueries on Banco {
         ),
       );
 
+  Stream<bool> watchNotificarDoses() =>
+      (select(preferencias))
+          .watchSingleOrNull()
+          .map((p) => p?.notificarDoses ?? true);
+
+  Future<void> mudarNotificarDoses(bool sim) => into(preferencias)
+      .insertOnConflictUpdate(
+        PreferenciasCompanion.insert(
+          id: const Value(1),
+          notificarDoses: Value(sim),
+        ),
+      );
+
   Stream<Previsao> watchPrevisao(int remedioId) => customSelect(
     'SELECT 1',
     readsFrom: {

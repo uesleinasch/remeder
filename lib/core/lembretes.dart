@@ -148,13 +148,16 @@ extension LembretesQueries on Banco {
       for (final r in await select(remedios).get())
         ?lembreteDeRecompra(r, await previsao(r.id), agora),
     ];
+    final notificar =
+        (await select(preferencias).getSingleOrNull())?.notificarDoses ?? true;
     return [
-      ...proximosLembretes(
-        [for (final r in hs) (r.readTable(horarios), r.readTable(remedios))],
-        {for (final d in ds) (d.horarioId, d.previstaPara)},
-        agora,
-        adiados: {for (final a in as) (a.horarioId, a.previstaPara): a},
-      ),
+      if (notificar)
+        ...proximosLembretes(
+          [for (final r in hs) (r.readTable(horarios), r.readTable(remedios))],
+          {for (final d in ds) (d.horarioId, d.previstaPara)},
+          agora,
+          adiados: {for (final a in as) (a.horarioId, a.previstaPara): a},
+        ),
       ...recompra,
     ]..sort((a, b) => a.quando.compareTo(b.quando));
   }
