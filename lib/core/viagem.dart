@@ -5,6 +5,7 @@ import 'doses.dart';
 import 'estoque.dart';
 
 const margemDeViagem = 2;
+const lembrarViagemPor = Duration(minutes: 30);
 
 DateTime _dia(DateTime d) => DateTime.utc(d.year, d.month, d.day);
 
@@ -83,6 +84,13 @@ extension ViagemQueries on Banco {
       ),
     );
   });
+
+  Future<void> conferirViagem() =>
+      (update(viagens)).write(ViagensCompanion(conferidaEm: Value(relogio())));
+
+  Future<void> lembrarDaViagemDepois() => (update(viagens)).write(
+    ViagensCompanion(lembrarDepois: Value(relogio().add(lembrarViagemPor))),
+  );
 
   Future<void> marcarNaMala(int remedioId, bool sim) => into(malas)
       .insertOnConflictUpdate(
