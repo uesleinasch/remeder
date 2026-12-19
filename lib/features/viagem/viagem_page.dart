@@ -5,6 +5,7 @@ import '../../core/doses.dart';
 import '../../core/formato.dart';
 import '../../core/viagem.dart';
 import '../../core/widgets.dart';
+import 'mala_page.dart';
 
 void abrirViagem(BuildContext context) =>
     Navigator.of(context)
@@ -75,7 +76,9 @@ class _ViagemPageState extends State<ViagemPage> {
       ida: _ida!,
       volta: _volta!,
     );
-    if (mounted) Navigator.of(context).pop();
+    if (!mounted) return;
+    await Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => const MalaPage()));
   }
 
   @override

@@ -62,6 +62,8 @@ String quandoTexto(DateTime previsto, DateTime agora) {
   return '$dia, ${horaDe(previsto)}';
 }
 
+String diaMes(DateTime d) => _diaMes.format(d);
+
 String diaHoraCurto(DateTime d) => '${_diaMes.format(d)} · ${horaDe(d)}';
 
 const _mesesCurtos = [

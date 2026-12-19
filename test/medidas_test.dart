@@ -124,6 +124,34 @@ Iterable<String> _palavrasPartidas(WidgetTester t) sync* {
 
 typedef _Caminho = Future<void> Function(WidgetTester t);
 
+Future<void> _t12(WidgetTester t, {bool mala = false}) async {
+  final banco = BancoScope.of(t.element(find.byType(Navegacao)));
+  await t.runAsync(() async {
+    await banco.salvarViagem(
+      destino: 'Florianópolis',
+      ida: DateTime(2026, 12, 20),
+      volta: DateTime(2026, 12, 27),
+    );
+    if (!mala) return;
+    final rs = {
+      for (final r in await banco.select(banco.remedios).get()) r.nome: r.id,
+    };
+    // Compra que deixa 12 na ida, como no quadro.
+    await banco
+        .into(banco.compras)
+        .insert(
+          ComprasCompanion.insert(
+            remedioId: rs['Losartana']!,
+            quantidade: 19,
+            data: DateTime(2026, 12, 17),
+          ),
+        );
+    await banco.marcarNaMala(rs['Metformina']!, true);
+  });
+  await assentar(t);
+  await _ir(t, 'Viajando?');
+}
+
 Future<void> _semPermissoes(WidgetTester t) async {
   const faltam = {Permissao.alarme, Permissao.bateria};
   lerFaltando = () async => faltam;
@@ -397,18 +425,20 @@ final Map<String, (_Caminho, bool)> _telas = {
   ),
   'T8b': ((t) => _ir(t, 'Compras'), true),
   'T1d': (_semPermissoes, false),
-  'T12': (
+  'T12': (_t12, false),
+  'T13': (
     (t) async {
-      final banco = BancoScope.of(t.element(find.byType(Navegacao)));
-      await t.runAsync(
-        () => banco.salvarViagem(
-          destino: 'Florianópolis',
-          ida: DateTime(2026, 12, 20),
-          volta: DateTime(2026, 12, 27),
-        ),
-      );
-      await assentar(t);
-      await _ir(t, 'Viajando?');
+      await _t12(t, mala: true);
+      await _ir(t, 'Ver lista da mala');
+    },
+    false,
+  ),
+  'T14': (
+    (t) async {
+      await _t12(t, mala: true);
+      await _ir(t, 'Ver lista da mala');
+      await _ir(t, 'Conferir antes de sair');
+      await _ir(t, 'Losartana · 20');
     },
     false,
   ),
@@ -1728,6 +1758,183 @@ void main() {
       expect(v.volta, DateTime(2026, 12, 27));
       await fechar(t, db);
     });
+  });
+
+  group('T13 Lista da mala e T14 Antes de sair', () {
+    testWidgets('T13 medidas', (t) async {
+      final db = await ir(t, 'T13');
+      final c = (
+        error: const Color(0xFFB3261E),
+        errorContainer: const Color(0xFFF9DEDC),
+      );
+      final sub = find.text('Viagem de 20/12 a 27/12');
+      expect(r(t, sub).topLeft, const Offset(16, 80));
+      expect(estilo(t, sub).fontSize, 17);
+      expect(estilo(t, sub).color, _cor.onSurfaceVariant);
+      Finder cardDe(String nome) =>
+          find.ancestor(of: find.text(nome), matching: find.byType(Card));
+      Finder em(String nome, Finder f) =>
+          find.descendant(of: cardDe(nome), matching: f);
+
+      final los = r(t, cardDe('Losartana'));
+      expect(los, Rect.fromLTWH(16, r(t, sub).bottom + 8 + 8, 328, los.height));
+      expect(t.widget<Card>(cardDe('Losartana')).color, c.errorContainer);
+      final foto = r(t, em('Losartana', find.byType(FotoRemedio)));
+      expect(foto, Rect.fromLTWH(32, los.top + 16, 64, 64));
+      expect(r(t, find.text('Losartana')).left, foto.right + 12);
+      final sm = find.text('Levar 20 · tem só 12');
+      expect(r(t, sm).left, foto.right + 12);
+      expect(estilo(t, sm).fontSize, 16);
+      expect(estilo(t, sm).color, _cor.onSurfaceVariant);
+      final selo = r(t, em('Losartana', find.byType(Selo)));
+      expect(selo.topLeft, Offset(32, foto.bottom + 16));
+      expect(t.widget<Selo>(em('Losartana', find.byType(Selo))).fundo, c.error);
+      expect(find.text('Falta comprar'), findsOneWidget);
+      final compra = r(
+        t,
+        find.widgetWithText(OutlinedButton, 'Registrar compra'),
+      );
+      expect(compra, Rect.fromLTWH(32, selo.bottom + 16, 296, 48));
+      final vazio = r(
+        t,
+        em('Losartana', find.byIcon(Icons.check_box_outline_blank)),
+      );
+      final linha = r(
+        t,
+        find
+            .ancestor(
+              of: em('Losartana', find.text('Na mala')),
+              matching: find.byType(InkWell),
+            )
+            .first,
+      );
+      expect(linha, Rect.fromLTWH(32, compra.bottom + 16, 296, 48));
+      expect(vazio, Rect.fromLTWH(32, linha.center.dy - 14, 28, 28));
+      expect(
+        t
+            .widget<Icon>(
+              em('Losartana', find.byIcon(Icons.check_box_outline_blank)),
+            )
+            .color,
+        _cor.onSurfaceVariant,
+      );
+      final naMala = em('Losartana', find.text('Na mala'));
+      expect(r(t, naMala).left, vazio.right + 12);
+      expect(estilo(t, naMala).fontSize, 19);
+      expect(estilo(t, naMala).fontWeight, FontWeight.w400);
+      expect(los.bottom, linha.bottom + 16);
+
+      final met = r(t, cardDe('Metformina'));
+      expect(met.top, los.bottom + 24);
+      expect(
+        t.widget<Card>(cardDe('Metformina')).color,
+        isNot(c.errorContainer),
+      );
+      expect(find.text('Levar 10 comprimidos'), findsOneWidget);
+      final fotoM = r(t, em('Metformina', find.byType(FotoRemedio)));
+      final cheio = em('Metformina', find.byIcon(Icons.check_box));
+      expect(r(t, cheio).center.dy, closeTo(fotoM.bottom + 16 + 24, 0.5));
+      expect(t.widget<Icon>(cheio).color, _cor.primary);
+      expect(met.bottom, fotoM.bottom + 16 + 48 + 16);
+      rodape(
+        t,
+        find.widgetWithText(FilledButton, 'Conferir antes de sair'),
+        64,
+      );
+
+      await t.tap(naMala);
+      await assentar(t);
+      final mala = await t.runAsync(db.mala);
+      expect(
+        mala!.firstWhere((i) => i.remedio.nome == 'Losartana').naMala,
+        isTrue,
+      );
+      await fechar(t, db);
+    });
+
+    testWidgets('T14 medidas', (t) async {
+      final db = await ir(t, 'T14');
+      expect(estilo(t, find.text('Antes de sair')).fontSize, 24);
+      final mala = r(t, find.byIcon(Icons.luggage_outlined));
+      expect(mala, const Rect.fromLTWH(180 - 36, 80, 72, 72));
+      expect(
+        t.widget<Icon>(find.byIcon(Icons.luggage_outlined)).color,
+        _cor.primary,
+      );
+      final titulo = find.text('Pegou os remédios?');
+      expect(r(t, titulo).top, mala.bottom + 24);
+      expect(r(t, titulo).center.dx, closeTo(180, 0.5));
+      expect(estilo(t, titulo).fontSize, 30);
+      expect(estilo(t, titulo).fontWeight, FontWeight.w500);
+      final card = r(t, find.byType(Card));
+      expect(
+        card,
+        Rect.fromLTWH(16, r(t, titulo).bottom + 24, 328, card.height),
+      );
+      final l1 = r(
+        t,
+        find
+            .ancestor(
+              of: find.text('Losartana · 20'),
+              matching: find.byType(InkWell),
+            )
+            .first,
+      );
+      final l2 = r(
+        t,
+        find
+            .ancestor(
+              of: find.text('Metformina · 10'),
+              matching: find.byType(InkWell),
+            )
+            .first,
+      );
+      expect(l1, Rect.fromLTWH(32, card.top + 16, 296, 48));
+      expect(l2, Rect.fromLTWH(32, l1.bottom + 16, 296, 48));
+      expect(card.bottom, l2.bottom + 16);
+      expect(
+        find.byIcon(Icons.check_box),
+        findsOneWidget,
+        reason: 'marcado na hora',
+      );
+      expect(find.byIcon(Icons.check_box_outline_blank), findsOneWidget);
+      expect(estilo(t, find.text('Losartana · 20')).fontSize, 19);
+      final peguei = find.widgetWithText(FilledButton, 'Peguei tudo');
+      rodape(t, peguei, 64);
+      final depois = r(
+        t,
+        find.widgetWithText(TextButton, 'Lembrar mais tarde'),
+      );
+      expect(depois, Rect.fromLTWH(16, r(t, peguei).bottom + 12, 328, 56));
+      expect(depois.bottom, 720 - 16);
+
+      await t.tap(peguei);
+      await assentar(t);
+      expect((await t.runAsync(db.viagem))!.conferidaEm, _agora);
+      expect(find.byType(Navegacao), findsOneWidget);
+      expect(
+        find.text('Pegou os remédios?'),
+        findsNothing,
+        reason: 'volta ao início',
+      );
+      await fechar(t, db);
+    });
+  });
+
+  testWidgets('T14 começa desmarcado; lembrar mais tarde adia 30 min', (
+    t,
+  ) async {
+    final db = await ir(t, 'T13');
+    await _ir(t, 'Conferir antes de sair');
+    expect(find.byIcon(Icons.check_box), findsNothing);
+    expect(find.byIcon(Icons.check_box_outline_blank), findsNWidgets(2));
+    await t.tap(find.text('Lembrar mais tarde'));
+    await assentar(t);
+    final v = (await t.runAsync(db.viagem))!;
+    expect(v.lembrarDepois, _agora.add(const Duration(minutes: 30)));
+    expect(v.conferidaEm, isNull);
+    expect(find.text('Pegou os remédios?'), findsNothing);
+    await fechar(t, db);
   });
 
   group('T18 Ajustar estoque', () {
