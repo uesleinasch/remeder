@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:remeder/app.dart';
 import 'package:remeder/core/banco.dart';
 import 'package:remeder/core/banco_scope.dart';
+import 'package:remeder/core/clima.dart';
 import 'package:remeder/core/doses.dart';
 import 'package:remeder/core/estoque.dart';
 import 'package:remeder/core/foto.dart';
@@ -130,6 +131,7 @@ Future<void> _semearViagens(
   WidgetTester t, {
   bool mala = false,
   bool passadas = false,
+  bool longe = false,
 }) async {
   final banco = BancoScope.of(t.element(find.byType(Navegacao)));
   ViagensCompanion viagem(
@@ -153,8 +155,8 @@ Future<void> _semearViagens(
         viagem(
           1,
           'Florianópolis',
-          DateTime(2026, 12, 20),
-          DateTime(2026, 12, 27),
+          longe ? DateTime(2027, 3, 10) : DateTime(2026, 12, 20),
+          longe ? DateTime(2027, 3, 17) : DateTime(2026, 12, 27),
           'Levar o cartão do plano de saúde.',
         ),
       );
@@ -196,8 +198,8 @@ Future<void> _abrirViagens(WidgetTester t) async {
   await assentar(t);
 }
 
-Future<void> _t20(WidgetTester t) async {
-  await _semearViagens(t, mala: true);
+Future<void> _t20(WidgetTester t, {bool longe = false}) async {
+  await _semearViagens(t, mala: true, longe: longe);
   await _abrirViagens(t);
   await _ir(t, 'Florianópolis');
 }
@@ -515,6 +517,25 @@ final Map<String, (_Caminho, bool)> _telas = {
     false,
   ),
   'T20': (_t20, false),
+  'T20b': (
+    (t) async {
+      buscarClima = (v, hoje) async => Clima(
+        minima: 20.1,
+        maxima: 29.3,
+        diasDeChuva: 2,
+        anoTipico: janelaDoClima(v, hoje)!.anoTipico,
+      );
+      await _t20(t, longe: true);
+    },
+    false,
+  ),
+  'T20c': (
+    (t) async {
+      buscarClima = (_, _) async => throw const SocketException('sem rede');
+      await _t20(t);
+    },
+    false,
+  ),
   'T13': (
     (t) async {
       await _t20(t);
@@ -546,13 +567,19 @@ void main() {
   final leitura = lerFaltando;
   final pedido = pedirPermissao;
   final mapa = abrirMapa;
-  setUp(() => relogio = () => _agora);
+  final clima = buscarClima;
+  setUp(() {
+    relogio = () => _agora;
+    buscarClima = (_, _) async =>
+        const Clima(minima: 19.2, maxima: 28.4, diasDeChuva: 3);
+  });
   tearDown(() {
     relogio = DateTime.now;
     tirarFoto = camera;
     lerFaltando = leitura;
     pedirPermissao = pedido;
     abrirMapa = mapa;
+    buscarClima = clima;
     permissoesFaltando.value = {};
   });
 
@@ -1999,7 +2026,39 @@ void main() {
       expect(r(t, sub).topLeft, const Offset(16, 80));
       expect(estilo(t, sub).fontSize, 17);
       expect(estilo(t, sub).color, _cor.onSurfaceVariant);
-      var acima = r(t, sub).bottom + 8 + 8 - 24;
+      final clima = r(t, cardDe('Clima em Florianópolis'));
+      expect(
+        clima,
+        Rect.fromLTWH(16, r(t, sub).bottom + 8 + 8, 328, clima.height),
+      );
+      final nuvem = r(t, find.byIcon(Icons.filter_drama_outlined));
+      expect(nuvem.left, 32);
+      expect(r(t, find.text('Clima em Florianópolis')).left, nuvem.right + 12);
+      expect(r(t, find.text('Clima em Florianópolis')).top, clima.top + 16);
+      final previsao = find.text('Previsão para os dias da viagem');
+      expect(
+        r(t, previsao).top,
+        r(t, find.text('Clima em Florianópolis')).bottom,
+      );
+      var x = 32.0;
+      for (final (rotulo, valor) in [
+        ('Mínima', '19°'),
+        ('Máxima', '28°'),
+        ('Chuva', '3 dias'),
+      ]) {
+        expect(r(t, find.text(rotulo)).left, closeTo(x, 0.01), reason: rotulo);
+        expect(r(t, find.text(rotulo)).top, r(t, previsao).bottom + 16);
+        expect(estilo(t, find.text(rotulo)).fontSize, 16);
+        expect(r(t, find.text(valor)).left, closeTo(x, 0.01), reason: valor);
+        expect(r(t, find.text(valor)).top, r(t, find.text(rotulo)).bottom);
+        expect(estilo(t, find.text(valor)).fontSize, 24);
+        expect(estilo(t, find.text(valor)).fontWeight, FontWeight.w500);
+        x += (296 - 24) / 3 + 12;
+      }
+      final fonte = find.text('Fonte: Open-Meteo');
+      expect(r(t, fonte).top, r(t, find.text('19°')).bottom + 16);
+      expect(clima.bottom, r(t, fonte).bottom + 16);
+      var acima = clima.bottom;
       for (final (ic, titulo, detalhe, fim) in [
         (
           Icons.luggage_outlined,
@@ -2045,6 +2104,12 @@ void main() {
         expect(seta.right, 344 - 16);
         acima = card.bottom;
       }
+      final pos = t
+          .state<ScrollableState>(find.byType(Scrollable).first)
+          .position;
+      pos.jumpTo(pos.maxScrollExtent);
+      await t.pump();
+      acima -= pos.pixels;
       final notas = cardDe('Anotações');
       expect(r(t, notas).top, acima + 24);
       final texto = find.text('Levar o cartão do plano de saúde.');
@@ -2057,6 +2122,64 @@ void main() {
       await t.tap(find.text('Ver no mapa'));
       await assentar(t);
       expect(pedidos, ['Florianópolis']);
+      await fechar(t, db);
+    });
+  });
+
+  group('T20b e T20c: clima típico e sem internet', () {
+    testWidgets('T20b típico da época', (t) async {
+      final db = await ir(t, 'T20b');
+      expect(find.text('10/03 a 17/03 · 8 dias'), findsOneWidget);
+      expect(
+        find.text('Típico da época: as mesmas datas em 2026'),
+        findsOneWidget,
+      );
+      expect(find.text('20°'), findsOneWidget);
+      expect(find.text('29°'), findsOneWidget);
+      expect(find.text('2 dias'), findsOneWidget);
+      expect(
+        find.text('A previsão aparece 16 dias antes da ida. Fonte: Open-Meteo'),
+        findsOneWidget,
+      );
+      await fechar(t, db);
+    });
+
+    testWidgets('destino não achado: sem card de clima e sem buraco', (
+      t,
+    ) async {
+      buscarClima = (_, _) async => null;
+      final db = await ir(t, 'T20');
+      expect(find.text('Clima em Florianópolis'), findsNothing);
+      final mala = find.ancestor(
+        of: find.text('Lista da mala'),
+        matching: find.byType(Card),
+      );
+      expect(
+        r(t, mala).top,
+        r(t, find.text('20/12 a 27/12 · 8 dias')).bottom + 8 + 8,
+      );
+      await fechar(t, db);
+    });
+
+    testWidgets('T20c sem internet', (t) async {
+      final db = await ir(t, 'T20c');
+      final card = find.ancestor(
+        of: find.text('Clima em Florianópolis'),
+        matching: find.byType(Card),
+      );
+      expect(
+        find.descendant(
+          of: card,
+          matching: find.byIcon(Icons.cloud_off_outlined),
+        ),
+        findsOneWidget,
+      );
+      final aviso = find.text(
+        'Sem internet agora. O clima aparece quando conectar.',
+      );
+      expect(aviso, findsOneWidget);
+      expect(find.text('Mínima'), findsNothing);
+      expect(r(t, card).bottom, r(t, aviso).bottom + 16);
       await fechar(t, db);
     });
   });
