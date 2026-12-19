@@ -1,4 +1,7 @@
+import 'dart:ui' show DartPluginRegistrant;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
 import 'app.dart';
@@ -29,4 +32,24 @@ Future<void> main() async {
       await avisos.agendar(await banco.lembretes());
     },
   );
+}
+
+// Chamada pelo ReagendarReceiver.kt (fuso, hora, reboot e atualização).
+@pragma('vm:entry-point')
+Future<void> reagendarEmSegundoPlano() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  DartPluginRegistrant.ensureInitialized();
+  try {
+    await initializeDateFormatting('pt_BR');
+    final banco = Banco();
+    try {
+      final avisos = Notificacoes(banco);
+      await avisos.iniciar(pedirPermissao: false);
+      await avisos.agendar(await banco.lembretes());
+    } finally {
+      await banco.close();
+    }
+  } finally {
+    await const MethodChannel('remeder/reagendar').invokeMethod('fim');
+  }
 }

@@ -104,6 +104,29 @@ void main() {
     expect(l.first.corpo, '50 mg · 1 comprimido · 08:00');
   });
 
+  test(
+    'relógio pula (reboot, hora mudada): a agenda recomeça no novo agora',
+    () async {
+      final r = await db
+          .into(db.remedios)
+          .insert(RemediosCompanion.insert(nome: 'Losartana'));
+      await horario(r, 8 * 60);
+
+      final antes = await db.lembretes();
+      expect(antes.last.previstaPara, DateTime(2026, 12, 30, 8));
+
+      relogio = () => DateTime(2027, 1, 9, 23, 30);
+      var l = await db.lembretes();
+      expect(l.first.quando, DateTime(2027, 1, 10, 8));
+      expect(l.last.previstaPara, DateTime(2027, 1, 22, 8));
+
+      relogio = () => DateTime(2026, 12, 17, 7, 50);
+      l = await db.lembretes();
+      expect(l.first.quando, DateTime(2026, 12, 17, 8), reason: 'hora voltou');
+      expect(l.length, antes.length + 5);
+    },
+  );
+
   test('adiar 15 min até 3 vezes; dose tomada some da agenda', () async {
     final r = await db
         .into(db.remedios)
