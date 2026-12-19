@@ -107,6 +107,28 @@ class Preferencias extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+@DataClassName('Viagem')
+class Viagens extends Table {
+  IntColumn get id => integer().withDefault(const Constant(1))();
+  TextColumn get destino => text().nullable()();
+  DateTimeColumn get ida => dateTime()();
+  DateTimeColumn get volta => dateTime()();
+  DateTimeColumn get conferidaEm => dateTime().nullable()();
+  DateTimeColumn get lembrarDepois => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+class Malas extends Table {
+  IntColumn get remedioId =>
+      integer().references(Remedios, #id, onDelete: KeyAction.cascade)();
+  BoolColumn get naMala => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column> get primaryKey => {remedioId};
+}
+
 @DriftDatabase(
   tables: [
     Remedios,
@@ -117,13 +139,15 @@ class Preferencias extends Table {
     AjustesEstoque,
     Preferencias,
     Adiamentos,
+    Viagens,
+    Malas,
   ],
 )
 class Banco extends _$Banco {
   Banco([QueryExecutor? e]) : super(e ?? driftDatabase(name: 'remeder'));
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -197,6 +221,10 @@ class Banco extends _$Banco {
       from4To5: (m, schema) => m.createTable(schema.adiamentos),
       from5To6: (m, schema) =>
           m.addColumn(schema.preferencias, schema.preferencias.notificarDoses),
+      from6To7: (m, schema) async {
+        await m.createTable(schema.viagens);
+        await m.createTable(schema.malas);
+      },
     ),
     beforeOpen: (d) => customStatement('PRAGMA foreign_keys = ON'),
   );
