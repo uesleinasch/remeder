@@ -8,9 +8,11 @@ import '../../core/doses.dart';
 import '../../core/estoque.dart';
 import '../../core/extras.dart';
 import '../../core/formato.dart';
+import '../../core/permissoes.dart';
 import '../../core/tema.dart';
 import '../../core/titulo_tela.dart';
 import '../../core/widgets.dart';
+import '../ajustes/permissoes_page.dart';
 import '../compras/compra_form_page.dart';
 import '../remedios/remedio_form_page.dart';
 import '../remedios/dose_extra_folha.dart';
@@ -127,30 +129,42 @@ class _HojePageState extends State<HojePage> {
                               ];
                               final paraExtra = sos.data ?? const <Remedio>[];
                               // Seção: 8 de margem no topo do corpo, 32 depois de um card (24 + 8).
-                              return ListView(
-                                padding: const EdgeInsets.fromLTRB(
-                                  16,
-                                  8,
-                                  16,
-                                  8,
-                                ),
-                                children: [
-                                  ...recompra.separados(24),
-                                  if (recompra.isNotEmpty && itens.isNotEmpty)
-                                    const SizedBox(height: 24),
-                                  ...itens,
-                                  if (paraExtra.isNotEmpty) ...[
-                                    const SizedBox(height: 24),
-                                    OutlinedButton.icon(
-                                      icon: const Icon(
-                                        Icons.add_circle_outline,
-                                      ),
-                                      label: const Text('Tomar dose extra'),
-                                      onPressed: () =>
-                                          abrirDoseExtra(context, paraExtra),
+                              return ValueListenableBuilder(
+                                valueListenable: permissoesFaltando,
+                                builder: (context, faltando, _) {
+                                  final avisos = [
+                                    if (faltando.isNotEmpty)
+                                      _CardPermissoes(faltam: faltando.length),
+                                    ...recompra,
+                                  ];
+                                  return ListView(
+                                    padding: const EdgeInsets.fromLTRB(
+                                      16,
+                                      8,
+                                      16,
+                                      8,
                                     ),
-                                  ],
-                                ],
+                                    children: [
+                                      ...avisos.separados(24),
+                                      if (avisos.isNotEmpty && itens.isNotEmpty)
+                                        const SizedBox(height: 24),
+                                      ...itens,
+                                      if (paraExtra.isNotEmpty) ...[
+                                        const SizedBox(height: 24),
+                                        OutlinedButton.icon(
+                                          icon: const Icon(
+                                            Icons.add_circle_outline,
+                                          ),
+                                          label: const Text('Tomar dose extra'),
+                                          onPressed: () => abrirDoseExtra(
+                                            context,
+                                            paraExtra,
+                                          ),
+                                        ),
+                                      ],
+                                    ],
+                                  );
+                                },
                               );
                             },
                           ),
@@ -202,6 +216,60 @@ class _HojeVazio extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class _CardPermissoes extends StatelessWidget {
+  const _CardPermissoes({required this.faltam});
+  final int faltam;
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    return Card(
+      color: tema.colorScheme.errorContainer,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 16,
+          children: [
+            Row(
+              spacing: 12,
+              children: [
+                const Icon(Icons.notifications_off_outlined),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Lembretes podem falhar',
+                        style: tema.textTheme.titleMedium,
+                      ),
+                      Text(
+                        faltam == 1
+                            ? 'Falta 1 permissão.'
+                            : 'Faltam $faltam permissões.',
+                        style: tema.textTheme.bodyMedium?.copyWith(
+                          color: tema.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            OutlinedButton(
+              style: botaoDeCard,
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const PermissoesPage()),
+              ),
+              child: const Text('Ativar permissões'),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

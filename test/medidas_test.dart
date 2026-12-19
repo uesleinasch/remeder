@@ -10,6 +10,7 @@ import 'package:remeder/core/banco.dart';
 import 'package:remeder/core/banco_scope.dart';
 import 'package:remeder/core/doses.dart';
 import 'package:remeder/core/foto.dart';
+import 'package:remeder/core/permissoes.dart';
 import 'package:remeder/core/tipo.dart';
 import 'package:remeder/core/widgets.dart';
 
@@ -120,6 +121,13 @@ Iterable<String> _palavrasPartidas(WidgetTester t) sync* {
 }
 
 typedef _Caminho = Future<void> Function(WidgetTester t);
+
+Future<void> _semPermissoes(WidgetTester t) async {
+  const faltam = {Permissao.alarme, Permissao.bateria};
+  lerFaltando = () async => faltam;
+  permissoesFaltando.value = faltam;
+  await assentar(t);
+}
 
 Future<void> _t3(WidgetTester t) => _ir(t, 'Remédios');
 Future<void> _t4(WidgetTester t) async {
@@ -386,15 +394,28 @@ final Map<String, (_Caminho, bool)> _telas = {
     false,
   ),
   'T8b': ((t) => _ir(t, 'Compras'), true),
+  'T1d': (_semPermissoes, false),
+  'T15': (
+    (t) async {
+      await _semPermissoes(t);
+      await _ir(t, 'Ativar permissões');
+    },
+    false,
+  ),
 };
 
 void main() {
   setUpAll(_carregarFontes);
   final camera = tirarFoto;
+  final leitura = lerFaltando;
+  final pedido = pedirPermissao;
   setUp(() => relogio = () => _agora);
   tearDown(() {
     relogio = DateTime.now;
     tirarFoto = camera;
+    lerFaltando = leitura;
+    pedirPermissao = pedido;
+    permissoesFaltando.value = {};
   });
 
   Future<Banco> ir(WidgetTester t, String tela, {double escala = 1}) async {
@@ -1404,6 +1425,150 @@ void main() {
       await t.tap(find.widgetWithText(FilledButton, 'Salvar').last);
       await assentar(t);
       expect(find.text('Quando faltar 6 dias'), findsOneWidget);
+      await fechar(t, db);
+    });
+  });
+
+  group('T1d aviso de permissão e T15 Permissões', () {
+    testWidgets('T1d medidas', (t) async {
+      final db = await ir(t, 'T1d');
+      final sub = r(t, find.text('Quinta, 17 de dezembro'));
+      final cartao = find.ancestor(
+        of: find.text('Lembretes podem falhar'),
+        matching: find.byType(Card),
+      );
+      final card = r(t, cartao);
+      expect(card.top, sub.bottom + 8 + 8);
+      expect(card.left, 16);
+      expect(card.width, 328);
+      expect(t.widget<Card>(cartao).color, const Color(0xFFF9DEDC));
+      final ic = r(t, find.byIcon(Icons.notifications_off_outlined));
+      expect(ic.size, const Size(28, 28));
+      expect(ic.left, 32);
+      final nome = find.text('Lembretes podem falhar');
+      expect(r(t, nome).left, ic.right + 12);
+      expect(r(t, nome).top, card.top + 16);
+      expect(estilo(t, nome).fontSize, 19);
+      expect(estilo(t, nome).fontWeight, FontWeight.w500);
+      final falta = find.text('Faltam 2 permissões.');
+      expect(r(t, falta).top, r(t, nome).bottom);
+      expect(estilo(t, falta).fontSize, 16);
+      expect(estilo(t, falta).color, _cor.onSurfaceVariant);
+      expect(
+        ic.center.dy,
+        closeTo((r(t, nome).top + r(t, falta).bottom) / 2, 0.5),
+      );
+      final botao = r(
+        t,
+        find.widgetWithText(OutlinedButton, 'Ativar permissões'),
+      );
+      expect(botao.top, r(t, falta).bottom + 16);
+      expect(botao.left, 32);
+      expect(botao.width, 296);
+      expect(botao.height, 48);
+      expect(card.bottom, botao.bottom + 16);
+      final recompra = r(t, find.byType(Card).at(1));
+      expect(recompra.top, card.bottom + 24, reason: 'aviso antes da recompra');
+      await fechar(t, db);
+    });
+
+    testWidgets('T15 medidas', (t) async {
+      final db = await ir(t, 'T15');
+      final pedidas = <Permissao>[];
+      pedirPermissao = (p) async => pedidas.add(p);
+      expect(t.getSize(find.byType(AppBar)).height, 64);
+      expect(find.byIcon(Icons.arrow_back), findsOneWidget);
+      final titulo = find.text('Permissões');
+      expect(estilo(t, titulo).fontSize, 24);
+      final sub = find.text('Para os lembretes tocarem na hora certa.');
+      expect(r(t, sub).topLeft, const Offset(16, 64 + 16));
+      expect(estilo(t, sub).fontSize, 17);
+      expect(estilo(t, sub).color, _cor.onSurfaceVariant);
+
+      final nomes = [
+        'Notificações',
+        'Alarme no horário exato',
+        'Sem limite de bateria',
+        'Mostrar sobre outros apps',
+      ];
+      final icones = [
+        Icons.notifications_outlined,
+        Icons.alarm_outlined,
+        Icons.battery_full_outlined,
+        Icons.layers_outlined,
+      ];
+      var acima = r(t, sub).bottom + 8 + 8 - 24;
+      for (final (i, n) in nomes.indexed) {
+        if (find.text(n).hitTestable().evaluate().isEmpty) {
+          await t.scrollUntilVisible(
+            find.text(n),
+            200,
+            scrollable: find.byType(Scrollable).first,
+          );
+          await t.pump();
+          acima = r(
+            t,
+            find.ancestor(
+              of: find.text(nomes[i - 1]),
+              matching: find.byType(Card),
+            ),
+          ).bottom;
+        }
+        final card = r(
+          t,
+          find.ancestor(of: find.text(n), matching: find.byType(Card)),
+        );
+        expect(card.top, acima + 24, reason: n);
+        expect(card.left, 16);
+        expect(card.width, 328);
+        final ic = r(t, find.byIcon(icones[i]));
+        expect(ic.size, const Size(28, 28), reason: n);
+        expect(ic.left, 32);
+        expect(r(t, find.text(n)).left, ic.right + 12);
+        expect(r(t, find.text(n)).top, card.top + 16);
+        expect(estilo(t, find.text(n)).fontSize, 19);
+        expect(estilo(t, find.text(n)).fontWeight, FontWeight.w500);
+        final desligada = i == 1 || i == 2;
+        final status = find.descendant(
+          of: find.ancestor(of: find.text(n), matching: find.byType(Card)),
+          matching: find.text(desligada ? 'Desativada' : 'Ativada'),
+        );
+        final marca = find.descendant(
+          of: find.ancestor(of: find.text(n), matching: find.byType(Card)),
+          matching: find.byIcon(
+            desligada ? Icons.warning_amber : Icons.check_circle,
+          ),
+        );
+        expect(t.getSize(marca), const Size(18, 18));
+        expect(
+          t.widget<Icon>(marca).color,
+          desligada ? _cor.error : _cor.primary,
+        );
+        expect(r(t, marca).left, r(t, find.text(n)).left);
+        expect(r(t, status).left, r(t, marca).right + 4);
+        expect(r(t, status).top, closeTo(r(t, find.text(n)).bottom, 0.5));
+        expect(estilo(t, status).fontSize, 16);
+        expect(estilo(t, status).color, _cor.onSurfaceVariant);
+        final ativar = find.descendant(
+          of: find.ancestor(of: find.text(n), matching: find.byType(Card)),
+          matching: find.widgetWithText(OutlinedButton, 'Ativar'),
+        );
+        if (desligada) {
+          final b = r(t, ativar);
+          expect(b.top, r(t, status).bottom + 16);
+          expect(b.left, 32);
+          expect(b.width, 296);
+          expect(b.height, 48);
+          expect(card.bottom, b.bottom + 16);
+        } else {
+          expect(ativar, findsNothing);
+          expect(card.bottom, r(t, status).bottom + 16);
+        }
+        acima = card.bottom;
+      }
+      await t.tap(find.widgetWithText(OutlinedButton, 'Ativar').last);
+      await assentar(t);
+      expect(pedidas, [Permissao.bateria]);
       await fechar(t, db);
     });
   });
