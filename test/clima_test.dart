@@ -64,4 +64,20 @@ void main() {
       );
     },
   );
+
+  test('busca no Open-Meteo: texto todo, depois a cidade e o resto', () {
+    expect(buscasDoDestino('são paulo-sp'), ['são paulo-sp', 'são paulo']);
+    expect(
+      buscasDoDestino(
+        'Rua Augusta, 500 - Consolação, São Paulo - SP, 01305-000',
+      ),
+      [
+        'Rua Augusta, 500 - Consolação, São Paulo - SP, 01305-000',
+        'São Paulo',
+        'Consolação',
+        'Rua Augusta',
+      ],
+    );
+    expect(buscasDoDestino('Florianópolis'), ['Florianópolis']);
+  });
 }
