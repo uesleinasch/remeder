@@ -76,8 +76,6 @@ class Notificacoes {
 
   Future<void> iniciar({bool pedirPermissao = true}) async {
     fusos.initializeTimeZones();
-    final fuso = await FlutterTimezone.getLocalTimezone();
-    tz.setLocalLocation(tz.getLocation(fuso.identifier));
     await _plugin.initialize(
       settings: const InitializationSettings(
         android: AndroidInitializationSettings('ic_notificacao'),
@@ -119,6 +117,8 @@ class Notificacoes {
       _fila = _fila.catchError((_) {}).then((_) => _agendar(lembretes));
 
   Future<void> _agendar(List<Lembrete> lembretes) async {
+    final fuso = await FlutterTimezone.getLocalTimezone();
+    tz.setLocalLocation(tz.getLocation(fuso.identifier));
     await _plugin.cancelAllPendingNotifications();
     for (final (i, l) in lembretes.take(_maximo).indexed) {
       await _plugin.zonedSchedule(
