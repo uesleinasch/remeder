@@ -182,8 +182,9 @@ class ConferenciaPage extends StatefulWidget {
 class _ConferenciaPageState extends State<ConferenciaPage> {
   final _pegos = <int>{};
 
-  void _voltarAoInicio() =>
-      Navigator.of(context).popUntil((rota) => rota.isFirst);
+  void _voltarAoInicio() {
+    if (mounted) Navigator.of(context).popUntil((rota) => rota.isFirst);
+  }
 
   @override
   Widget build(BuildContext context) {

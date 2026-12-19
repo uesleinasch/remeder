@@ -1921,6 +1921,22 @@ void main() {
     });
   });
 
+  testWidgets('T14 começa desmarcado; lembrar mais tarde adia 30 min', (
+    t,
+  ) async {
+    final db = await ir(t, 'T13');
+    await _ir(t, 'Conferir antes de sair');
+    expect(find.byIcon(Icons.check_box), findsNothing);
+    expect(find.byIcon(Icons.check_box_outline_blank), findsNWidgets(2));
+    await t.tap(find.text('Lembrar mais tarde'));
+    await assentar(t);
+    final v = (await t.runAsync(db.viagem))!;
+    expect(v.lembrarDepois, _agora.add(const Duration(minutes: 30)));
+    expect(v.conferidaEm, isNull);
+    expect(find.text('Pegou os remédios?'), findsNothing);
+    await fechar(t, db);
+  });
+
   group('T18 Ajustar estoque', () {
     testWidgets('medidas', (t) async {
       final db = await ir(t, 'T18');
