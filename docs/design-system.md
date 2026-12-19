@@ -17,7 +17,7 @@ Ordem das fontes da verdade: CSS do quadro (`docs/mockup/T<n>-*.dc.html`) > `doc
 
 | Uso | Componente M3 |
 |---|---|
-| Cabeçalho | `AppBar` (top app bar M3) com fundo `primaryContainer` e texto `onPrimaryContainer`: abas mostram só "Remeder" (sem menu); telas internas mostram seta de voltar + título da tela |
+| Cabeçalho | `AppBar` (top app bar M3) com fundo `primaryContainer` e texto `onPrimaryContainer`: abas mostram "Remeder" e o ícone de mala à direita (→ T19, Viagens); telas internas mostram seta de voltar + título da tela |
 | Navegação principal | `NavigationBar` (4 destinos: Hoje, Remédios, Compras, Ajustes) |
 | Ação principal por dose | `FilledButton` 64dp ("Tomei") |
 | Ação secundária | `OutlinedButton` / `TextButton` ("Adiar", "Pular") |
