@@ -3,12 +3,14 @@ import 'package:flutter/material.dart';
 
 import '../../core/banco.dart';
 import '../../core/banco_scope.dart';
+import '../../core/caixa.dart';
 import '../../core/estoque.dart';
 import '../../core/formato.dart';
 import '../../core/foto.dart';
 import '../../core/tipo.dart';
 import '../../core/widgets.dart';
 import 'horarios_page.dart';
+import 'ler_codigo_page.dart';
 
 const _intervalos = [1, 2, 3, 4, 6, 8, 12, 24];
 const _maximos = [1, 2, 3, 4, 5, 6, 8];
@@ -133,6 +135,20 @@ class _RemedioFormPageState extends State<RemedioFormPage> {
     if (caminho != null && mounted) setState(() => _foto = caminho);
   }
 
+  Future<void> _lerCodigo() async {
+    final caixa = await Navigator.of(context)
+        .push<Caixa>(MaterialPageRoute(builder: (_) => const LerCodigoPage()));
+    if (caixa == null || !mounted) return;
+    _trocarTipo(caixa.tipo);
+    setState(() {
+      _nome.text = caixa.nome;
+      if (_tipo.unidadesDosagem.contains(caixa.unidade)) {
+        _dosagem.text = caixa.dosagem!;
+        _unidade = caixa.unidade!;
+      }
+    });
+  }
+
   String? _escolha(Object? v) => _seNecessario && v == null ? 'Escolha' : null;
 
   @override
@@ -155,7 +171,7 @@ class _RemedioFormPageState extends State<RemedioFormPage> {
               OutlinedButton.icon(
                 icon: const Icon(Icons.qr_code_scanner),
                 label: const Text('Ler código da caixa'),
-                onPressed: null,
+                onPressed: _lerCodigo,
               ),
             CampoRotulado(
               rotulo: 'Nome',

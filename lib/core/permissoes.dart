@@ -25,5 +25,8 @@ Future<void> Function(Permissao) pedirPermissao = (p) async {
   await _canal.invokeMethod('ativar', p.name);
 };
 
+Future<void> Function() abrirAjustesDaCamera = () =>
+    _canal.invokeMethod('ativar', 'camera');
+
 Future<void> conferirPermissoes() async =>
     permissoesFaltando.value = await lerFaltando();
