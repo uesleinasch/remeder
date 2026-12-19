@@ -14,13 +14,13 @@ const repeticoes = 4;
 const horaDaRecompra = 9;
 const horaDaVespera = 20;
 const horaDaIda = 8;
-const payloadViagem = 'viagem';
 
 class Lembrete {
   const Lembrete({
     this.horarioId,
     this.previstaPara,
     this.remedioId,
+    this.viagemId,
     required this.quando,
     required this.titulo,
     required this.corpo,
@@ -30,6 +30,7 @@ class Lembrete {
   final int? horarioId;
   final DateTime? previstaPara;
   final int? remedioId;
+  final int? viagemId;
   final DateTime quando;
   final String titulo;
   final String corpo;
@@ -37,7 +38,7 @@ class Lembrete {
   final Duration? somePor;
 
   bool get ehDose => horarioId != null;
-  bool get ehViagem => horarioId == null && remedioId == null;
+  bool get ehViagem => viagemId != null;
 
   static String payloadDaDose(int horarioId, DateTime previstaPara) =>
       '$horarioId|${previstaPara.toIso8601String()}';
@@ -45,16 +46,20 @@ class Lembrete {
   String get payload => ehDose
       ? payloadDaDose(horarioId!, previstaPara!)
       : ehViagem
-      ? payloadViagem
+      ? 'viagem|$viagemId'
       : 'remedio|$remedioId';
 
-  static int? doRemedio(String? payload) {
+  static int? _id(String prefixo, String? payload) {
     final partes = payload?.split('|');
-    if (partes == null || partes.length != 2 || partes[0] != 'remedio') {
+    if (partes == null || partes.length != 2 || partes[0] != prefixo) {
       return null;
     }
     return int.tryParse(partes[1]);
   }
+
+  static int? doRemedio(String? payload) => _id('remedio', payload);
+
+  static int? daViagem(String? payload) => _id('viagem', payload);
 
   static (int, DateTime)? daDose(String? payload) {
     final partes = payload?.split('|');
@@ -149,6 +154,7 @@ List<Lembrete> lembretesDaViagem(Viagem v, DateTime agora) {
         if (inicio.add(repetirACada * k) case final quando
             when quando.isAfter(agora))
           Lembrete(
+            viagemId: v.id,
             quando: quando,
             titulo: 'Pegou os remédios?',
             corpo: diasEntre(quando, v.ida) == 0
@@ -202,7 +208,7 @@ extension LembretesQueries on Banco {
           adiados: {for (final a in as) (a.horarioId, a.previstaPara): a},
         ),
       ...recompra,
-      if (await viagem() case final v?) ...lembretesDaViagem(v, agora),
+      for (final v in await viagensFuturas()) ...lembretesDaViagem(v, agora),
     ]..sort((a, b) => a.quando.compareTo(b.quando));
   }
 

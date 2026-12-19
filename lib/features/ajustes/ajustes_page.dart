@@ -6,7 +6,7 @@ import '../../core/permissoes.dart';
 import '../../core/semaforo.dart';
 import '../../core/titulo_tela.dart';
 import '../../core/widgets.dart';
-import '../viagem/viagem_page.dart';
+import '../viagem/viagens_page.dart';
 import 'permissoes_page.dart';
 
 class AjustesPage extends StatelessWidget {
@@ -50,7 +50,7 @@ class AjustesPage extends StatelessWidget {
                 },
               ),
               const SizedBox(height: 24),
-              _Linha(
+              CardDeLinha(
                 icone: Icons.verified_user_outlined,
                 titulo: 'Permissões',
                 detalhe: 'Notificações, alarme e bateria',
@@ -62,12 +62,12 @@ class AjustesPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 24),
-              _Linha(
+              CardDeLinha(
                 icone: Icons.luggage_outlined,
                 titulo: 'Modo viagem',
                 detalhe: 'Lista da mala e lembretes',
                 fim: const Icon(Icons.chevron_right),
-                onTap: () => abrirViagem(context),
+                onTap: () => abrirViagens(context),
               ),
             ],
           ),
@@ -96,7 +96,7 @@ class _LinhaChave extends StatelessWidget {
     stream: valor,
     builder: (context, snap) {
       final ligado = snap.data ?? false;
-      return _Linha(
+      return CardDeLinha(
         icone: icone,
         titulo: titulo,
         detalhe: detalhe,
@@ -117,52 +117,6 @@ class _LinhaChave extends StatelessWidget {
       );
     },
   );
-}
-
-class _Linha extends StatelessWidget {
-  const _Linha({
-    required this.icone,
-    required this.titulo,
-    this.detalhe,
-    required this.fim,
-    this.onTap,
-  });
-  final IconData icone;
-  final String titulo;
-  final String? detalhe;
-  final Widget fim;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final tema = Theme.of(context);
-    return Card(
-      child: InkWell(
-        customBorder: tema.cardTheme.shape,
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: LinhaAdaptavel(
-            inicio: Icon(icone),
-            meio: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(titulo, style: tema.textTheme.titleMedium),
-                if (detalhe != null)
-                  Text(
-                    detalhe!,
-                    style: tema.textTheme.bodyMedium?.copyWith(
-                      color: tema.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-              ],
-            ),
-            fim: fim,
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 class _CardAvisoRecompra extends StatelessWidget {
@@ -195,7 +149,7 @@ class _CardAvisoRecompra extends StatelessWidget {
     stream: BancoScope.of(context).watchDiasAviso(),
     builder: (context, snap) {
       final dias = snap.data ?? 7;
-      return _Linha(
+      return CardDeLinha(
         icone: Icons.shopping_cart_outlined,
         titulo: 'Aviso de recompra',
         detalhe: dias == 1 ? 'Quando faltar 1 dia' : 'Quando faltar $dias dias',

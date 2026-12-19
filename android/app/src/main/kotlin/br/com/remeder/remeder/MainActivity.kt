@@ -21,6 +21,14 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "remeder/mapa")
+            .setMethodCallHandler { chamada, resposta ->
+                val busca = Uri.encode(chamada.arguments as String)
+                val mapa = Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=$busca"))
+                val site = Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/maps/search/?api=1&query=$busca"))
+                startActivity(if (mapa.resolveActivity(packageManager) != null) mapa else site)
+                resposta.success(null)
+            }
         semaforo = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "remeder/semaforo").apply {
             setMethodCallHandler { chamada, resposta ->
                 when (chamada.method) {
