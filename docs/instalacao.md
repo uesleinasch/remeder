@@ -43,4 +43,4 @@ adb -s <serial> shell dumpsys package br.com.remeder.remeder | grep -E 'versionC
 
 ## Depois
 
-- [ ] Tag e PR para `main` como em `docs/fluxo-git.md` (Versão); o merge em `main` é do usuário.
+- [ ] Tag e PR para `main` como em `docs/fluxo-git.md` (Versão). A tag gera a Release no GitHub com o APK assinado (`release.yml`); o APK da Release instala por cima do gerado aqui, pois a chave é a mesma.
