@@ -61,6 +61,11 @@ gh pr create --base main --head production --title "chore(release): leva vX.Y.Z 
 # parar aqui: o usuário aprova e faz o merge para main
 ```
 
+O push da tag `vX.Y.Z` dispara `release.yml`: confere que a tag bate com `version:` do
+`pubspec.yaml`, compila e assina o APK com a chave dos Secrets (`REMEDER_KEYSTORE_B64` e
+`REMEDER_KEY_PASSWORD`, cópia de `~/.android`), confere o certificado e cria a Release no GitHub com
+`remeder-vX.Y.Z.apk`.
+
 O APK de release é assinado com a chave `~/.android/remeder-release.jks`, cujas senhas ficam em
 `~/.android/remeder-key.properties`, as duas fora do repo e com cópia guardada pelo usuário. Sem
 elas o `flutter build apk --release` sai sem assinatura e não instala; com outra chave, o Android
