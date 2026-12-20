@@ -60,3 +60,9 @@ git tag -a vX.Y.Z -m "vX.Y.Z" && git push origin vX.Y.Z
 gh pr create --base main --head production --title "chore(release): leva vX.Y.Z para main" --body "..."
 # parar aqui: o usuário aprova e faz o merge para main
 ```
+
+O APK de release é assinado com a chave `~/.android/remeder-release.jks`, cujas senhas ficam em
+`~/.android/remeder-key.properties`, as duas fora do repo e com cópia guardada pelo usuário. Sem
+elas o `flutter build apk --release` sai sem assinatura e não instala; com outra chave, o Android
+recusa instalar por cima. Cada versão sobe o número depois do `+` em `version:` do `pubspec.yaml`
+(versionCode).
