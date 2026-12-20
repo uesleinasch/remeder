@@ -96,6 +96,7 @@ class MainActivity : FlutterActivity() {
                 .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
             "alarme" -> Intent("android.settings.REQUEST_SCHEDULE_EXACT_ALARM", pacote)
             "bateria" -> Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, pacote)
+            "camera" -> Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pacote)
             else -> Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, pacote)
         }
     }

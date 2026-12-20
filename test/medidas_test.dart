@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:remeder/app.dart';
 import 'package:remeder/core/banco.dart';
 import 'package:remeder/core/banco_scope.dart';
+import 'package:remeder/core/caixa.dart';
 import 'package:remeder/core/clima.dart';
 import 'package:remeder/core/doses.dart';
 import 'package:remeder/core/estoque.dart';
@@ -222,6 +223,15 @@ Future<void> _semPermissoes(WidgetTester t) async {
 }
 
 Future<void> _t3(WidgetTester t) => _ir(t, 'Remédios');
+
+ValueChanged<String>? _lerCodigo;
+VoidCallback? _negarCamera;
+Future<void> _t9(WidgetTester t) async {
+  await _t3(t);
+  await _ir(t, 'Adicionar remédio');
+  await _ir(t, 'Ler código da caixa');
+}
+
 Future<void> _t4(WidgetTester t) async {
   await _t3(t);
   await _ir(t, 'Losartana');
@@ -559,6 +569,24 @@ final Map<String, (_Caminho, bool)> _telas = {
     },
     false,
   ),
+  'T9': (_t9, false),
+  'T9b': (
+    (t) async {
+      buscarCaixa = (_) async => null;
+      await _t9(t);
+      _lerCodigo!('7890000000000');
+      await assentar(t);
+    },
+    false,
+  ),
+  'T9c': (
+    (t) async {
+      await _t9(t);
+      _negarCamera!();
+      await assentar(t);
+    },
+    false,
+  ),
 };
 
 void main() {
@@ -568,8 +596,16 @@ void main() {
   final pedido = pedirPermissao;
   final mapa = abrirMapa;
   final clima = buscarClima;
+  final leitor = cameraDeCodigo;
+  final busca = buscarCaixa;
+  final ajustes = abrirAjustesDaCamera;
   setUp(() {
     relogio = () => _agora;
+    cameraDeCodigo = ({required aoLer, required aoNegar}) {
+      _lerCodigo = aoLer;
+      _negarCamera = aoNegar;
+      return const SizedBox.expand();
+    };
     buscarClima = (_, _) async =>
         const Clima(minima: 19.2, maxima: 28.4, diasDeChuva: 3);
   });
@@ -580,6 +616,9 @@ void main() {
     pedirPermissao = pedido;
     abrirMapa = mapa;
     buscarClima = clima;
+    cameraDeCodigo = leitor;
+    buscarCaixa = busca;
+    abrirAjustesDaCamera = ajustes;
     permissoesFaltando.value = {};
   });
 
@@ -1150,6 +1189,8 @@ void main() {
       expect(r(t, find.text('Novo remédio')).left, 72);
       final ler = find.widgetWithText(OutlinedButton, 'Ler código da caixa');
       expect(r(t, ler), const Rect.fromLTWH(16, 80, 328, 56));
+      expect(t.widget<OutlinedButton>(ler).onPressed, isNotNull);
+      expect(estilo(t, find.text('Ler código da caixa')).color, _cor.primary);
       expect(t.getSize(icone(ler)), const Size(28, 28));
       final nome = campo(t, 'Nome');
       expect(nome.top, closeTo(r(t, ler).bottom + 16, 0.5));
@@ -2798,6 +2839,184 @@ void main() {
       expect(t.getSize(vazio), const Size(72, 72));
       expect(find.byType(FloatingActionButton), findsNothing);
       rodapeVazio(t, 'Registrar compra');
+      await fechar(t, db);
+    });
+  });
+
+  group('T9 Ler código', () {
+    void visor(WidgetTester t, double fundo) {
+      final escuro = find.byWidgetPredicate(
+        (w) => w is ColoredBox && w.color == const Color(0xFF171D19),
+      );
+      final area = r(t, escuro);
+      expect(area, Rect.fromLTRB(0, 64, 360, fundo));
+      final moldura = find.byWidgetPredicate(
+        (w) =>
+            w is Container &&
+            w.constraints ==
+                const BoxConstraints.tightFor(width: 280, height: 160),
+      );
+      final m = r(t, moldura);
+      expect(m.size, const Size(280, 160));
+      expect(m.center.dx, 180);
+      final borda = t.widget<Container>(moldura).decoration! as BoxDecoration;
+      expect(borda.border, Border.all(color: Colors.white, width: 4));
+      expect(borda.borderRadius, BorderRadius.circular(16));
+      final texto = find.text(
+        'Aponte a câmera para o código de barras da caixa',
+      );
+      expect(r(t, texto).top, m.bottom + 24);
+      expect(r(t, texto).center.dx, 180);
+      expect(estilo(t, texto).fontSize, 19);
+      expect(estilo(t, texto).color, Colors.white);
+      expect(
+        m.top - area.top,
+        closeTo(area.bottom - r(t, texto).bottom, 0.5),
+        reason: 'centrado na vertical',
+      );
+    }
+
+    void digitar(WidgetTester t) {
+      final b = find.widgetWithText(OutlinedButton, 'Digitar à mão');
+      rodape(t, b, 56);
+      expect(r(t, b).bottom, 720 - 16);
+      expect(
+        t.getSize(find.byIcon(Icons.keyboard_outlined)),
+        const Size(28, 28),
+      );
+      expect(estilo(t, find.text('Digitar à mão')).color, _cor.primary);
+    }
+
+    testWidgets('T9 lendo', (t) async {
+      final db = await ir(t, 'T9');
+      expect(r(t, find.text('Ler código')).left, 72);
+      visor(t, 720 - 16 - 56 - 16);
+      digitar(t);
+      expect(find.byType(FilledButton), findsNothing);
+      expect(find.byType(Card), findsNothing);
+      await fechar(t, db);
+    });
+
+    testWidgets('T9b código não encontrado', (t) async {
+      final db = await ir(t, 'T9b');
+      final tentar = find.widgetWithText(FilledButton, 'Tentar de novo');
+      rodape(t, tentar, 64);
+      expect(t.getSize(find.byIcon(Icons.refresh)), const Size(28, 28));
+      final card = r(t, find.byType(Card));
+      expect(card.left, 16);
+      expect(card.width, 328);
+      expect(card.bottom, r(t, tentar).top - 16);
+      visor(t, card.top - 16);
+      expect(t.widget<Card>(find.byType(Card)).color, const Color(0xFFF9DEDC));
+      final erro = r(t, find.byIcon(Icons.error_outline));
+      expect(erro.size, const Size(28, 28));
+      expect(erro.left, 32);
+      final titulo = find.text('Código não encontrado');
+      expect(r(t, titulo).left, erro.right + 12);
+      expect(r(t, titulo).top, card.top + 16);
+      expect(estilo(t, titulo).fontSize, 19);
+      expect(estilo(t, titulo).fontWeight, FontWeight.w500);
+      final det = find.text('Tente de novo ou digite o nome do remédio.');
+      expect(r(t, det).top, r(t, titulo).bottom);
+      expect(r(t, det).bottom, card.bottom - 16);
+      expect(estilo(t, det).fontSize, 16);
+      expect(estilo(t, det).color, _cor.onSurfaceVariant);
+      expect(
+        r(t, find.widgetWithText(OutlinedButton, 'Digitar à mão')).top,
+        r(t, tentar).bottom + 12,
+      );
+      digitar(t);
+
+      buscarCaixa = (_) async => (
+        nome: 'Losartana Potássica',
+        tipo: null,
+        dosagem: '50',
+        unidade: 'mg',
+      );
+      _lerCodigo!('7891317427542');
+      await assentar(t);
+      expect(
+        find.text('Código não encontrado'),
+        findsOneWidget,
+        reason: 'só lê de novo depois de "Tentar de novo"',
+      );
+      await _ir(t, 'Tentar de novo');
+      expect(find.byType(Card), findsNothing);
+      _lerCodigo!('7891317427542');
+      await assentar(t);
+      expect(find.text('Novo remédio'), findsOneWidget);
+      await fechar(t, db);
+    });
+
+    testWidgets('T9c câmera negada', (t) async {
+      final db = await ir(t, 'T9c');
+      var pedidos = 0;
+      abrirAjustesDaCamera = () async => pedidos++;
+      final vazio = find.descendant(
+        of: find.byType(EstadoVazio),
+        matching: find.byIcon(Icons.no_photography_outlined),
+      );
+      expect(t.getSize(vazio), const Size(72, 72));
+      expect(r(t, vazio).center.dx, 180);
+      expect(t.widget<Icon>(vazio).color, _cor.primary);
+      expect(r(t, find.byType(EstadoVazio)).top, 64 + 8);
+      final frase = find.text('Sem acesso à câmera');
+      expect(estilo(t, frase).fontSize, 19);
+      expect(estilo(t, frase).fontWeight, FontWeight.w500);
+      expect(r(t, frase).top, r(t, vazio).bottom + 12);
+      final det = find.text(
+        'Para ler o código, permita o uso da câmera nos ajustes do celular.',
+      );
+      expect(r(t, det).top, r(t, frase).bottom + 12);
+      expect(estilo(t, det).fontSize, 16);
+      expect(estilo(t, det).color, _cor.onSurfaceVariant);
+      final permitir = find.widgetWithText(FilledButton, 'Permitir câmera');
+      rodape(t, permitir, 64);
+      expect(
+        t.getSize(find.byIcon(Icons.photo_camera_outlined)),
+        const Size(28, 28),
+      );
+      expect(
+        r(t, find.widgetWithText(OutlinedButton, 'Digitar à mão')).top,
+        r(t, permitir).bottom + 12,
+      );
+      digitar(t);
+      await t.tap(permitir);
+      await assentar(t);
+      expect(pedidos, 1);
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await assentar(t);
+      expect(find.text('Sem acesso à câmera'), findsNothing);
+      expect(
+        find.text('Aponte a câmera para o código de barras da caixa'),
+        findsOneWidget,
+      );
+      await fechar(t, db);
+    });
+
+    testWidgets('a caixa lida preenche o T5', (t) async {
+      final db = await ir(t, 'T9');
+      buscarCaixa = (_) async => (
+        nome: 'Dipirona Monoidratada',
+        tipo: Tipo.gotas,
+        dosagem: '500',
+        unidade: 'mg/ml',
+      );
+      _lerCodigo!('7894916143202');
+      _lerCodigo!('7894916143202');
+      await t.pump();
+      _lerCodigo!('7894916143202');
+      await assentar(t);
+      expect(find.text('Novo remédio'), findsOneWidget, reason: 'sai uma vez');
+      expect(find.text('Dipirona Monoidratada'), findsOneWidget);
+      expect(find.text('Gotas'), findsWidgets);
+      expect(find.text('500'), findsOneWidget);
+      expect(find.text('mg/ml'), findsWidgets);
+      expect(find.text('Gotas por ml'), findsOneWidget);
+      await _ir(t, 'Ler código da caixa');
+      await _ir(t, 'Digitar à mão');
+      expect(find.text('Dipirona Monoidratada'), findsOneWidget);
       await fechar(t, db);
     });
   });
