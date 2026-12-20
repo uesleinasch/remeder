@@ -6,6 +6,7 @@ App Android (Flutter) de lembrete de remédios, estoque e recompra, pensado para
 
 - `docs/fluxo-telas.md`: telas T1 a T16, notificação N1 e fluxos. Tela fora da lista não existe.
 - `docs/fluxo-git.md`: branches, commits e PR. Nada vai direto para `production` ou `main`.
+- `docs/instalacao.md`: checklist para gerar, assinar e instalar o APK sem perder dados.
 - `docs/mockup/`: quadros do mockup, um por tela. É a fonte da verdade da aparência.
 - `docs/medidas-mockup.md`: tokens e medidas tirados do CSS dos quadros.
 - `docs/design-system.md`: que widget M3 usar e regras de tela.
