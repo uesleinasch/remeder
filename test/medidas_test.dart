@@ -331,6 +331,30 @@ Future<void> _dipirona(WidgetTester t) async {
   await assentar(t);
 }
 
+Future<void> _t4c(WidgetTester t) async {
+  final banco = BancoScope.of(t.element(find.byType(Navegacao)));
+  const id = 98;
+  await t.runAsync(
+    () => banco.batch((b) {
+      b.insert(
+        banco.remedios,
+        RemediosCompanion.insert(id: const Value(id), nome: 'Sinvastatina'),
+      );
+      b.insert(
+        banco.ajustesEstoque,
+        AjustesEstoqueCompanion.insert(
+          remedioId: id,
+          diferenca: 30,
+          data: DateTime(2026, 12, 17),
+        ),
+      );
+    }),
+  );
+  await assentar(t);
+  await _t3(t);
+  await _ir(t, 'Sinvastatina');
+}
+
 Future<void> _t4b(WidgetTester t) async {
   await _dipirona(t);
   await _t3(t);
@@ -340,6 +364,7 @@ Future<void> _t4b(WidgetTester t) async {
 final Map<String, (_Caminho, bool)> _telas = {
   'T1e': (_dipirona, false),
   'T4b': (_t4b, false),
+  'T4c': (_t4c, false),
   'T1f': (
     (t) async {
       final banco = BancoScope.of(t.element(find.byType(Navegacao)));
@@ -2538,6 +2563,41 @@ void main() {
     });
   });
 
+  group('T4c Detalhe sem horário', () {
+    testWidgets('medidas e abre T6', (t) async {
+      final db = await ir(t, 'T4c');
+      final cards = find.byType(Card);
+      expect(find.text('30 comprimidos'), findsOneWidget);
+      expect(find.byType(Selo), findsNothing);
+      final c2 = r(t, cards.at(1));
+      expect(c2.top, r(t, cards.at(0)).bottom + 24);
+      final titulo = r(t, find.text('Horários'));
+      expect(titulo.topLeft, Offset(32, c2.top + 16));
+      final nenhum = find.text('Nenhum horário marcado');
+      expect(r(t, nenhum).topLeft, Offset(32, titulo.bottom + 16));
+      expect(estilo(t, nenhum).fontSize, 16);
+      expect(estilo(t, nenhum).color, _cor.onSurfaceVariant);
+      final adicionar = find.widgetWithText(
+        OutlinedButton,
+        'Adicionar horários',
+      );
+      final a = r(t, adicionar);
+      expect(a, Rect.fromLTWH(32, r(t, nenhum).bottom + 16, 296, 48));
+      expect(c2.bottom, a.bottom + 16);
+      expect(find.text('Mudar horários'), findsNothing);
+      await t.ensureVisible(find.text('Nenhuma dose registrada'));
+      await t.pumpAndSettle();
+      expect(r(t, cards.at(2)).top, c2.bottom + 24);
+
+      await t.ensureVisible(adicionar);
+      await t.pumpAndSettle();
+      await t.tap(adicionar);
+      await assentar(t);
+      expect(find.text('Adicionar horário'), findsOneWidget, reason: 'T6');
+      await fechar(t, db);
+    });
+  });
+
   group('T4b, T17, T17b e T1e: dose extra', () {
     testWidgets('T4b medidas', (t) async {
       final db = await ir(t, 'T4b');
@@ -2548,11 +2608,11 @@ void main() {
         find.text('Uso: só quando precisa · média de 0,67 gota por dia'),
         findsOneWidget,
       );
-      expect(find.text('Horários'), findsNothing);
       final qp = find.ancestor(
         of: find.text('Quando preciso'),
         matching: find.byType(Card),
       );
+      expect(r(t, qp).top, r(t, find.byType(Card).first).bottom + 24);
       await t.ensureVisible(qp);
       await t.pumpAndSettle();
       final regra = find.text('20 gotas · a cada 6 horas · até 4 por dia');
@@ -2561,7 +2621,17 @@ void main() {
       final hoje = find.text('Hoje: 1 de 4 · última às 08:10');
       expect(r(t, hoje).top, r(t, regra).bottom + 16);
       expect(estilo(t, hoje).fontSize, 16);
-      expect(r(t, qp).top, r(t, find.byType(Card).first).bottom + 24);
+      final horarios = find.ancestor(
+        of: find.text('Horários'),
+        matching: find.byType(Card),
+      );
+      await t.ensureVisible(horarios);
+      await t.pumpAndSettle();
+      expect(r(t, horarios).top, r(t, qp).bottom + 24, reason: 'depois');
+      expect(
+        find.widgetWithText(OutlinedButton, 'Adicionar horários'),
+        findsOneWidget,
+      );
       await t.ensureVisible(find.text('Extra · 20 gotas · dor'));
       await t.pumpAndSettle();
       final extra = find.byIcon(Icons.add_circle_outline).first;
