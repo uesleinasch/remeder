@@ -3298,6 +3298,20 @@ void main() {
     }
   });
 
+  group('guidelines de acessibilidade', () {
+    for (final tela in _telas.keys) {
+      testWidgets(tela, (t) async {
+        final semantica = t.ensureSemantics();
+        final db = await ir(t, tela);
+        await expectLater(t, meetsGuideline(androidTapTargetGuideline));
+        await expectLater(t, meetsGuideline(labeledTapTargetGuideline));
+        await expectLater(t, meetsGuideline(textContrastGuideline));
+        semantica.dispose();
+        await fechar(t, db);
+      });
+    }
+  });
+
   group('goldens (aprovar ao lado do quadro)', () {
     for (final tela in _telas.keys) {
       testWidgets(tela, (t) async {

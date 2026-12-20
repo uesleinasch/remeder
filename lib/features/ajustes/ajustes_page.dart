@@ -106,24 +106,26 @@ class _LinhaChave extends StatelessWidget {
     stream: valor,
     builder: (context, snap) {
       final ligado = snap.data ?? false;
-      return CardDeLinha(
-        icone: icone,
-        titulo: titulo,
-        detalhe: detalhe,
-        // O Switch M3 ocupa 40 de altura; o trilho de 32 é o que o quadro mede.
-        fim: SizedBox(
-          width: 52,
-          height: 32,
-          child: OverflowBox(
-            maxHeight: 40,
-            child: Switch(
-              value: ligado,
-              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              onChanged: snap.hasData ? mudar : null,
+      return MergeSemantics(
+        child: CardDeLinha(
+          icone: icone,
+          titulo: titulo,
+          detalhe: detalhe,
+          // O Switch M3 ocupa 40 de altura; o trilho de 32 é o que o quadro mede.
+          fim: SizedBox(
+            width: 52,
+            height: 32,
+            child: OverflowBox(
+              maxHeight: 40,
+              child: Switch(
+                value: ligado,
+                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                onChanged: snap.hasData ? mudar : null,
+              ),
             ),
           ),
+          onTap: snap.hasData ? () => mudar(!ligado) : null,
         ),
-        onTap: snap.hasData ? () => mudar(!ligado) : null,
       );
     },
   );

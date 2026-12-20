@@ -629,6 +629,9 @@ class ChipEscolha extends StatelessWidget {
     return Semantics(
       button: true,
       selected: marcado,
+      label: texto,
+      onTap: () => onSelected(!marcado),
+      excludeSemantics: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () => onSelected(!marcado),
