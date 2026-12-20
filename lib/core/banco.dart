@@ -104,6 +104,7 @@ class Preferencias extends Table {
       boolean().withDefault(const Constant(true))();
   BoolColumn get alertaSobreApps =>
       boolean().withDefault(const Constant(false))();
+  DateTimeColumn get ultimoBackup => dateTime().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -149,7 +150,7 @@ class Banco extends _$Banco {
   Banco([QueryExecutor? e]) : super(e ?? driftDatabase(name: 'remeder'));
 
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 10;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -248,6 +249,8 @@ class Banco extends _$Banco {
           ),
         );
       },
+      from9To10: (m, schema) =>
+          m.addColumn(schema.preferencias, schema.preferencias.ultimoBackup),
     ),
     beforeOpen: (d) => customStatement('PRAGMA foreign_keys = ON'),
   );
