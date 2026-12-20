@@ -10,7 +10,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
     <application
         android:label="Remeder"
-        android:name="${applicationName}"
+        android:name=".RemederApplication"
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher">
         <activity
@@ -61,6 +61,34 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
             </intent-filter>
         </receiver>
+        <receiver android:exported="true" android:name=".SemaforoWidget" android:label="Semáforo das doses">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_semaforo_info"/>
+        </receiver>
+        <receiver android:exported="true" android:name=".EstoqueWidget" android:label="Estoque de um remédio">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_estoque_info"/>
+        </receiver>
+        <receiver android:exported="true" android:name=".EstoqueGeralWidget" android:label="Estoque geral">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_estoque_geral_info"/>
+        </receiver>
+        <activity
+            android:name=".EscolherRemedioActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@style/EscolherRemedio">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE"/>
+            </intent-filter>
+        </activity>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

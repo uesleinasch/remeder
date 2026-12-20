@@ -61,6 +61,8 @@ Future<void> main() async {
 void _abrirPeloSemaforo(String? payload) {
   if (Lembrete.daDose(payload) case (final horarioId, final previstaPara)?) {
     abrirDose(horarioId, previstaPara);
+  } else if (Lembrete.doRemedio(payload) case final remedioId?) {
+    abrirRemedio(remedioId);
   }
 }
 
