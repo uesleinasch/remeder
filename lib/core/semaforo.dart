@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:drift/drift.dart';
-import 'package:flutter/material.dart' show Color, IconData, Icons;
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -13,26 +12,30 @@ import 'lembretes.dart';
 enum Semaforo {
   emDia(
     'Em dia',
-    Icons.sentiment_satisfied_outlined,
+    'verde',
+    Color(0xFF0B6E4F),
     Color(0xFF0B6E4F),
     Color(0xFFFFFFFF),
   ),
   horaDaDose(
     'Hora da dose',
-    Icons.sentiment_neutral_outlined,
+    'amarelo',
+    Color(0xFFF5C400),
     Color(0xFFFFDDB3),
     Color(0xFF2A1800),
   ),
   atrasada(
     'Dose atrasada',
-    Icons.sentiment_dissatisfied_outlined,
+    'vermelho',
+    Color(0xFFB3261E),
     Color(0xFFB3261E),
     Color(0xFFFFFFFF),
   );
 
-  const Semaforo(this.rotulo, this.icone, this.fundo, this.frente);
+  const Semaforo(this.rotulo, this.rato, this.borda, this.fundo, this.frente);
   final String rotulo;
-  final IconData icone;
+  final String rato;
+  final Color borda;
   final Color fundo;
   final Color frente;
 }
@@ -51,7 +54,8 @@ class Sinal {
   Map<String, Object?> toJson() => {
     'desde': desde.millisecondsSinceEpoch,
     'rotulo': estado.rotulo,
-    'icone': estado.icone.codePoint,
+    'rato': estado.rato,
+    'borda': estado.borda.toARGB32(),
     'fundo': estado.fundo.toARGB32(),
     'frente': estado.frente.toARGB32(),
     'payload': payload,

@@ -26,6 +26,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.WindowManager
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import org.json.JSONArray
@@ -63,7 +64,7 @@ class SemaforoService : Service() {
 
     private lateinit var janela: WindowManager
     private lateinit var raiz: LinearLayout
-    private lateinit var circulo: TextView
+    private lateinit var circulo: ImageView
     private lateinit var rotulo: TextView
     private lateinit var posicao: WindowManager.LayoutParams
     private val relogio = Handler(Looper.getMainLooper())
@@ -134,13 +135,7 @@ class SemaforoService : Service() {
 
     @SuppressLint("ClickableViewAccessibility")
     private fun montar() {
-        circulo = TextView(this).apply {
-            // Fonte de ícones que o Flutter já põe no APK; o Dart manda o código do glifo.
-            typeface = Typeface.createFromAsset(assets, "flutter_assets/fonts/MaterialIcons-Regular.otf")
-            setTextSize(TypedValue.COMPLEX_UNIT_DIP, 52f)
-            includeFontPadding = false
-            gravity = Gravity.CENTER
-        }
+        circulo = ImageView(this).apply { setPadding(px(14), px(14), px(14), px(14)) }
         rotulo = TextView(this).apply {
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
             typeface = Typeface.DEFAULT_BOLD
@@ -151,7 +146,7 @@ class SemaforoService : Service() {
         raiz = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
-            addView(circulo, LinearLayout.LayoutParams(px(88), px(88)))
+            addView(circulo, LinearLayout.LayoutParams(px(70), px(70)))
             addView(rotulo, LinearLayout.LayoutParams(-2, -2).apply { topMargin = px(8) })
             visibility = View.GONE
             setOnClickListener { abrir() }
@@ -217,12 +212,21 @@ class SemaforoService : Service() {
         val frente = s.getLong("frente").toInt()
         val texto = s.getString("rotulo")
         payload = if (s.isNull("payload")) null else s.getString("payload")
-        circulo.text = String(Character.toChars(s.getInt("icone")))
-        circulo.setTextColor(frente)
+        // Linha gravada por versão antiga (sem "rato") até o app reescrever: escolhe pelo rótulo.
+        val rato = s.optString("rato").ifEmpty {
+            when (texto) { "Em dia" -> "verde"; "Hora da dose" -> "amarelo"; else -> "vermelho" }
+        }
+        circulo.setImageResource(
+            when (rato) {
+                "verde" -> R.drawable.rato_verde
+                "amarelo" -> R.drawable.rato_amarelo
+                else -> R.drawable.rato_vermelho
+            },
+        )
         circulo.background = GradientDrawable().apply {
             shape = GradientDrawable.OVAL
-            setColor(fundo)
-            setStroke(px(4), Color.WHITE)
+            setColor(Color.WHITE)
+            setStroke(px(4), s.optLong("borda", fundo.toLong()).toInt())
         }
         rotulo.text = texto
         rotulo.setTextColor(frente)

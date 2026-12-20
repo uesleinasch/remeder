@@ -16,7 +16,7 @@ Fonte da verdade da UI. Tela fora desta lista não se implementa.
 | T8 | Compras | Compras | 2 | Histórico e gasto do mês; toque numa compra abre T7b. |
 | T9 | Ler código da caixa | Remédios | 7 | Câmera, leitura de código de barras, preenche o cadastro. |
 | T10 | Ajustes | Ajustes | 4,5,6,8 | Notificações, aviso de recompra (T10b: "Avisar com quantos dias?", contador de 1 a 30, padrão 7), alerta sobre outros apps, permissões (→ T15), modo viagem (→ T19), backup (→ T16). |
-| T11 | Dose atrasada (overlay) | fora do app | 6 | Botão flutuante com carinha e rótulo embaixo: feliz "Em dia" (verde), indiferente "Hora da dose" (laranja), triste "Dose atrasada" (vermelho); toque abre T2 da dose. |
+| T11 | Dose atrasada (overlay) | fora do app | 6 | Botão flutuante (70) com rato e rótulo embaixo: rato verde feliz "Em dia", amarelo neutro "Hora da dose", vermelho triste "Dose atrasada"; círculo branco com borda na cor do rato; toque abre T2 da dose. |
 | T12 | Planejar viagem | Viagens | 9,10 | Destino opcional, ida, volta; mostra dias e margem de 2 dias; anotações; "Salvar viagem" (→ T20). Editar (T12b) com "Apagar viagem" e confirmação (T12c). |
 | T13 | Lista da mala | Viagens | 9 | Um item por remédio com quantidade a levar; "Na mala" ou "Falta comprar" (abre T7). |
 | T14 | Conferência antes de sair | Viagens | 9 | Checklist "Peguei tudo"; lembrete repete até confirmar. |
