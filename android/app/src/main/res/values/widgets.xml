@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_semaforo_info">Rato verde, amarelo ou vermelho conforme as doses do dia.</string>
+    <string name="widget_estoque_info">Quanto resta de um remédio e por quantos dias.</string>
+    <string name="widget_estoque_geral_info">Os remédios que acabam antes.</string>
+    <style name="EscolherRemedio" parent="@android:style/Theme.Material.Light.Dialog.NoActionBar">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowMinWidthMinor">87%</item>
+        <item name="android:windowMinWidthMajor">60%</item>
+        <item name="android:backgroundDimAmount">0.32</item>
+    </style>
+</resources>
