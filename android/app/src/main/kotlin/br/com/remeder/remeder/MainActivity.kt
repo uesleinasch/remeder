@@ -11,9 +11,12 @@ import android.provider.Settings
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import java.io.File
 
 class MainActivity : FlutterActivity() {
     private var semaforo: MethodChannel? = null
+    private var arquivoPendente: Pair<Int, MethodChannel.Result>? = null
+    private var arquivoLocal: String? = null
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
@@ -46,6 +49,20 @@ class MainActivity : FlutterActivity() {
                     else -> resposta.notImplemented()
                 }
             }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "remeder/backup")
+            .setMethodCallHandler { chamada, resposta ->
+                val pedido = when (chamada.method) {
+                    "salvar" -> SALVAR to Intent(Intent.ACTION_CREATE_DOCUMENT)
+                        .setType("application/octet-stream")
+                        .putExtra(Intent.EXTRA_TITLE, chamada.argument<String>("nome"))
+                    "abrir" -> ABRIR to Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*")
+                    else -> return@setMethodCallHandler resposta.notImplemented()
+                }
+                arquivoPendente?.second?.let { it.error("ocupado", null, null) }
+                arquivoLocal = chamada.argument<String>(if (pedido.first == SALVAR) "origem" else "destino")
+                arquivoPendente = pedido.first to resposta
+                startActivityForResult(pedido.second.addCategory(Intent.CATEGORY_OPENABLE), pedido.first)
+            }
         semaforo = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "remeder/semaforo").apply {
             setMethodCallHandler { chamada, resposta ->
                 when (chamada.method) {
@@ -74,6 +91,34 @@ class MainActivity : FlutterActivity() {
             }
     }
 
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        val (pedido, resposta) = arquivoPendente?.takeIf { it.first == requestCode } ?: return
+        arquivoPendente = null
+        val uri = data?.data
+        val local = File(arquivoLocal!!)
+        if (resultCode != RESULT_OK || uri == null) {
+            resposta.success(if (pedido == SALVAR) false else null)
+            return
+        }
+        try {
+            if (pedido == SALVAR) {
+                contentResolver.openOutputStream(uri, "wt")!!.use { saida ->
+                    local.inputStream().use { it.copyTo(saida) }
+                }
+                resposta.success(true)
+            } else {
+                contentResolver.openInputStream(uri)!!.use { entrada ->
+                    local.outputStream().use { entrada.copyTo(it) }
+                }
+                resposta.success(local.path)
+            }
+        } catch (e: Exception) {
+            resposta.error("arquivo", e.message, null)
+        }
+    }
+
     private fun faltando(): List<String> {
         val alarmes = getSystemService(AlarmManager::class.java)
         val energia = getSystemService(PowerManager::class.java)
@@ -99,5 +144,10 @@ class MainActivity : FlutterActivity() {
             "camera" -> Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pacote)
             else -> Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, pacote)
         }
+    }
+
+    companion object {
+        private const val SALVAR = 41
+        private const val ABRIR = 42
     }
 }

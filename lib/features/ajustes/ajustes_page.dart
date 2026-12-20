@@ -7,6 +7,7 @@ import '../../core/semaforo.dart';
 import '../../core/titulo_tela.dart';
 import '../../core/widgets.dart';
 import '../viagem/viagens_page.dart';
+import 'backup_page.dart';
 import 'permissoes_page.dart';
 
 class AjustesPage extends StatelessWidget {
@@ -68,6 +69,15 @@ class AjustesPage extends StatelessWidget {
                 detalhe: 'Lista da mala e lembretes',
                 fim: const Icon(Icons.chevron_right),
                 onTap: () => abrirViagens(context),
+              ),
+              const SizedBox(height: 24),
+              CardDeLinha(
+                icone: Icons.backup_outlined,
+                titulo: 'Backup dos dados',
+                fim: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const BackupPage()),
+                ),
               ),
             ],
           ),

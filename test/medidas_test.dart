@@ -1,11 +1,13 @@
 import 'dart:io';
 
 import 'package:drift/drift.dart' show Value;
+import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:remeder/app.dart';
+import 'package:remeder/core/backup.dart';
 import 'package:remeder/core/banco.dart';
 import 'package:remeder/core/banco_scope.dart';
 import 'package:remeder/core/caixa.dart';
@@ -223,6 +225,56 @@ Future<void> _semPermissoes(WidgetTester t) async {
 }
 
 Future<void> _t3(WidgetTester t) => _ir(t, 'Remédios');
+
+final _pasta = Directory.systemTemp.createTempSync('medidas');
+final _dataBackup = DateTime(2026, 12, 17, 9, 30);
+
+Future<void> _gravarDataBackup(Banco b) => b
+    .into(b.preferencias)
+    .insertOnConflictUpdate(
+      PreferenciasCompanion.insert(
+        id: const Value(1),
+        ultimoBackup: Value(_dataBackup),
+      ),
+    );
+
+Future<void> _t16(WidgetTester t, {bool comData = true}) async {
+  if (comData) {
+    await t.runAsync(
+      () => _gravarDataBackup(BancoScope.of(t.element(find.byType(Navegacao)))),
+    );
+  }
+  await _ir(t, 'Ajustes');
+  await _ir(t, 'Backup dos dados');
+}
+
+Future<void> _escolher(WidgetTester t, {bool backup = true}) async {
+  final caminho = await t.runAsync(() async {
+    if (!backup) {
+      return (File('${_pasta.path}/nota.txt')..writeAsStringSync('oi')).path;
+    }
+    final arquivo = File('${_pasta.path}/bk.db');
+    if (arquivo.existsSync()) arquivo.deleteSync();
+    final copia = Banco(NativeDatabase(arquivo));
+    await copia
+        .into(copia.remedios)
+        .insert(RemediosCompanion.insert(nome: 'Dipirona'));
+    await _gravarDataBackup(copia);
+    await copia.close();
+    return arquivo.path;
+  });
+  escolherArquivo = (destino) async {
+    File(caminho!).copySync(destino);
+    return destino;
+  };
+  await t.tap(find.text('Restaurar backup'));
+  for (var i = 0; i < 3; i++) {
+    await t.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
+    await assentar(t);
+  }
+}
 
 ValueChanged<String>? _lerCodigo;
 VoidCallback? _negarCamera;
@@ -587,6 +639,36 @@ final Map<String, (_Caminho, bool)> _telas = {
     },
     false,
   ),
+  'T16': (_t16, false),
+  'T16c': ((t) => _t16(t, comData: false), false),
+  'T16b': (
+    (t) async {
+      await _t16(t);
+      await _escolher(t);
+    },
+    false,
+  ),
+  'T16d': (
+    (t) async {
+      await _t16(t);
+      await _escolher(t, backup: false);
+    },
+    false,
+  ),
+  'T16e': (
+    (t) async {
+      await _t16(t);
+      await _escolher(t);
+      await t.tap(find.text('Restaurar'));
+      for (var i = 0; i < 3; i++) {
+        await t.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 100)),
+        );
+        await assentar(t);
+      }
+    },
+    false,
+  ),
 };
 
 void main() {
@@ -597,10 +679,14 @@ void main() {
   final mapa = abrirMapa;
   final clima = buscarClima;
   final leitor = cameraDeCodigo;
+  final pasta = pastaDoBackup;
+  final escolher = escolherArquivo;
+  final salvar = salvarArquivo;
   final busca = buscarCaixa;
   final ajustes = abrirAjustesDaCamera;
   setUp(() {
     relogio = () => _agora;
+    pastaDoBackup = () async => _pasta.path;
     cameraDeCodigo = ({required aoLer, required aoNegar}) {
       _lerCodigo = aoLer;
       _negarCamera = aoNegar;
@@ -617,6 +703,9 @@ void main() {
     abrirMapa = mapa;
     buscarClima = clima;
     cameraDeCodigo = leitor;
+    pastaDoBackup = pasta;
+    escolherArquivo = escolher;
+    salvarArquivo = salvar;
     buscarCaixa = busca;
     abrirAjustesDaCamera = ajustes;
     permissoesFaltando.value = {};
@@ -3017,6 +3106,167 @@ void main() {
       await _ir(t, 'Ler código da caixa');
       await _ir(t, 'Digitar à mão');
       expect(find.text('Dipirona Monoidratada'), findsOneWidget);
+      await fechar(t, db);
+    });
+  });
+
+  group('T16 Backup', () {
+    Rect cardBackup(WidgetTester t) => r(
+      t,
+      find.ancestor(
+        of: find.text('Último backup'),
+        matching: find.byType(Card),
+      ),
+    );
+
+    void tela(WidgetTester t, String data) {
+      final card = cardBackup(t);
+      expect(card, Rect.fromLTWH(16, 80, 328, card.height));
+      final ic = r(t, find.byIcon(Icons.backup_outlined).first);
+      expect(ic, Rect.fromLTWH(32, card.center.dy - 14, 28, 28));
+      final rot = find.text('Último backup');
+      expect(r(t, rot).left, ic.right + 12);
+      expect(r(t, rot).top, card.top + 16);
+      expect(estilo(t, rot).fontSize, 16);
+      expect(estilo(t, rot).color, _cor.onSurfaceVariant);
+      final d = find.text(data);
+      expect(r(t, d).left, ic.right + 12);
+      expect(r(t, d).top, r(t, rot).bottom);
+      expect(card.bottom, r(t, d).bottom + 16);
+      expect(estilo(t, d).fontSize, 19);
+      expect(estilo(t, d).fontWeight, FontWeight.w500);
+      final fazer = find.widgetWithText(FilledButton, 'Fazer backup agora');
+      final restaurar = find.widgetWithText(OutlinedButton, 'Restaurar backup');
+      rodape(t, fazer, 64);
+      rodape(t, restaurar, 56);
+      expect(r(t, restaurar).bottom, 720 - 16);
+      expect(r(t, fazer).bottom, r(t, restaurar).top - 12);
+      expect(
+        t.getSize(
+          find.descendant(
+            of: fazer,
+            matching: find.byIcon(Icons.backup_outlined),
+          ),
+        ),
+        const Size(28, 28),
+      );
+      expect(
+        t.getSize(find.byIcon(Icons.settings_backup_restore)),
+        const Size(28, 28),
+      );
+    }
+
+    void aviso(WidgetTester t, String texto) {
+      final caixa = find
+          .descendant(
+            of: find.byType(SnackBar),
+            matching: find.byType(Material),
+          )
+          .first;
+      final sb = r(t, caixa);
+      expect(sb.left, 16);
+      expect(sb.width, 328);
+      expect(sb.bottom, 720 - 16 - 56 - 12 - 64 - 16 - 12);
+      final txt = find.text(texto);
+      expect(r(t, txt).left, 32);
+      expect(r(t, txt).top, sb.top + 14);
+      expect(estilo(t, txt).fontSize, 17);
+      expect(estilo(t, txt).color, Colors.white);
+      expect(t.widget<Material>(caixa).color, const Color(0xFF2D322E));
+    }
+
+    testWidgets('T10 card do backup', (t) async {
+      final db = await ir(t, 'T10');
+      final pos = t
+          .state<ScrollableState>(find.byType(Scrollable).first)
+          .position;
+      pos.jumpTo(pos.maxScrollExtent);
+      await t.pump();
+      Finder cardDe(String s) =>
+          find.ancestor(of: find.text(s), matching: find.byType(Card));
+      final card = r(t, cardDe('Backup dos dados'));
+      expect(card.top, r(t, cardDe('Modo viagem')).bottom + 24);
+      expect(card.left, 16);
+      expect(card.width, 328);
+      expect(card.height, 16 + 28 + 16);
+      final ic = r(
+        t,
+        find.descendant(
+          of: cardDe('Backup dos dados'),
+          matching: find.byIcon(Icons.backup_outlined),
+        ),
+      );
+      expect(ic, Rect.fromLTWH(32, card.center.dy - 14, 28, 28));
+      final n = find.text('Backup dos dados');
+      expect(r(t, n).left, ic.right + 12);
+      expect(r(t, n).center.dy, closeTo(card.center.dy, 0.5));
+      expect(estilo(t, n).fontWeight, FontWeight.w500);
+      final seta = find.descendant(
+        of: cardDe('Backup dos dados'),
+        matching: find.byIcon(Icons.chevron_right),
+      );
+      expect(r(t, seta).right, 344 - 16);
+      await fechar(t, db);
+    });
+
+    testWidgets('T16 e T16c', (t) async {
+      final db = await ir(t, 'T16c');
+      tela(t, 'Nenhum ainda');
+      final nomes = <String>[];
+      salvarArquivo = (origem, nome) async {
+        nomes.add(nome);
+        return true;
+      };
+      await t.tap(find.text('Fazer backup agora'));
+      for (var i = 0; i < 3; i++) {
+        await t.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 100)),
+        );
+        await assentar(t);
+      }
+      expect(nomes, ['remeder-2026-12-17.db']);
+      tela(t, '17/12/2026 às 12:05');
+      expect(find.byType(SnackBar), findsNothing);
+      await fechar(t, db);
+    });
+
+    testWidgets('T16b confirmação', (t) async {
+      final db = await ir(t, 'T16b');
+      tela(t, '17/12/2026 às 09:30');
+      expect(find.text('Restaurar o backup de 17/12?'), findsOneWidget);
+      expect(find.text('Os dados atuais serão trocados.'), findsOneWidget);
+      expect(find.widgetWithText(OutlinedButton, 'Cancelar'), findsOneWidget);
+      final ok = find.widgetWithText(FilledButton, 'Restaurar');
+      expect(t.getSize(ok).height, 48);
+      expect(
+        t.widget<FilledButton>(ok).style?.backgroundColor?.resolve({}),
+        _cor.primary,
+      );
+      await _ir(t, 'Cancelar');
+      final nomes = await t.runAsync(
+        () async =>
+            (await db.select(db.remedios).get()).map((r) => r.nome).toList(),
+      );
+      expect(nomes, ['Losartana', 'Metformina'], reason: 'nada restaurado');
+      expect(File('${_pasta.path}/restaurar.db').existsSync(), isFalse);
+      await fechar(t, db);
+    });
+
+    testWidgets('T16d arquivo que não é backup', (t) async {
+      final db = await ir(t, 'T16d');
+      expect(find.byType(Dialog), findsNothing);
+      aviso(t, 'Este arquivo não é um backup do Remeder.');
+      await fechar(t, db);
+    });
+
+    testWidgets('T16e restaurado', (t) async {
+      final db = await ir(t, 'T16e');
+      aviso(t, 'Backup de 17/12 restaurado.');
+      final nomes = await t.runAsync(
+        () async =>
+            (await db.select(db.remedios).get()).map((r) => r.nome).toList(),
+      );
+      expect(nomes, ['Dipirona']);
       await fechar(t, db);
     });
   });

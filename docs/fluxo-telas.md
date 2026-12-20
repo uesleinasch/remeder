@@ -21,7 +21,7 @@ Fonte da verdade da UI. Tela fora desta lista não se implementa.
 | T13 | Lista da mala | Viagens | 9 | Um item por remédio com quantidade a levar; "Na mala" ou "Falta comprar" (abre T7). |
 | T14 | Conferência antes de sair | Viagens | 9 | Checklist "Peguei tudo"; lembrete repete até confirmar. |
 | T15 | Permissões | Ajustes | 5 | Notificações, alarme no horário exato, sem limite de bateria, mostrar sobre outros apps: status (ícone + texto) e "Ativar". Também no primeiro uso. |
-| T16 | Backup | Ajustes | 8 | Data do último backup, "Fazer backup agora", "Restaurar backup" com confirmação. |
+| T16 | Backup | Ajustes | 8 | Data do último backup ("Nenhum ainda" sem backup, T16c); "Fazer backup agora" abre o salvar do Android (Downloads, Drive) e atualiza a data; "Restaurar backup" abre o seletor do Android, confirma com a data do arquivo (T16b) e avisa "Backup de dd/mm restaurado." (T16e). Arquivo que não é backup: aviso (T16d). As fotos não entram no backup. |
 | T17 | Dose extra (folha) | Remédios / Hoje | 3 | Com mais de um remédio de uso quando precisa (aberta pelo T1), começa pelo campo "Remédio" e o título é "Dose extra" (T17c). Quantidade no passo do tipo, hora (agora, editável), motivo opcional; mostra "Hoje: X de N · última às hh:mm". Fora do intervalo ou acima do máximo: aviso T17b com "Cancelar" e "Registrar". |
 | T18 | Ajustar estoque (diálogo) | Remédios | 4 | "Quantos … você tem?" com contador; mostra quanto o app calculava; grava a diferença. |
 | T19 | Viagens | ícone de mala no topo das abas | 10 | Próximas e Passadas, um card por viagem (destino, datas, dias); FAB "Nova viagem" (→ T12); vazio (T19b) com "Planejar viagem". |
@@ -41,7 +41,7 @@ Fonte da verdade da UI. Tela fora desta lista não se implementa.
 6d. **Recompra:** consumo por dia = horários × dias da semana ÷ 7 + média das doses extras dos últimos 30 dias; dias que faltam = estoque ÷ consumo (para baixo; 0 = "acaba hoje"). Com N dias ou menos (Ajustes, T10b; padrão 7), ou estoque 0: selo de erro em T3/T4 e card de recompra no topo de T1.
 7. **Apagar remédio:** T4 → Editar (T5) → "Apagar remédio" → confirmação com o nome ("Apagar Losartana?").
 8. **Permissões:** T10 → T15 (ou card de aviso em T1 → T15) → "Ativar" abre o ajuste do sistema.
-9. **Backup:** T10 → T16 → fazer backup, ou restaurar com confirmação.
+9. **Backup:** T10 ("Backup dos dados") → T16 → fazer backup (salvar do Android), ou restaurar (seletor do Android → T16b → T16e).
 
 ```mermaid
 flowchart LR
@@ -63,6 +63,6 @@ flowchart LR
 
 ## Mockup
 
-Artefato Claude "Remeder — Mockup": https://claude.ai/artifact/JXz5xka8ejKDdWjuw9YwVv, com cópia local em `docs/mockup/` (um quadro por tela, mais quadros de estado com sufixo de letra: `T1b` snackbar Desfazer, `T1c` vazio, `T1d` aviso de permissão, `T1f` vazio com remédio de uso quando precisa ("Tomar dose extra"), `T3b` estoque zerado, `T5b` editar, `T5c` confirmação de apagar, `T7b` editar compra, `T7c` compra em frasco, `T5d` remédio em gotas e de uso quando precisa, `T4b` detalhe de remédio de uso quando precisa, `T17b` aviso de intervalo (por cima da folha, que guarda o que foi preenchido), `T17c` dose extra com escolha do remédio (mais de um de uso quando precisa, aberta pelo T1), `T1e` Hoje com dose extra, `T8b` vazio, `T9b` código não encontrado, `T9c` câmera negada, `T16b` confirmação de restaurar, `T2b` dose registrada, `T2c` dose fora da lista, `T3c` sem remédio, `T5e` cadastro com foto, `T6b` apagar horário, `T10b` dias do aviso de recompra, `T12b` editar viagem, `T12c` apagar viagem, `T19b` sem viagem, `T20b` clima típico, `T20c` sem internet). Conferência por tela: skill `.claude/skills/conferir-mockup`.
+Artefato Claude "Remeder — Mockup": https://claude.ai/artifact/JXz5xka8ejKDdWjuw9YwVv, com cópia local em `docs/mockup/` (um quadro por tela, mais quadros de estado com sufixo de letra: `T1b` snackbar Desfazer, `T1c` vazio, `T1d` aviso de permissão, `T1f` vazio com remédio de uso quando precisa ("Tomar dose extra"), `T3b` estoque zerado, `T5b` editar, `T5c` confirmação de apagar, `T7b` editar compra, `T7c` compra em frasco, `T5d` remédio em gotas e de uso quando precisa, `T4b` detalhe de remédio de uso quando precisa, `T17b` aviso de intervalo (por cima da folha, que guarda o que foi preenchido), `T17c` dose extra com escolha do remédio (mais de um de uso quando precisa, aberta pelo T1), `T1e` Hoje com dose extra, `T8b` vazio, `T9b` código não encontrado, `T9c` câmera negada, `T16b` confirmação de restaurar, `T16c` sem backup, `T16d` arquivo que não é backup, `T16e` backup restaurado, `T2b` dose registrada, `T2c` dose fora da lista, `T3c` sem remédio, `T5e` cadastro com foto, `T6b` apagar horário, `T10b` dias do aviso de recompra, `T12b` editar viagem, `T12c` apagar viagem, `T19b` sem viagem, `T20b` clima típico, `T20c` sem internet). Conferência por tela: skill `.claude/skills/conferir-mockup`.
 
 Não se implementa nem se altera tela sem quadro.
