@@ -1,6 +1,5 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
-import 'package:flutter/material.dart' show Icons;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:remeder/core/banco.dart';
 import 'package:remeder/core/doses.dart';
@@ -67,7 +66,7 @@ void main() {
     expect((await db.semaforo()).first.estado, Semaforo.emDia);
   });
 
-  test('json para o serviço: rótulo, ícone, cores e payload', () {
+  test('json para o serviço: rótulo, rato, cores e payload', () {
     final s = Sinal(
       DateTime(2026, 12, 17, 13),
       Semaforo.atrasada,
@@ -77,7 +76,8 @@ void main() {
     expect(s.toJson(), {
       'desde': DateTime(2026, 12, 17, 13).millisecondsSinceEpoch,
       'rotulo': 'Dose atrasada',
-      'icone': Icons.sentiment_dissatisfied_outlined.codePoint,
+      'rato': 'vermelho',
+      'borda': 0xFFB3261E,
       'fundo': 0xFFB3261E,
       'frente': 0xFFFFFFFF,
       'payload': '3|2026-12-17T12:00:00.000',
