@@ -5,7 +5,6 @@ import '../../core/banco.dart';
 import '../../core/banco_scope.dart';
 import '../../core/doses.dart';
 import '../../core/formato.dart';
-import '../../core/tema.dart';
 import '../../core/widgets.dart';
 
 class _Item {
@@ -14,7 +13,7 @@ class _Item {
     : this(h, h.minutoDoDia, h.unidadesPorDose, h.diasSemanaMascara);
   final Horario? original;
   int minuto;
-  int unidades;
+  double unidades;
   int mascara;
 }
 
@@ -28,6 +27,9 @@ class HorariosPage extends StatefulWidget {
 
 class _HorariosPageState extends State<HorariosPage> {
   List<_Item>? _itens;
+  late final _tipo = widget.remedio.tipoRemedio;
+  late final _podePartir = widget.remedio.podePartir;
+  double get _passo => _tipo.passo(podePartir: _podePartir);
   final _removidos = <Horario>[];
   bool _carregou = false;
 
@@ -57,45 +59,36 @@ class _HorariosPageState extends State<HorariosPage> {
 
   Future<void> _adicionar() async {
     final m = await _hora(8 * 60);
-    if (m != null) setState(() => _itens!.add(_Item(null, m, 1, 127)));
+    if (m == null) return;
+    final rapidas = _tipo.dosesRapidas(podePartir: _podePartir);
+    setState(
+      () => _itens!.add(
+        _Item(null, m, rapidas.contains(1) ? 1 : rapidas[1], 127),
+      ),
+    );
   }
 
   Future<void> _remover(_Item i) async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: Text('Apagar o horário das ${horaTexto(i.minuto)}?'),
-        actions: [
-          TextButton(
-            style: botaoDeDialogo,
-            onPressed: () => Navigator.pop(c, false),
-            child: const Text('Cancelar'),
-          ),
-          TextButton(
-            style: botaoDeDialogo.copyWith(
-              foregroundColor: WidgetStatePropertyAll(
-                Theme.of(c).colorScheme.error,
-              ),
-            ),
-            onPressed: () => Navigator.pop(c, true),
-            child: const Text('Apagar'),
-          ),
-        ],
-      ),
+    final ok = await dialogoPadrao(
+      context,
+      acao: 'Apagar',
+      perigo: true,
+      titulo: 'Apagar o horário das ${horaTexto(i.minuto)}?',
     );
-    if (ok != true) return;
+    if (!ok) return;
     setState(() {
       _itens!.remove(i);
       if (i.original != null) _removidos.add(i.original!);
     });
   }
 
+  bool _salvando = false;
+
   Future<void> _salvar() async {
+    if (_salvando) return;
+    _salvando = true;
     final banco = BancoScope.of(context);
-    for (final h in _removidos) {
-      await (banco.update(banco.horarios)..where((t) => t.id.equals(h.id)))
-          .write(const HorariosCompanion(ativo: Value(false)));
-    }
+    final livres = [..._removidos];
     for (final i in _itens!) {
       final c = HorariosCompanion(
         remedioId: Value(widget.remedio.id),
@@ -103,11 +96,19 @@ class _HorariosPageState extends State<HorariosPage> {
         unidadesPorDose: Value(i.unidades),
         diasSemanaMascara: Value(i.mascara),
       );
-      if (i.original == null) {
+      final antigo =
+          i.original ??
+          livres.where((h) => h.minutoDoDia == i.minuto).firstOrNull;
+      livres.remove(antigo);
+      if (antigo == null) {
         await banco.into(banco.horarios).insert(c);
       } else {
-        await banco.salvarHorario(i.original!, c);
+        await banco.salvarHorario(antigo, c);
       }
+    }
+    for (final h in livres) {
+      await (banco.update(banco.horarios)..where((t) => t.id.equals(h.id)))
+          .write(const HorariosCompanion(ativo: Value(false)));
     }
     if (mounted) Navigator.of(context).pop();
   }
@@ -125,9 +126,9 @@ class _HorariosPageState extends State<HorariosPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
             child: Text(
-              widget.remedio.nome,
+              '${widget.remedio.nome} · ${_tipo.descricao(podePartir: _podePartir)}',
               style: tema.textTheme.titleSmall?.copyWith(
                 color: tema.colorScheme.onSurfaceVariant,
               ),
@@ -136,7 +137,7 @@ class _HorariosPageState extends State<HorariosPage> {
           if (itens != null)
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
                 children: [
                   for (final i in itens) _card(i, tema, sm),
                   OutlinedButton.icon(
@@ -148,7 +149,7 @@ class _HorariosPageState extends State<HorariosPage> {
                     'Ao salvar, a data de recompra é recalculada.',
                     style: sm,
                   ),
-                ].separados(),
+                ].separados(24),
               ),
             ),
         ],
@@ -167,93 +168,100 @@ class _HorariosPageState extends State<HorariosPage> {
     );
   }
 
-  Widget _card(_Item i, ThemeData tema, TextStyle? sm) => Card(
-    child: Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 12,
-        children: [
-          Row(
-            spacing: 12,
-            children: [
-              Expanded(
-                child: InkWell(
-                  onTap: () async {
-                    final m = await _hora(i.minuto);
-                    if (m != null) setState(() => i.minuto = m);
-                  },
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      minHeight: kMinInteractiveDimension,
-                    ),
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        horaTexto(i.minuto),
-                        style: tema.textTheme.headlineMedium,
+  Widget _card(_Item i, ThemeData tema, TextStyle? sm) {
+    // O chip de 40 fica centrado num alvo de toque de 48: os espaços em volta dos chips
+    // descontam esses 4 para o visível ficar no 16/8 do quadro.
+    return Card(
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(16, 16, 16, i.mascara == 0 ? 16 : 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              spacing: 12,
+              children: [
+                Expanded(
+                  child: InkWell(
+                    onTap: () async {
+                      final m = await _hora(i.minuto);
+                      if (m != null) setState(() => i.minuto = m);
+                    },
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        minHeight: kMinInteractiveDimension,
+                      ),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          horaTexto(i.minuto),
+                          style: tema.textTheme.headlineMedium,
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-              Flexible(child: Text(diasTexto(i.mascara), style: sm)),
-              IconButton(
-                tooltip: 'Apagar horário',
-                icon: const Icon(Icons.delete_outline),
-                onPressed: () => _remover(i),
-              ),
-            ],
-          ),
-          Row(
-            spacing: 12,
-            children: [
-              Expanded(
-                child: Text(
-                  'Unidades por dose',
-                  style: tema.textTheme.bodyLarge,
+                IconButton(
+                  tooltip: 'Apagar horário',
+                  icon: const Icon(Icons.delete_outline),
+                  onPressed: () => _remover(i),
                 ),
-              ),
-              IconButton(
-                tooltip: 'Menos',
-                icon: const Icon(Icons.remove_circle_outline),
-                onPressed: i.unidades > 1
-                    ? () => setState(() => i.unidades--)
+              ],
+            ),
+            const SizedBox(height: 16),
+            LinhaContador(
+              rotulo: 'Dose',
+              contador: Contador(
+                valor: doseTexto(i.unidades, _tipo),
+                onMenos: i.unidades > _passo
+                    ? () => setState(() => i.unidades -= _passo)
                     : null,
-              ),
-              Text('${i.unidades}', style: tema.textTheme.headlineSmall),
-              IconButton(
-                tooltip: 'Mais',
-                icon: const Icon(Icons.add_circle_outline),
-                onPressed: () => setState(() => i.unidades++),
-              ),
-            ],
-          ),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (var d = 0; d < 7; d++)
-                FilterChip(
-                  label: Text(diasCurtos[d]),
-                  selected: i.mascara & (1 << d) != 0,
-                  onSelected: (v) => setState(
-                    () => i.mascara = v
-                        ? i.mascara | (1 << d)
-                        : i.mascara & ~(1 << d),
-                  ),
-                ),
-            ],
-          ),
-          if (i.mascara == 0)
-            Text(
-              'Escolha pelo menos um dia',
-              style: tema.textTheme.bodyMedium?.copyWith(
-                color: tema.colorScheme.error,
+                onMais: () => setState(() => i.unidades += _passo),
               ),
             ),
-        ],
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 12,
+              runSpacing: 4,
+              children: [
+                for (final q in _tipo.dosesRapidas(podePartir: _podePartir))
+                  ChipEscolha(
+                    texto: doseTexto(q, _tipo),
+                    marcado: i.unidades == q,
+                    onSelected: (_) => setState(() => i.unidades = q),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Text('Dias da semana', style: sm),
+            const SizedBox(height: 4),
+            Wrap(
+              spacing: 12,
+              runSpacing: 4,
+              children: [
+                for (var d = 0; d < 7; d++)
+                  ChipEscolha(
+                    texto: diasCurtos[d],
+                    marcado: i.mascara & (1 << d) != 0,
+                    onSelected: (v) => setState(
+                      () => i.mascara = v
+                          ? i.mascara | (1 << d)
+                          : i.mascara & ~(1 << d),
+                    ),
+                  ),
+              ],
+            ),
+            if (i.mascara == 0) ...[
+              const SizedBox(height: 12),
+              Text(
+                'Escolha pelo menos um dia',
+                style: tema.textTheme.bodyMedium?.copyWith(
+                  color: tema.colorScheme.error,
+                ),
+              ),
+            ],
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }

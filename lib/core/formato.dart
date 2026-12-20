@@ -1,5 +1,9 @@
 import 'package:intl/intl.dart';
 
+import 'banco.dart';
+import 'doses.dart';
+import 'tipo.dart';
+
 final _moeda = NumberFormat.currency(locale: 'pt_BR', symbol: r'R$');
 final _data = DateFormat('dd/MM/yyyy');
 final _diaMes = DateFormat('dd/MM');
@@ -58,31 +62,57 @@ String quandoTexto(DateTime previsto, DateTime agora) {
   return '$dia, ${horaDe(previsto)}';
 }
 
+String diaMes(DateTime d) => _diaMes.format(d);
+
 String diaHoraCurto(DateTime d) => '${_diaMes.format(d)} · ${horaDe(d)}';
+
+const _mesesCurtos = [
+  'jan',
+  'fev',
+  'mar',
+  'abr',
+  'mai',
+  'jun',
+  'jul',
+  'ago',
+  'set',
+  'out',
+  'nov',
+  'dez',
+];
+
+String acabaEm(int dias) => switch (dias) {
+  0 => 'acaba hoje',
+  1 => 'acaba em 1 dia',
+  _ => 'acaba em $dias dias',
+};
+
+String diaMesCurto(DateTime d) => '${d.day} ${_mesesCurtos[d.month - 1]}';
 
 String mesExtenso(DateTime d) => DateFormat('MMMM', 'pt_BR').format(d);
 
-String formaSingular(String? forma) {
-  final f = forma?.trim().toLowerCase() ?? '';
-  if (f.isEmpty) return 'unidade';
-  return f.split(' ').map(_singular).join(' ');
+String numeroTexto(double n, {bool fracao = false}) {
+  final inteiro = n.floor();
+  final simbolo = switch (n - inteiro) {
+    0.25 => '¼',
+    0.5 => '½',
+    0.75 => '¾',
+    _ => null,
+  };
+  if (fracao && simbolo != null) {
+    return inteiro == 0 ? simbolo : '$inteiro $simbolo';
+  }
+  return NumberFormat('#,##0.##', 'pt_BR').format(n);
 }
 
-String formaPlural(String? forma) =>
-    formaSingular(forma).split(' ').map(_plural).join(' ');
+// Fração (¼ ½ ¾) só no comprimido, que se parte; no resto, decimal com vírgula.
+String doseTexto(double n, Tipo tipo) =>
+    numeroTexto(n, fracao: tipo == Tipo.comprimido);
 
-String _singular(String p) {
-  if (p.endsWith('ões')) return '${p.substring(0, p.length - 3)}ão';
-  if (RegExp(r'[aeiouê]s$').hasMatch(p)) return p.substring(0, p.length - 1);
-  return p;
-}
+String quantidadeTexto(double n, Tipo tipo) =>
+    '${doseTexto(n, tipo)} ${n > 0 && n <= 1 ? tipo.singular : tipo.plural}';
 
-String _plural(String p) {
-  if (p.endsWith('ão')) return '${p.substring(0, p.length - 2)}ões';
-  if (RegExp(r'[aeiouáéóê]$').hasMatch(p)) return '${p}s';
-  if (RegExp(r'[rz]$').hasMatch(p)) return '${p}es';
-  return p;
-}
-
-String quantidadeTexto(int n, String? forma) =>
-    '$n ${n == 1 ? formaSingular(forma) : formaPlural(forma)}';
+String detalheDose(DoseDoDia d) => [
+  d.remedio.dosagem,
+  quantidadeTexto(d.horario.unidadesPorDose, d.remedio.tipoRemedio),
+].whereType<String>().join(' · ');

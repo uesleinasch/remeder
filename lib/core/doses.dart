@@ -2,13 +2,16 @@ import 'package:drift/drift.dart';
 
 import 'banco.dart';
 
-enum EstadoDose { atrasada, pendente, tomada, pulada }
+enum EstadoDose { atrasada, pendente, tomada, pulada, esquecida }
 
 enum SecaoDose { atrasadas, agora, depois }
 
 const janelaAgora = Duration(minutes: 60);
 
 DateTime Function() relogio = DateTime.now;
+
+DateTime previstoNo(DateTime dia, int minutoDoDia) =>
+    DateTime(dia.year, dia.month, dia.day, minutoDoDia ~/ 60, minutoDoDia % 60);
 
 class DoseDoDia {
   DoseDoDia(this.horario, this.remedio, this.previstaPara, this.dose);
@@ -18,8 +21,10 @@ class DoseDoDia {
   final Dose? dose;
 
   EstadoDose estado(DateTime agora) {
-    if (dose?.tomadaEm != null) return EstadoDose.tomada;
-    if (dose?.pulada ?? false) return EstadoDose.pulada;
+    if (dose case final d?) {
+      if (d.tomadaEm != null) return EstadoDose.tomada;
+      return d.pulada ? EstadoDose.pulada : EstadoDose.esquecida;
+    }
     return agora.isAfter(previstaPara.add(janelaAgora))
         ? EstadoDose.atrasada
         : EstadoDose.pendente;
@@ -27,7 +32,8 @@ class DoseDoDia {
 
   SecaoDose secao(DateTime agora) {
     if (agora.isBefore(previstaPara)) return SecaoDose.depois;
-    return estado(agora) == EstadoDose.atrasada
+    final quando = dose == null ? agora : dose!.tomadaEm;
+    return quando != null && quando.isAfter(previstaPara.add(janelaAgora))
         ? SecaoDose.atrasadas
         : SecaoDose.agora;
   }
@@ -56,20 +62,15 @@ extension DosesQueries on Banco {
                     d.previstaPara.isSmallerThanValue(fim),
               ))
               .get();
-      final porChave = {for (final d in ds) (d.horarioId, d.previstaPara): d};
+      final porHorario = {for (final d in ds) d.horarioId: d};
       final lista = <DoseDoDia>[];
       for (final r in hs) {
         final h = r.readTable(horarios);
         if (h.diasSemanaMascara & (1 << (inicio.weekday - 1)) == 0) continue;
-        final previsto = inicio.add(Duration(minutes: h.minutoDoDia));
-        lista.add(
-          DoseDoDia(
-            h,
-            r.readTable(remedios),
-            previsto,
-            porChave[(h.id, previsto)],
-          ),
-        );
+        final previsto = previstoNo(inicio, h.minutoDoDia);
+        final dose = porHorario[h.id];
+        if (dose == null && previsto.isBefore(h.validoDesde)) continue;
+        lista.add(DoseDoDia(h, r.readTable(remedios), previsto, dose));
       }
       lista.sort((a, b) => a.previstaPara.compareTo(b.previstaPara));
       return lista;
@@ -80,54 +81,80 @@ extension DosesQueries on Banco {
     int horarioId,
     DateTime previstaPara, {
     bool pulada = false,
-  }) => into(doses).insert(
-    DosesCompanion.insert(
-      horarioId: horarioId,
-      previstaPara: previstaPara,
-      tomadaEm: Value(pulada ? null : DateTime.now()),
-      pulada: Value(pulada),
-    ),
-    mode: InsertMode.insertOrIgnore,
-  );
+  }) => transaction(() async {
+    final h = await (select(
+      horarios,
+    )..where((t) => t.id.equals(horarioId))).getSingle();
+    if (await _doseNoDia(horarioId, previstaPara) != null) return;
+    await into(doses).insert(
+      DosesCompanion.insert(
+        horarioId: horarioId,
+        previstaPara: previstaPara,
+        tomadaEm: Value(pulada ? null : relogio()),
+        pulada: Value(pulada),
+        unidades: Value(h.unidadesPorDose),
+      ),
+    );
+  });
+
+  Future<Dose?> _doseNoDia(int horarioId, DateTime quando) {
+    final dia = DateTime(quando.year, quando.month, quando.day);
+    return (select(doses)..where(
+          (d) =>
+              d.horarioId.equals(horarioId) &
+              d.previstaPara.isBiggerOrEqualValue(dia) &
+              d.previstaPara.isSmallerThanValue(
+                DateTime(dia.year, dia.month, dia.day + 1),
+              ),
+        ))
+        .getSingleOrNull();
+  }
 
   Future<void> salvarHorario(Horario antigo, HorariosCompanion novo) =>
-      transaction(() async {
-        final mudouDose =
-            novo.minutoDoDia.value != antigo.minutoDoDia ||
-            novo.unidadesPorDose.value != antigo.unidadesPorDose;
-        final temDose = await (select(
-          doses,
-        )..where((d) => d.horarioId.equals(antigo.id))).get();
-        if (!mudouDose || temDose.isEmpty) {
-          await (update(
-            horarios,
-          )..where((h) => h.id.equals(antigo.id))).write(novo);
-          return;
-        }
-        await (update(horarios)..where((h) => h.id.equals(antigo.id))).write(
-          const HorariosCompanion(ativo: Value(false)),
-        );
-        final id = await into(horarios).insert(novo);
-        final hoje = relogio();
-        final inicio = DateTime(hoje.year, hoje.month, hoje.day);
-        for (final d in temDose.where(
-          (d) => !d.previstaPara.isBefore(inicio),
-        )) {
-          final dia = DateTime(
+      (update(horarios)..where((h) => h.id.equals(antigo.id))).write(novo);
+
+  Future<void> registrarEsquecidas() => transaction(() async {
+    final agora = relogio();
+    final hoje = DateTime(agora.year, agora.month, agora.day);
+    // shortcut: olha só 60 dias para trás; app fechado por mais tempo deixa os dias antigos sem registro.
+    final limite = DateTime(hoje.year, hoje.month, hoje.day - 60);
+    final hs = await (select(horarios)..where((h) => h.ativo)).get();
+    for (final h in hs) {
+      final desde = h.validoDesde.isAfter(limite) ? h.validoDesde : limite;
+      var dia = DateTime(desde.year, desde.month, desde.day);
+      final ja = {
+        for (final d
+            in await (select(doses)..where(
+                  (d) =>
+                      d.horarioId.equals(h.id) &
+                      d.previstaPara.isBiggerOrEqualValue(dia),
+                ))
+                .get())
+          DateTime(
             d.previstaPara.year,
             d.previstaPara.month,
             d.previstaPara.day,
-          );
-          await (update(doses)..where((x) => x.id.equals(d.id))).write(
-            DosesCompanion(
-              horarioId: Value(id),
-              previstaPara: Value(
-                dia.add(Duration(minutes: novo.minutoDoDia.value)),
-              ),
-            ),
-          );
-        }
-      });
+          ),
+      };
+      for (
+        ;
+        dia.isBefore(hoje);
+        dia = DateTime(dia.year, dia.month, dia.day + 1)
+      ) {
+        if (h.diasSemanaMascara & (1 << (dia.weekday - 1)) == 0) continue;
+        final previsto = previstoNo(dia, h.minutoDoDia);
+        if (previsto.isBefore(h.validoDesde) || ja.contains(dia)) continue;
+        await into(doses).insert(
+          DosesCompanion.insert(
+            horarioId: h.id,
+            previstaPara: previsto,
+            unidades: Value(h.unidadesPorDose),
+          ),
+          mode: InsertMode.insertOrIgnore,
+        );
+      }
+    }
+  });
 
   Future<void> desfazerDose(int doseId) =>
       (delete(doses)..where((d) => d.id.equals(doseId))).go();

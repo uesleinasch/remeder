@@ -14,15 +14,16 @@ body{margin:0;font-family:Roboto,system-ui,sans-serif;color:#171D19}
 .appbar .bk{width:48px;height:48px;display:flex;align-items:center;justify-content:center}
 .sbar{background:#B2F0CF;color:#00210F}
 .sub{padding:0 16px 8px;color:#404943;font-size:17px}
-.body{flex:1;overflow:hidden;padding:8px 16px;display:flex;flex-direction:column;gap:12px}
-.card{background:#EAF0EA;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.body{flex:1;overflow:hidden;padding:8px 16px;display:flex;flex-direction:column;gap:24px}
+.body:has(>.tf){gap:16px}
+.card{background:#EAF0EA;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:16px}
 .card.err{background:#F9DEDC}
 .row{display:flex;align-items:center;gap:12px}
 .grow{flex:1}
 .b{font-weight:500}
 .sm{font-size:16px;color:#404943}
 .btn{height:64px;border-radius:32px;background:#0B6E4F;color:#fff;font-size:21px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:8px}
-.btn.o{background:transparent;color:#0B6E4F;border:2px solid #6F7971;height:56px;border-radius:28px;font-size:19px}
+.btn.o{background:transparent;color:#0B6E4F;border:2px solid #0B6E4F;height:56px;border-radius:28px;font-size:19px}
 .btn.t{background:transparent;color:#0B6E4F;height:56px}
 .fab{align-self:flex-end;height:64px;padding:0 24px;border-radius:20px;background:#B2F0CF;color:#00210F;font-weight:500;display:flex;align-items:center;gap:12px}
 .nav{height:80px;background:#EAF0EA;display:flex;justify-content:space-around;align-items:center;font-size:14px;font-weight:500}
@@ -31,7 +32,7 @@ body{margin:0;font-family:Roboto,system-ui,sans-serif;color:#171D19}
 .on .pill{background:#B2F0CF}
 .chip{padding:6px 12px;border-radius:8px;font-size:15px;font-weight:500;display:inline-flex;align-items:center;gap:4px}
 .late{background:#B3261E;color:#fff}.pend{background:#D0E8D8}.done{background:#B2F0CF}
-.tf{border:2px solid #6F7971;border-radius:8px;padding:14px 12px;position:relative;font-size:19px;margin-top:8px}
+.tf{border:2px solid #6F7971;border-radius:8px;padding:14px 12px;position:relative;font-size:19px;margin-top:11px}
 .tf small{position:absolute;top:-11px;left:8px;background:#F6FBF5;padding:0 4px;font-size:14px;color:#404943}
 .ab{height:72px;display:flex;align-items:center;gap:12px;padding:0 8px}
 .photo{width:64px;height:64px;border-radius:12px;background:#D0E8D8;display:flex;align-items:center;justify-content:center}
@@ -39,7 +40,7 @@ body{margin:0;font-family:Roboto,system-ui,sans-serif;color:#171D19}
 .sb b{color:#9BD5B4}
 .nav .on{font-weight:700}
 .nav .on .i,.fill{font-variation-settings:'FILL' 1}
-.sec{font-size:19px;font-weight:500;color:#404943}
+.sec{font-size:19px;font-weight:500;color:#404943;margin:8px 0 -16px}
 .tap{width:48px;height:48px;display:flex;align-items:center;justify-content:center;flex:none}
 .sw{width:52px;height:32px;box-sizing:border-box;border-radius:16px;background:#0B6E4F;display:flex;align-items:center;justify-content:flex-end;padding:0 4px;flex:none}
 .sw::after{content:'';width:24px;height:24px;border-radius:12px;background:#fff}
@@ -52,8 +53,28 @@ body{margin:0;font-family:Roboto,system-ui,sans-serif;color:#171D19}
 .dlg .dt{font-size:24px;font-weight:500}
 .dlg .a{display:flex;justify-content:flex-end;gap:8px}
 .dlg .a .btn{height:48px;padding:0 12px}
+.dias{display:flex;flex-wrap:wrap;gap:12px}
+.dia{height:40px;min-width:48px;padding:0 12px;box-sizing:border-box;border-radius:8px;border:2px solid #6F7971;display:inline-flex;align-items:center;justify-content:center;font-size:17px;font-weight:500;color:#404943}
+.dia.on{background:#B2F0CF;border-color:#B2F0CF;color:#00210F;font-weight:700}
+.tf.off{color:#6F7971;border-color:#C0C9C1}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#EAF0EA;border-radius:28px 28px 0 0;padding:0 16px 16px;display:flex;flex-direction:column;gap:12px}
+.handle{width:32px;height:4px;border-radius:2px;background:#6F7971;align-self:center;margin:12px 0 4px}
+.info{background:#D0E8D8;border-radius:12px;padding:12px 16px;font-size:17px;color:#00210F}
+.hint{font-size:14px;color:#404943;margin-top:-4px}
+.big{font-size:26px;font-weight:500}
+.dlg .tx{font-size:17px;color:#404943}
+.cont{display:flex;align-items:center;justify-content:center;gap:16px}
+.cont .v{text-align:center;min-width:72px}
+.sheet{padding:0 24px 24px;gap:16px}
+.dt{font-size:24px;font-weight:500}
+.lbl{font-size:16px;color:#404943;margin-bottom:-8px}
+.appbar+.body,.appbar+.sub{padding-top:16px}
+.dlg .a,.sheet .a{display:flex;gap:8px;margin:0}
+.dlg .a .btn,.sheet .a .btn{flex:1;height:48px;border-radius:24px;padding:0 12px;font-size:19px}
+.btn.perigo{background:#B3261E;color:#fff}
+.btn{box-sizing:border-box}
 </style>
 </helmet>
-<div class="ph"><div class="sbar"><span>9:41</span><span class="i">signal_cellular_alt</span></div><div class="appbar"><div class="bk"><span class="i">arrow_back</span></div><div class="t">Horários</div></div><div class="sub">Losartana</div><div class="body"><div class="card"><div class="row"><div class="grow b" style="font-size:30px">08:00</div><span class="sm">todos os dias</span></div><div class="row"><div class="grow">Unidades por dose</div><div class="row"><span class="tap"><span class="i">remove_circle</span></span><span class="b" style="font-size:26px">1</span><span class="tap"><span class="i">add_circle</span></span></div></div></div><div class="card"><div class="row"><div class="grow b" style="font-size:30px">20:00</div><span class="sm">todos os dias</span></div></div><div class="btn o"><span class="i">add</span>Adicionar horário</div><div class="sm">Ao salvar, a data de recompra é recalculada.</div></div><div style="padding:16px"><div class="btn">Salvar</div></div></div>
+<div class="ph" style="height:1280px"><div class="sbar"><span>9:41</span><span class="i">signal_cellular_alt</span></div><div class="appbar"><div class="bk"><span class="i">arrow_back</span></div><div class="t">Horários</div></div><div class="sub">Losartana · comprimido que pode partir</div><div class="body"><div class="card"><div class="row"><div class="grow b" style="font-size:30px">08:00</div><span class="tap"><span class="i">delete</span></span></div><div class="row"><div class="grow">Dose</div><span class="tap"><span class="i">remove_circle</span></span><div style="text-align:center;min-width:56px"><div class="big">½</div></div><span class="tap"><span class="i">add_circle</span></span></div><div class="dias"><span class="dia">¼</span><span class="dia on">½</span><span class="dia">1</span><span class="dia">2</span></div><div style="display:flex;flex-direction:column;gap:8px"><div class="sm">Dias da semana</div><div class="dias"><span class="dia on">seg</span><span class="dia on">ter</span><span class="dia on">qua</span><span class="dia on">qui</span><span class="dia on">sex</span><span class="dia on">sáb</span><span class="dia on">dom</span></div></div></div><div class="card"><div class="row"><div class="grow b" style="font-size:30px">20:00</div><span class="tap"><span class="i">delete</span></span></div><div class="row"><div class="grow">Dose</div><span class="tap"><span class="i">remove_circle</span></span><div style="text-align:center;min-width:56px"><div class="big">1</div></div><span class="tap"><span class="i">add_circle</span></span></div><div class="dias"><span class="dia">¼</span><span class="dia">½</span><span class="dia on">1</span><span class="dia">2</span></div><div style="display:flex;flex-direction:column;gap:8px"><div class="sm">Dias da semana</div><div class="dias"><span class="dia on">seg</span><span class="dia on">ter</span><span class="dia on">qua</span><span class="dia on">qui</span><span class="dia on">sex</span><span class="dia">sáb</span><span class="dia">dom</span></div></div></div><div class="btn o"><span class="i">add</span>Adicionar horário</div><div class="sm">Ao salvar, a data de recompra é recalculada.</div></div><div style="padding:16px;display:flex;flex-direction:column;gap:12px"><div class="btn">Salvar</div></div></div>
 </x-dc>
 </body></html>

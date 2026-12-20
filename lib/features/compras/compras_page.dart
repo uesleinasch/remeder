@@ -40,7 +40,7 @@ class ComprasPage extends StatelessWidget {
               Expanded(
                 child: vazio
                     ? EstadoVazio(
-                        icone: Icons.receipt_long,
+                        icone: Icons.receipt_long_outlined,
                         frase: 'Nenhuma compra registrada',
                         detalhe: 'Registre cada compra para o estoque e a data de recompra ficarem certos.',
                         botao: 'Registrar compra',
@@ -86,7 +86,7 @@ class _Lista extends StatelessWidget {
             padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 12,
+              spacing: 16,
               children: [
                 Text('Gasto em ${mesExtenso(agora)}', style: sm),
                 Text(moeda(total), style: tema.textTheme.displaySmall),
@@ -100,31 +100,37 @@ class _Lista extends StatelessWidget {
         ),
         for (final (c, r) in lista)
           Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                spacing: 12,
-                children: [
-                  const FotoRemedio(),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(r.nome, style: tema.textTheme.titleMedium),
-                        Text(quantidadeTexto(c.quantidade, r.forma), style: sm),
-                        Text(dataBr(c.data), style: sm),
-                      ],
-                    ),
+            child: InkWell(
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => CompraFormPage(compra: c),
+                ),
+              ),
+              customBorder: tema.cardTheme.shape,
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: LinhaAdaptavel(
+                  inicio: FotoRemedio(caminho: r.fotoPath),
+                  meio: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(r.nome, style: tema.textTheme.titleMedium),
+                      Text(
+                        quantidadeTexto(c.quantidade, r.tipoRemedio),
+                        style: sm,
+                      ),
+                      Text(dataBr(c.data), style: sm),
+                    ],
                   ),
-                  Text(
+                  fim: Text(
                     c.valorCentavos == null ? '—' : moeda(c.valorCentavos!),
                     style: tema.textTheme.titleMedium,
                   ),
-                ],
+                ),
               ),
             ),
           ),
-      ].separados(),
+      ].separados(24),
     );
   }
 }

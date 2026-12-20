@@ -1,13 +1,6 @@
 import 'package:flutter/material.dart';
 
 final botaoDeCard = OutlinedButton.styleFrom(minimumSize: const Size(64, 48));
-final botaoContornoAlto = OutlinedButton.styleFrom(
-  minimumSize: const Size(64, 64),
-);
-final botaoDeDialogo = TextButton.styleFrom(
-  minimumSize: const Size(48, 48),
-  padding: const EdgeInsets.symmetric(horizontal: 12),
-);
 
 ThemeData temaRemeder() {
   const scheme = ColorScheme(
@@ -30,7 +23,7 @@ ThemeData temaRemeder() {
     onSurface: Color(0xFF171D19),
     onSurfaceVariant: Color(0xFF404943),
     outline: Color(0xFF6F7971),
-    outlineVariant: Color(0xFFDDE5DD),
+    outlineVariant: Color(0xFFC0C9C1),
     surfaceContainerLow: Color(0xFFEAF0EA),
     surfaceContainer: Color(0xFFEAF0EA),
     surfaceContainerHighest: Color(0xFFDDE5DD),
@@ -77,12 +70,6 @@ ThemeData temaRemeder() {
     labelSmall: t(base.textTheme.labelSmall, 14, FontWeight.w500),
   );
   const icone = 28.0;
-  // O InputDecorator reduz o rótulo flutuante a 0,75 do estilo; 14 / 0,75 dá o rótulo 14 do mockup.
-  final rotulo = tt.labelSmall?.copyWith(
-    fontSize: 14 / 0.75,
-    fontWeight: FontWeight.w400,
-    color: scheme.onSurfaceVariant,
-  );
   final borda = OutlineInputBorder(
     borderRadius: BorderRadius.circular(8),
     borderSide: const BorderSide(color: Color(0xFF6F7971), width: 2),
@@ -94,22 +81,34 @@ ThemeData temaRemeder() {
       style: FilledButton.styleFrom(
         minimumSize: const Size(64, 64),
         iconSize: icone,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
         textStyle: tt.labelLarge,
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
-      style: OutlinedButton.styleFrom(
-        minimumSize: const Size(64, 56),
-        foregroundColor: scheme.primary,
-        side: BorderSide(color: scheme.outline, width: 2),
-        iconSize: icone,
-        textStyle: tt.labelLarge?.copyWith(fontSize: 19),
-      ),
+      style:
+          OutlinedButton.styleFrom(
+            minimumSize: const Size(64, 56),
+            foregroundColor: scheme.primary,
+            iconSize: icone,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            textStyle: tt.labelLarge?.copyWith(fontSize: 19),
+          ).copyWith(
+            side: WidgetStateProperty.resolveWith(
+              (s) => BorderSide(
+                color: s.contains(WidgetState.disabled)
+                    ? scheme.onSurface.withValues(alpha: 0.38)
+                    : scheme.primary,
+                width: 2,
+              ),
+            ),
+          ),
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
         minimumSize: const Size(64, 56),
         iconSize: icone,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
         textStyle: tt.labelLarge,
       ),
     ),
@@ -153,12 +152,14 @@ ThemeData temaRemeder() {
       errorBorder: borda.copyWith(
         borderSide: BorderSide(color: scheme.error, width: 2),
       ),
+      disabledBorder: borda.copyWith(
+        borderSide: BorderSide(color: scheme.outlineVariant, width: 2),
+      ),
       focusedErrorBorder: borda.copyWith(
         borderSide: BorderSide(color: scheme.error, width: 2),
       ),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-      labelStyle: rotulo,
-      floatingLabelStyle: rotulo,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 16),
+      // Sem rótulo no campo (ver CampoRotulado); always mantém o prefixo "R$ " à vista com o campo vazio.
       floatingLabelBehavior: FloatingLabelBehavior.always,
     ),
     snackBarTheme: SnackBarThemeData(
@@ -173,24 +174,30 @@ ThemeData temaRemeder() {
     ),
     dialogTheme: DialogThemeData(
       backgroundColor: scheme.surfaceContainer,
+      elevation: 0,
       titleTextStyle: tt.titleLarge?.copyWith(color: scheme.onSurface),
       contentTextStyle: tt.bodyLarge?.copyWith(color: scheme.onSurfaceVariant),
       insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+      barrierColor: Colors.black.withValues(alpha: 0.32),
     ),
-    navigationBarTheme: NavigationBarThemeData(
-      height: 80,
-      backgroundColor: scheme.surfaceContainer,
-      indicatorColor: scheme.primaryContainer,
-      labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-      labelTextStyle: WidgetStateProperty.resolveWith(
-        (s) => tt.labelSmall?.copyWith(
-          color: scheme.onSurface,
-          fontWeight: s.contains(WidgetState.selected)
-              ? FontWeight.w700
-              : FontWeight.w500,
-        ),
+    disabledColor: scheme.outline,
+    switchTheme: SwitchThemeData(
+      padding: EdgeInsets.zero,
+      trackColor: WidgetStateProperty.resolveWith(
+        (s) =>
+            s.contains(WidgetState.selected) ? scheme.primary : scheme.surface,
       ),
-      iconTheme: const WidgetStatePropertyAll(IconThemeData(size: icone)),
+      trackOutlineColor: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.selected)
+            ? Colors.transparent
+            : scheme.outline,
+      ),
+      trackOutlineWidth: const WidgetStatePropertyAll(2),
+      thumbColor: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.selected)
+            ? scheme.onPrimary
+            : scheme.outline,
+      ),
     ),
     materialTapTargetSize: MaterialTapTargetSize.padded,
   );

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/banco.dart';
 import '../../core/banco_scope.dart';
 import '../../core/estoque.dart';
 import '../../core/formato.dart';
@@ -26,16 +27,16 @@ class RemediosPage extends StatelessWidget {
               final lista = snap.data ?? const [];
               if (snap.hasData && lista.isEmpty) {
                 return EstadoVazio(
-                  icone: Icons.medication,
+                  icone: Icons.medication_outlined,
                   frase: 'Nenhum remédio ainda',
                   botao: 'Adicionar remédio',
                   onPressed: adicionar,
                 );
               }
               return ListView.separated(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
                 itemCount: lista.length + 1,
-                separatorBuilder: (_, _) => const SizedBox(height: 12),
+                separatorBuilder: (_, _) => const SizedBox(height: 24),
                 itemBuilder: (context, i) => i < lista.length
                     ? _CardRemedio(item: lista[i])
                     : Align(
@@ -83,7 +84,7 @@ class _CardRemedio extends StatelessWidget {
     );
     final detalhe = [
       r.dosagem,
-      r.forma?.toLowerCase(),
+      r.tipoRemedio.singular,
     ].whereType<String>().join(' · ');
     return Card(
       child: InkWell(
@@ -97,12 +98,12 @@ class _CardRemedio extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 12,
+            spacing: 16,
             children: [
               Row(
                 spacing: 12,
                 children: [
-                  const FotoRemedio(),
+                  FotoRemedio(caminho: r.fotoPath),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -114,20 +115,33 @@ class _CardRemedio extends StatelessWidget {
                   ),
                 ],
               ),
-              Wrap(
-                spacing: 12,
-                runSpacing: 8,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  if (item.estoque <= 0) const SeloAcabou(),
-                  Text(
-                    quantidadeTexto(
-                      item.estoque < 0 ? 0 : item.estoque,
-                      r.forma,
-                    ),
-                    style: sm,
-                  ),
-                ],
+              StreamBuilder<Previsao>(
+                stream: BancoScope.of(context).watchPrevisao(r.id),
+                builder: (context, snap) {
+                  final dias = snap.data?.diasRestantes;
+                  return Wrap(
+                    spacing: 12,
+                    runSpacing: 8,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      if (item.estoque <= 0)
+                        const SeloAcabou()
+                      else if (dias != null)
+                        SeloPrevisao(switch (dias) {
+                          0 => 'Acaba hoje',
+                          1 => '1 dia restante',
+                          _ => '$dias dias restantes',
+                        }, acabando: snap.data!.acabando),
+                      Text(
+                        quantidadeTexto(
+                          item.estoque < 0 ? 0.0 : item.estoque,
+                          r.tipoRemedio,
+                        ),
+                        style: sm,
+                      ),
+                    ],
+                  );
+                },
               ),
             ],
           ),

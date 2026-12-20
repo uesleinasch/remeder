@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/banco_scope.dart';
 import '../../core/doses.dart';
 import '../../core/formato.dart';
+import '../../core/lembretes.dart';
 import '../../core/widgets.dart';
 import 'dose_card.dart';
 
@@ -32,54 +33,68 @@ class DoseDetalhePage extends StatelessWidget {
         if (d == null) {
           return Scaffold(
             appBar: appBar,
-            body: const EstadoVazio(
-              icone: Icons.event_busy,
-              frase: 'Esta dose não está mais na lista',
-              detalhe: 'O horário foi mudado ou apagado.',
+            body: const Padding(
+              padding: EdgeInsets.only(top: 8),
+              child: EstadoVazio(
+                icone: Icons.event_busy_outlined,
+                frase: 'Esta dose não está mais na lista',
+                detalhe: 'O horário foi mudado ou apagado.',
+              ),
             ),
           );
         }
         final agora = relogio();
         final tema = Theme.of(context);
+        final textos = Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(d.remedio.nome, style: tema.textTheme.headlineSmall),
+            Text(
+              detalheDose(d),
+              style: tema.textTheme.bodyMedium?.copyWith(
+                color: tema.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+        );
         return Scaffold(
           appBar: appBar,
           body: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
             children: [
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: 12,
+                    spacing: 16,
                     children: [
-                      Row(
-                        spacing: 12,
-                        children: [
-                          const FotoRemedio(tamanho: 96),
-                          Expanded(
-                            child: Column(
+                      textoGrande(context)
+                          ? Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
+                              spacing: 12,
                               children: [
-                                Text(
-                                  d.remedio.nome,
-                                  style: tema.textTheme.headlineSmall,
+                                FotoRemedio(
+                                  tamanho: 96,
+                                  caminho: d.remedio.fotoPath,
                                 ),
-                                Text(
-                                  detalheDose(d),
-                                  style: tema.textTheme.bodyMedium?.copyWith(
-                                    color: tema.colorScheme.onSurfaceVariant,
-                                  ),
+                                textos,
+                              ],
+                            )
+                          : Row(
+                              spacing: 12,
+                              children: [
+                                FotoRemedio(
+                                  tamanho: 96,
+                                  caminho: d.remedio.fotoPath,
                                 ),
+                                Expanded(child: textos),
                               ],
                             ),
-                          ),
-                        ],
-                      ),
                       Row(
                         spacing: 12,
                         children: [
-                          const Icon(Icons.schedule),
+                          const Icon(Icons.schedule_outlined),
                           Expanded(
                             child: Text(
                               quandoTexto(d.previstaPara, agora),
@@ -107,25 +122,28 @@ class DoseDetalhePage extends StatelessWidget {
                         OutlinedButton.icon(
                           icon: const Icon(Icons.undo),
                           label: const Text('Desfazer registro'),
-                          onPressed: () => banco.desfazerDose(d.dose!.id),
+                          onPressed: () => desfazerComDesfazer(context, d),
                         ),
                       ]
                     : [
                         FilledButton.icon(
                           icon: const Icon(Icons.check),
                           label: const Text('Tomei'),
-                          onPressed: () => tomarComDesfazer(context, d),
+                          onPressed: () => registrarComDesfazer(context, d),
                         ),
-                        const OutlinedButton(
-                          onPressed: null,
-                          child: Text('Adiar 15 min'),
+                        StreamBuilder<int>(
+                          stream: BancoScope.of(context)
+                              .watchVezesAdiada(d.horario.id, d.previstaPara),
+                          builder: (context, vezes) => OutlinedButton(
+                            onPressed: (vezes.data ?? 0) < maxAdiamentos
+                                ? () => _adiar(context, d)
+                                : null,
+                            child: const Text('Adiar 15 min'),
+                          ),
                         ),
                         TextButton(
-                          onPressed: () => banco.registrarDose(
-                            d.horario.id,
-                            d.previstaPara,
-                            pulada: true,
-                          ),
+                          onPressed: () =>
+                              registrarComDesfazer(context, d, pulada: true),
                           child: const Text('Pular dose'),
                         ),
                       ],
@@ -136,4 +154,16 @@ class DoseDetalhePage extends StatelessWidget {
       },
     );
   }
+}
+
+Future<void> _adiar(BuildContext context, DoseDoDia d) async {
+  final banco = BancoScope.of(context);
+  final antes = await banco.adiamentoDe(d.horario.id, d.previstaPara);
+  final ate = await banco.adiar(d.horario.id, d.previstaPara);
+  if (ate == null || !context.mounted) return;
+  avisarComDesfazer(
+    context,
+    'Lembrete às ${horaDe(ate)}',
+    () => banco.voltarAdiamento(d.horario.id, d.previstaPara, antes),
+  );
 }

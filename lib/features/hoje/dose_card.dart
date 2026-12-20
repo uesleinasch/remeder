@@ -1,4 +1,4 @@
-import 'package:drift/drift.dart' show BooleanExpressionOperators;
+import 'package:drift/drift.dart' show BooleanExpressionOperators, InsertMode;
 import 'package:flutter/material.dart';
 
 import '../../core/banco_scope.dart';
@@ -21,7 +21,7 @@ class ChipEstado extends StatelessWidget {
         c.onError,
       ),
       EstadoDose.pendente => (
-        Icons.schedule,
+        Icons.schedule_outlined,
         'Pendente',
         c.secondaryContainer,
         c.onSurface,
@@ -32,8 +32,14 @@ class ChipEstado extends StatelessWidget {
         c.primaryContainer,
         c.onSurface,
       ),
+      EstadoDose.esquecida => (
+        Icons.cancel_outlined,
+        'Esquecida',
+        c.errorContainer,
+        c.onSurface,
+      ),
       EstadoDose.pulada => (
-        Icons.skip_next,
+        Icons.skip_next_outlined,
         'Pulada',
         c.surfaceContainerHighest,
         c.onSurface,
@@ -43,35 +49,36 @@ class ChipEstado extends StatelessWidget {
   }
 }
 
-Future<void> tomarComDesfazer(BuildContext context, DoseDoDia d) async {
+Future<void> registrarComDesfazer(
+  BuildContext context,
+  DoseDoDia d, {
+  bool pulada = false,
+}) async {
   final banco = BancoScope.of(context);
-  final msg = ScaffoldMessenger.of(context);
-  await banco.registrarDose(d.horario.id, d.previstaPara);
-  msg.hideCurrentSnackBar();
-  msg.showSnackBar(
-    SnackBar(
-      content: Text('${d.remedio.nome} tomada'),
-      action: SnackBarAction(
-        label: 'Desfazer',
-        onPressed: () async {
-          final dose =
-              await (banco.select(banco.doses)..where(
-                    (x) =>
-                        x.horarioId.equals(d.horario.id) &
-                        x.previstaPara.equals(d.previstaPara),
-                  ))
-                  .getSingleOrNull();
-          if (dose != null) await banco.desfazerDose(dose.id);
-        },
-      ),
-    ),
-  );
+  await banco.registrarDose(d.horario.id, d.previstaPara, pulada: pulada);
+  if (!context.mounted) return;
+  final feito = pulada ? 'pulada' : 'tomada';
+  avisarComDesfazer(context, '${d.remedio.nome} $feito', () async {
+    final dose =
+        await (banco.select(banco.doses)..where(
+              (x) =>
+                  x.horarioId.equals(d.horario.id) &
+                  x.previstaPara.equals(d.previstaPara),
+            ))
+            .getSingleOrNull();
+    if (dose != null) await banco.desfazerDose(dose.id);
+  });
 }
 
-String detalheDose(DoseDoDia d) => [
-  d.remedio.dosagem,
-  quantidadeTexto(d.horario.unidadesPorDose, d.remedio.forma),
-].whereType<String>().join(' · ');
+Future<void> desfazerComDesfazer(BuildContext context, DoseDoDia d) async {
+  final banco = BancoScope.of(context);
+  final dose = d.dose!;
+  await banco.desfazerDose(dose.id);
+  if (!context.mounted) return;
+  avisarComDesfazer(context, 'Registro desfeito', () async {
+    await banco.into(banco.doses).insert(dose, mode: InsertMode.insertOrIgnore);
+  });
+}
 
 class DoseCard extends StatelessWidget {
   const DoseCard({
@@ -101,31 +108,26 @@ class DoseCard extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 12,
+            spacing: 16,
             children: [
-              Row(
-                spacing: 12,
-                children: [
-                  const FotoRemedio(),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(r.nome, style: tema.textTheme.titleMedium),
-                        Text(
-                          detalhe,
-                          style: tema.textTheme.bodyMedium?.copyWith(
-                            color: tema.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
+              LinhaAdaptavel(
+                inicio: FotoRemedio(caminho: r.fotoPath),
+                meio: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(r.nome, style: tema.textTheme.titleMedium),
+                    Text(
+                      detalhe,
+                      style: tema.textTheme.bodyMedium?.copyWith(
+                        color: tema.colorScheme.onSurfaceVariant,
+                      ),
                     ),
-                  ),
-                  Text(
-                    horaTexto(dose.horario.minutoDoDia),
-                    style: tema.textTheme.titleMedium,
-                  ),
-                ],
+                  ],
+                ),
+                fim: Text(
+                  horaTexto(dose.horario.minutoDoDia),
+                  style: tema.textTheme.titleMedium,
+                ),
               ),
               ChipEstado(estado),
               if (!dose.registrada)
@@ -134,7 +136,7 @@ class DoseCard extends StatelessWidget {
                   child: FilledButton.icon(
                     icon: const Icon(Icons.check),
                     label: const Text('Tomei'),
-                    onPressed: () => tomarComDesfazer(context, dose),
+                    onPressed: () => registrarComDesfazer(context, dose),
                   ),
                 ),
             ],
