@@ -3,6 +3,8 @@
     android:description="@string/widget_estoque_geral_info"
     android:initialLayout="@layout/widget_estoque_geral"
     android:minHeight="110dp"
+    android:minResizeHeight="40dp"
+    android:minResizeWidth="110dp"
     android:minWidth="250dp"
     android:previewLayout="@layout/widget_estoque_geral"
     android:resizeMode="horizontal|vertical"

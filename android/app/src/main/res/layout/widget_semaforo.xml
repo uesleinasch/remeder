@@ -3,10 +3,8 @@
     android:id="@+id/raiz"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/widget_fundo"
     android:gravity="center"
-    android:orientation="vertical"
-    android:padding="8dp">
+    android:orientation="vertical">
     <FrameLayout
         android:id="@+id/circulo"
         android:layout_width="64dp"
