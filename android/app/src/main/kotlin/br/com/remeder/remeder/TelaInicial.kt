@@ -41,6 +41,12 @@ object TelaInicial {
         }
     }
 
+    // Largura e altura em dp no retrato; 0 enquanto o launcher não informou (vale o tamanho padrão).
+    fun tamanho(mgr: AppWidgetManager, id: Int): Pair<Int, Int> {
+        val o = mgr.getAppWidgetOptions(id)
+        return o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) to o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT)
+    }
+
     fun remedios(context: Context): List<JSONObject> {
         val arquivo = File(context.filesDir, ARQUIVO)
         val lista = try {
@@ -65,12 +71,25 @@ object TelaInicial {
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
 
-    fun situacao(v: RemoteViews, item: JSONObject, verde: Int, vermelho: Int, aviso: Int, texto: Int, chave: String) {
+    fun escolher(context: Context, widgetId: Int): PendingIntent = PendingIntent.getActivity(
+        context,
+        0,
+        Intent(context, EscolherRemedioActivity::class.java)
+            .setAction("br.com.remeder.remeder.ESCOLHER.$widgetId")
+            .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+    )
+
+    fun situacao(v: RemoteViews, item: JSONObject, medidor: Pair<Int, Int>?, aviso: Int, texto: Int, chave: String) {
         val alerta = item.optBoolean("alerta")
-        val semMedidor = item.isNull("nivel")
-        v.setViewVisibility(verde, if (semMedidor || alerta) View.GONE else View.VISIBLE)
-        v.setViewVisibility(vermelho, if (semMedidor || !alerta) View.GONE else View.VISIBLE)
-        if (!semMedidor) v.setProgressBar(if (alerta) vermelho else verde, 100, item.getInt("nivel"), false)
+        if (medidor != null) {
+            val (verde, vermelho) = medidor
+            val semMedidor = item.isNull("nivel")
+            v.setViewVisibility(verde, if (semMedidor || alerta) View.GONE else View.VISIBLE)
+            v.setViewVisibility(vermelho, if (semMedidor || !alerta) View.GONE else View.VISIBLE)
+            if (!semMedidor) v.setProgressBar(if (alerta) vermelho else verde, 100, item.getInt("nivel"), false)
+        }
         v.setViewVisibility(aviso, if (alerta) View.VISIBLE else View.GONE)
         v.setTextViewText(texto, item.getString(chave))
         v.setTextColor(texto, if (alerta) VERMELHO else CINZA)
@@ -83,6 +102,9 @@ class SemaforoWidget : AppWidgetProvider() {
         val mgr = AppWidgetManager.getInstance(context)
         onUpdate(context, mgr, mgr.getAppWidgetIds(ComponentName(context, SemaforoWidget::class.java)))
     }
+
+    override fun onAppWidgetOptionsChanged(context: Context, mgr: AppWidgetManager, id: Int, opcoes: Bundle) =
+        onUpdate(context, mgr, intArrayOf(id))
 
     override fun onUpdate(context: Context, mgr: AppWidgetManager, ids: IntArray) {
         val linha = try {
@@ -104,16 +126,27 @@ class SemaforoWidget : AppWidgetProvider() {
             else -> Triple(R.drawable.rato_verde, R.drawable.semaforo_circulo_verde, R.drawable.semaforo_selo_verde)
         }
         val payload = if (s == null || s.isNull("payload")) "" else s.getString("payload")
-        val v = RemoteViews(context.packageName, R.layout.widget_semaforo).apply {
-            setImageViewResource(R.id.rato, desenho)
-            setInt(R.id.circulo, "setBackgroundResource", circulo)
-            setInt(R.id.rotulo, "setBackgroundResource", selo)
-            setTextViewText(R.id.rotulo, texto)
-            setTextColor(R.id.rotulo, s?.getLong("frente")?.toInt() ?: Color.WHITE)
-            setContentDescription(R.id.raiz, "Remeder: $texto. Toque para abrir.")
-            setOnClickPendingIntent(R.id.raiz, TelaInicial.abrirApp(context, "semaforo", payload))
+        for (id in ids) {
+            val (w, h) = TelaInicial.tamanho(mgr, id)
+            val layout = when {
+                w == 0 -> R.layout.widget_semaforo
+                w < 100 || h < 100 -> R.layout.widget_semaforo_rato
+                w >= 180 && h >= 180 -> R.layout.widget_semaforo_grande
+                else -> R.layout.widget_semaforo
+            }
+            val v = RemoteViews(context.packageName, layout).apply {
+                setImageViewResource(R.id.rato, desenho)
+                setInt(R.id.circulo, "setBackgroundResource", circulo)
+                if (layout != R.layout.widget_semaforo_rato) {
+                    setInt(R.id.rotulo, "setBackgroundResource", selo)
+                    setTextViewText(R.id.rotulo, texto)
+                    setTextColor(R.id.rotulo, s?.getLong("frente")?.toInt() ?: Color.WHITE)
+                }
+                setContentDescription(R.id.raiz, "Remeder: $texto. Toque para abrir.")
+                setOnClickPendingIntent(R.id.raiz, TelaInicial.abrirApp(context, "semaforo", payload))
+            }
+            mgr.updateAppWidget(id, v)
         }
-        mgr.updateAppWidget(ids, v)
         agendar(context, if (atual + 1 < linha.length()) linha.getJSONObject(atual + 1).getLong("desde") else null)
     }
 
@@ -143,6 +176,9 @@ class EstoqueWidget : AppWidgetProvider() {
         for (id in ids) mgr.updateAppWidget(id, pintar(context, id, itens))
     }
 
+    override fun onAppWidgetOptionsChanged(context: Context, mgr: AppWidgetManager, id: Int, opcoes: Bundle) =
+        onUpdate(context, mgr, intArrayOf(id))
+
     override fun onDeleted(context: Context, ids: IntArray) {
         val prefs = context.getSharedPreferences(TelaInicial.PREFS, Context.MODE_PRIVATE).edit()
         for (id in ids) prefs.remove("remedio_$id")
@@ -151,30 +187,25 @@ class EstoqueWidget : AppWidgetProvider() {
 
     companion object {
         fun pintar(context: Context, widgetId: Int, itens: List<JSONObject>): RemoteViews {
-            val v = RemoteViews(context.packageName, R.layout.widget_estoque)
+            val (w, h) = TelaInicial.tamanho(AppWidgetManager.getInstance(context), widgetId)
+            val compacto = w != 0 && (w < 100 || h < 110)
+            val v = RemoteViews(context.packageName, if (compacto) R.layout.widget_estoque_compacto else R.layout.widget_estoque)
+            val medidor = if (compacto) null else R.id.medidor_verde to R.id.medidor_vermelho
+            if (!compacto) v.setOnClickPendingIntent(R.id.trocar, TelaInicial.escolher(context, widgetId))
             val remedioId = TelaInicial.remedioDoWidget(context, widgetId)
             val item = itens.firstOrNull { it.getInt("id") == remedioId }
             if (item == null) {
                 v.setTextViewText(R.id.nome, "Escolha o remédio")
                 v.setViewVisibility(R.id.quantidade, View.GONE)
-                v.setViewVisibility(R.id.medidor_verde, View.GONE)
-                v.setViewVisibility(R.id.medidor_vermelho, View.GONE)
+                medidor?.let { (verde, vermelho) ->
+                    v.setViewVisibility(verde, View.GONE)
+                    v.setViewVisibility(vermelho, View.GONE)
+                }
                 v.setViewVisibility(R.id.aviso, View.GONE)
                 v.setTextViewText(R.id.situacao, "Toque para escolher")
                 v.setTextColor(R.id.situacao, 0xFF404943.toInt())
                 v.setContentDescription(R.id.raiz, "Remeder: toque para escolher o remédio.")
-                v.setOnClickPendingIntent(
-                    R.id.raiz,
-                    PendingIntent.getActivity(
-                        context,
-                        0,
-                        Intent(context, EscolherRemedioActivity::class.java)
-                            .setAction("br.com.remeder.remeder.ESCOLHER.$widgetId")
-                            .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-                    ),
-                )
+                v.setOnClickPendingIntent(R.id.raiz, TelaInicial.escolher(context, widgetId))
                 return v
             }
             val nome = item.getString("nome")
@@ -182,7 +213,7 @@ class EstoqueWidget : AppWidgetProvider() {
             v.setViewVisibility(R.id.quantidade, View.VISIBLE)
             v.setTextViewText(R.id.numero, item.getString("numero"))
             v.setTextViewText(R.id.unidade, item.getString("unidade"))
-            TelaInicial.situacao(v, item, R.id.medidor_verde, R.id.medidor_vermelho, R.id.aviso, R.id.situacao, "situacao")
+            TelaInicial.situacao(v, item, medidor, R.id.aviso, R.id.situacao, if (compacto) "curto" else "situacao")
             v.setContentDescription(
                 R.id.raiz,
                 "$nome: ${item.getString("numero")} ${item.getString("unidade")}, ${item.getString("situacao")}. Toque para abrir.",
@@ -198,27 +229,52 @@ class EstoqueGeralWidget : AppWidgetProvider() {
         intArrayOf(R.id.linha1, R.id.nome1, R.id.verde1, R.id.vermelho1, R.id.aviso1, R.id.curto1),
         intArrayOf(R.id.linha2, R.id.nome2, R.id.verde2, R.id.vermelho2, R.id.aviso2, R.id.curto2),
         intArrayOf(R.id.linha3, R.id.nome3, R.id.verde3, R.id.vermelho3, R.id.aviso3, R.id.curto3),
+        intArrayOf(R.id.linha4, R.id.nome4, R.id.verde4, R.id.vermelho4, R.id.aviso4, R.id.curto4),
+        intArrayOf(R.id.linha5, R.id.nome5, R.id.verde5, R.id.vermelho5, R.id.aviso5, R.id.curto5),
+        intArrayOf(R.id.linha6, R.id.nome6, R.id.verde6, R.id.vermelho6, R.id.aviso6, R.id.curto6),
     )
+
+    override fun onAppWidgetOptionsChanged(context: Context, mgr: AppWidgetManager, id: Int, opcoes: Bundle) =
+        onUpdate(context, mgr, intArrayOf(id))
 
     override fun onUpdate(context: Context, mgr: AppWidgetManager, ids: IntArray) {
         val itens = TelaInicial.remedios(context)
-        val v = RemoteViews(context.packageName, R.layout.widget_estoque_geral)
-        v.setTextViewText(R.id.total, if (itens.size == 1) "1 remédio" else "${itens.size} remédios")
-        v.setViewVisibility(R.id.vazio, if (itens.isEmpty()) View.VISIBLE else View.GONE)
-        for ((i, l) in linhas.withIndex()) {
-            val item = itens.getOrNull(i)
-            v.setViewVisibility(l[0], if (item == null) View.GONE else View.VISIBLE)
-            if (item == null) continue
-            v.setTextViewText(l[1], item.getString("nome"))
-            TelaInicial.situacao(v, item, l[2], l[3], l[4], l[5], "curto")
+        for (id in ids) {
+            val (w, h) = TelaInicial.tamanho(mgr, id)
+            val (cabecalho, cabem) = cabe(if (h == 0) 168 else h)
+            val medidor = w == 0 || w >= 200
+            val v = RemoteViews(context.packageName, R.layout.widget_estoque_geral)
+            v.setViewVisibility(R.id.cabecalho, if (cabecalho) View.VISIBLE else View.GONE)
+            v.setTextViewText(R.id.total, if (itens.size == 1) "1 remédio" else "${itens.size} remédios")
+            v.setViewVisibility(R.id.vazio, if (itens.isEmpty()) View.VISIBLE else View.GONE)
+            for ((i, l) in linhas.withIndex()) {
+                val item = itens.getOrNull(i)?.takeIf { i < cabem }
+                v.setViewVisibility(l[0], if (item == null) View.GONE else View.VISIBLE)
+                if (item == null) continue
+                v.setTextViewText(l[1], item.getString("nome"))
+                if (!medidor) {
+                    v.setViewVisibility(l[2], View.GONE)
+                    v.setViewVisibility(l[3], View.GONE)
+                }
+                TelaInicial.situacao(v, item, if (medidor) l[2] to l[3] else null, l[4], l[5], "curto")
+            }
+            v.setContentDescription(
+                R.id.raiz,
+                "Estoque: " + itens.take(cabem).joinToString("; ") { "${it.getString("nome")}, ${it.getString("situacao")}" } +
+                    ". Toque para abrir.",
+            )
+            v.setOnClickPendingIntent(R.id.raiz, TelaInicial.abrirApp(context, "geral", null))
+            mgr.updateAppWidget(id, v)
         }
-        v.setContentDescription(
-            R.id.raiz,
-            "Estoque: " + itens.take(linhas.size).joinToString("; ") { "${it.getString("nome")}, ${it.getString("situacao")}" } +
-                ". Toque para abrir.",
-        )
-        v.setOnClickPendingIntent(R.id.raiz, TelaInicial.abrirApp(context, "geral", null))
-        mgr.updateAppWidget(ids, v)
+    }
+
+    companion object {
+        // Medidas de widget_estoque_geral.xml: padding 16+16, cabeçalho 20+4, cada linha 8+24.
+        fun cabe(altura: Int): Pair<Boolean, Int> {
+            val util = altura - 32
+            val comCabecalho = (util - 24) / 32
+            return if (comCabecalho >= 1) true to comCabecalho.coerceAtMost(6) else false to (util / 32).coerceIn(1, 6)
+        }
     }
 }
 

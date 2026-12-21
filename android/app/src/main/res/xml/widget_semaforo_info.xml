@@ -3,6 +3,8 @@
     android:description="@string/widget_semaforo_info"
     android:initialLayout="@layout/widget_semaforo"
     android:minHeight="110dp"
+    android:minResizeHeight="40dp"
+    android:minResizeWidth="40dp"
     android:minWidth="110dp"
     android:previewLayout="@layout/widget_semaforo"
     android:resizeMode="horizontal|vertical"
