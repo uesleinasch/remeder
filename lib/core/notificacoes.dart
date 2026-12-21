@@ -11,6 +11,7 @@ import 'banco.dart';
 import 'doses.dart';
 import 'lembretes.dart';
 import 'semaforo.dart';
+import 'tela_inicial.dart';
 
 // O Android guarda no máximo 500 alarmes por app.
 const _maximo = 400;
@@ -147,5 +148,6 @@ class Notificacoes {
       );
     }
     await gravarSemaforo(await banco.semaforo());
+    await gravarTelaInicial(banco);
   }
 }

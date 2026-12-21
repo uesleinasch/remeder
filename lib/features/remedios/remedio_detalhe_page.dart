@@ -49,38 +49,48 @@ class RemedioDetalhePage extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
                 children: [
                   _CartaoEstoque(remedio: r),
-                  if (horarios.isNotEmpty || !r.seNecessario)
-                    _Cartao(
-                      children: [
-                        Text('Horários', style: tema.textTheme.titleMedium),
-                        for (final h in horarios)
-                          Row(
-                            spacing: 12,
-                            children: [
-                              const Icon(Icons.schedule_outlined),
-                              Expanded(
-                                child: Text(
-                                  '${horaTexto(h.minutoDoDia)} · ${diasTexto(h.diasSemanaMascara)}',
-                                  style: tema.textTheme.bodyLarge,
-                                ),
-                              ),
-                              Text(
-                                '${doseTexto(h.unidadesPorDose, r.tipoRemedio)} ${r.tipoRemedio.abreviado}',
-                                style: tema.textTheme.bodyLarge,
-                              ),
-                            ],
-                          ),
-                        SizedBox(
-                          width: double.infinity,
-                          child: OutlinedButton(
-                            style: botaoDeCard,
-                            onPressed: () => abrir(HorariosPage(remedio: r)),
-                            child: const Text('Mudar horários'),
+                  if (r.seNecessario) _CartaoQuandoPreciso(remedio: r),
+                  _Cartao(
+                    children: [
+                      Text('Horários', style: tema.textTheme.titleMedium),
+                      if (horarios.isEmpty)
+                        Text(
+                          'Nenhum horário marcado',
+                          style: tema.textTheme.bodyMedium?.copyWith(
+                            color: tema.colorScheme.onSurfaceVariant,
                           ),
                         ),
-                      ],
-                    ),
-                  if (r.seNecessario) _CartaoQuandoPreciso(remedio: r),
+                      for (final h in horarios)
+                        Row(
+                          spacing: 12,
+                          children: [
+                            const Icon(Icons.schedule_outlined),
+                            Expanded(
+                              child: Text(
+                                '${horaTexto(h.minutoDoDia)} · ${diasTexto(h.diasSemanaMascara)}',
+                                style: tema.textTheme.bodyLarge,
+                              ),
+                            ),
+                            Text(
+                              '${doseTexto(h.unidadesPorDose, r.tipoRemedio)} ${r.tipoRemedio.abreviado}',
+                              style: tema.textTheme.bodyLarge,
+                            ),
+                          ],
+                        ),
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton(
+                          style: botaoDeCard,
+                          onPressed: () => abrir(HorariosPage(remedio: r)),
+                          child: Text(
+                            horarios.isEmpty
+                                ? 'Adicionar horários'
+                                : 'Mudar horários',
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                   _CartaoHistorico(remedio: r),
                 ].separados(24),
               );

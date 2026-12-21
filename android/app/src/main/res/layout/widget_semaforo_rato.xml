@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/raiz"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center"
+    android:orientation="vertical">
+    <FrameLayout
+        android:id="@+id/circulo"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:background="@drawable/semaforo_circulo_verde">
+        <ImageView
+            android:id="@+id/rato"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:src="@drawable/rato_verde"/>
+    </FrameLayout>
+</LinearLayout>
